@@ -1,0 +1,39 @@
+{
+  "name": "slugger",
+  "version": "0.1.0",
+  "description": "Self-hosted URL shortener with an admin panel and per-link click analytics, built on Cloudflare Workers and D1.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run format:check && npm test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hpaez/slugger.git"
+  },
+  "author": "Hugo Paez",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/hpaez/slugger/issues"
+  },
+  "homepage": "https://github.com/hpaez/slugger#readme",
+  "dependencies": {
+    "hono": "^5.0.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.175.0"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}
