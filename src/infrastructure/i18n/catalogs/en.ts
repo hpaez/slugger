@@ -43,6 +43,7 @@ export const en = {
 
   'links.new': 'New link',
   'links.column.actions': 'Actions',
+  'links.action.stats': 'Stats',
   'links.action.edit': 'Edit',
   'links.action.pause': 'Pause',
   'links.action.resume': 'Resume',
@@ -91,6 +92,34 @@ export const en = {
   'notFound.title': 'Link not found',
   'notFound.body': 'It may have been deleted.',
   'notFound.back': 'Back to links',
+
+  'stats.title': 'Statistics for {slug}',
+  'stats.back': 'All links',
+  'stats.created': 'Created {date}',
+  'stats.total.clicks': 'Clicks',
+  'stats.total.visitors': 'Unique visitors',
+  'stats.windows.title': 'Clicks over time',
+  'stats.windows.help':
+    'Since creation counts the first hours or months of the link’s life. Most recent counts back from now. A month is 30 days and 12 months is 365 days. Bots are not counted.',
+  'stats.column.window': 'Window',
+  'stats.column.sinceCreation': 'Since creation',
+  'stats.column.last': 'Most recent',
+  'stats.column.clicks': 'Clicks',
+  'stats.column.visitors': 'Visitors',
+  'stats.inProgress': 'In progress',
+  'stats.inProgress.hint':
+    'The link is younger than this window, so the count can still grow.',
+
+  'window.1h': '1 hour',
+  'window.2h': '2 hours',
+  'window.3h': '3 hours',
+  'window.6h': '6 hours',
+  'window.12h': '12 hours',
+  'window.24h': '24 hours',
+  'window.1mo': '1 month',
+  'window.3mo': '3 months',
+  'window.6mo': '6 months',
+  'window.12mo': '12 months',
 
   'auth.signedInAs': 'Signed in as {email}',
   'auth.signOut': 'Sign out',

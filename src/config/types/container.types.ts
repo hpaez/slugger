@@ -1,4 +1,5 @@
 import type { AuthenticateAdminUseCase } from '../../application/admin/authenticate-admin.use-case';
+import type { GetLinkAnalyticsUseCase } from '../../application/analytics/get-link-analytics.use-case';
 import type { RecordClickUseCase } from '../../application/click/record-click.use-case';
 import type { CreateLinkUseCase } from '../../application/link/create-link.use-case';
 import type { DeleteLinkUseCase } from '../../application/link/delete-link.use-case';
@@ -18,6 +19,8 @@ export interface Container {
   listLinks: ListLinksUseCase;
   /** Loads one link. */
   getLink: GetLinkUseCase;
+  /** A link's clicks in every analytics window. */
+  getLinkAnalytics: GetLinkAnalyticsUseCase;
   /** Creates a link. */
   createLink: CreateLinkUseCase;
   /** Changes a link's destination, title or expiry. */

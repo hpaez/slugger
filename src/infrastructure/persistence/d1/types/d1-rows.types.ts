@@ -28,3 +28,6 @@ export interface LinkSummaryRow extends LinkRow {
   /** Clicks by people in the recent window. */
   recent_clicks: number;
 }
+
+/** Counts per range: `clicks_N` and `visitors_N` for the range at index N. */
+export type RangeCountsRow = Record<string, number>;

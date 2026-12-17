@@ -62,3 +62,33 @@ export function insertClicks(
     insert.run(linkId, time, isBot);
   }
 }
+
+/** A click to insert, with the visitor that made it. */
+export interface VisitSeed {
+  /** Click time, epoch milliseconds. */
+  at: number;
+  /** Anonymous visitor hash; none when left out. */
+  visitor?: string;
+  /** Whether the click comes from a bot. */
+  isBot?: boolean;
+}
+
+/**
+ * Inserts clicks with their visitors, for unique-visitor counts.
+ *
+ * @param db - Migrated database.
+ * @param linkId - Link that was clicked.
+ * @param visits - The clicks.
+ */
+export function insertVisits(
+  db: DatabaseSync,
+  linkId: number,
+  visits: readonly VisitSeed[],
+): void {
+  const insert = db.prepare(
+    'INSERT INTO clicks (link_id, clicked_at, visitor_id, is_bot) VALUES (?, ?, ?, ?)',
+  );
+  for (const visit of visits) {
+    insert.run(linkId, visit.at, visit.visitor ?? null, visit.isBot ? 1 : 0);
+  }
+}

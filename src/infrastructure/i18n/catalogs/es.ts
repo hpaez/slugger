@@ -42,6 +42,7 @@ export const es: Messages = {
 
   'links.new': 'Nuevo enlace',
   'links.column.actions': 'Acciones',
+  'links.action.stats': 'Estadísticas',
   'links.action.edit': 'Editar',
   'links.action.pause': 'Pausar',
   'links.action.resume': 'Reanudar',
@@ -90,6 +91,34 @@ export const es: Messages = {
   'notFound.title': 'Enlace no encontrado',
   'notFound.body': 'Puede que lo hayan borrado.',
   'notFound.back': 'Volver a los enlaces',
+
+  'stats.title': 'Estadísticas de {slug}',
+  'stats.back': 'Todos los enlaces',
+  'stats.created': 'Creado el {date}',
+  'stats.total.clicks': 'Clics',
+  'stats.total.visitors': 'Visitantes únicos',
+  'stats.windows.title': 'Clics en el tiempo',
+  'stats.windows.help':
+    'Desde la creación cuenta las primeras horas o meses de vida del enlace. Recientes cuenta hacia atrás desde ahora. Un mes son 30 días y 12 meses son 365 días. No se cuentan los bots.',
+  'stats.column.window': 'Ventana',
+  'stats.column.sinceCreation': 'Desde la creación',
+  'stats.column.last': 'Recientes',
+  'stats.column.clicks': 'Clics',
+  'stats.column.visitors': 'Visitantes',
+  'stats.inProgress': 'En curso',
+  'stats.inProgress.hint':
+    'El enlace es más nuevo que esta ventana, así que la cifra todavía puede crecer.',
+
+  'window.1h': '1 hora',
+  'window.2h': '2 horas',
+  'window.3h': '3 horas',
+  'window.6h': '6 horas',
+  'window.12h': '12 horas',
+  'window.24h': '24 horas',
+  'window.1mo': '1 mes',
+  'window.3mo': '3 meses',
+  'window.6mo': '6 meses',
+  'window.12mo': '12 meses',
 
   'auth.signedInAs': 'Sesión iniciada como {email}',
   'auth.signOut': 'Cerrar sesión',

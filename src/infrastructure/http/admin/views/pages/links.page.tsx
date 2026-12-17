@@ -153,6 +153,7 @@ function LinkRow({
       </td>
       <td class="actions" data-label={t('links.column.actions')}>
         <div class="row-actions">
+          <a href={`/admin/links/${id}`}>{t('links.action.stats')}</a>
           <a href={`/admin/links/${id}/edit`}>{t('links.action.edit')}</a>
           <form
             method="post"
