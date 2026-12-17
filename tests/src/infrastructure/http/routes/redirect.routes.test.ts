@@ -35,7 +35,7 @@ describe('GET /:slug', () => {
     return res;
   }
 
-  it.each(['/missing', '/paused', '/old', '/admin'])(
+  it.each(['/missing', '/paused', '/old', '/api'])(
     '[ERROR] returns 404 for %s without recording',
     async path => {
       const res = await get(path);

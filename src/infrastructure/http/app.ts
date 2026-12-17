@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { buildContainer } from '../../config/container';
 import type { Container } from '../../config/types/container.types';
 import type { Env } from '../../config/types/env.types';
+import { adminRoutes } from './admin/admin.routes';
 import { healthRoutes } from './routes/health.routes';
 import { redirectRoutes } from './routes/redirect.routes';
 import type { AppEnv } from './types/http.types';
@@ -27,6 +28,7 @@ export function createApp(
   });
 
   app.route('/', healthRoutes);
+  app.route('/admin', adminRoutes);
   app.route('/', redirectRoutes);
   app.notFound(c => c.text('Not found', 404));
 
