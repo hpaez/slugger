@@ -123,7 +123,9 @@ merged.
 .
 ├── migrations/       # D1 (SQLite) schema migrations, applied in order
 ├── src/              # Worker source code
+│   ├── clicks/       # Click capture: metadata, user agent, referrer, storage
 │   ├── db/models.ts  # Row types for the database tables
+│   ├── links/        # Link lookups
 │   └── index.ts      # Entry point and routes
 ├── test/             # Vitest test suites
 ├── Dockerfile        # Development image (wrangler dev)
@@ -137,7 +139,7 @@ merged.
 - [x] Repository foundations: tooling, tests, CI and documentation
 - [x] Docker setup for local development
 - [x] D1 schema for links and clicks
-- [ ] Redirects and click capture
+- [x] Redirects and click capture
 - [ ] Internationalization (English and Spanish) and light and dark themes
 - [ ] Admin authentication with Cloudflare Access
 - [ ] Admin panel: link list

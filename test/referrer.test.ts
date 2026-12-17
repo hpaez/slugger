@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { classifyReferrer } from "../src/clicks/referrer";
+
+describe("classifyReferrer", () => {
+  it.each([
+    [null, "direct", null],
+    ["https://l.instagram.com/?u=https%3A%2F%2Fhpaez.link%2Fx", "social", "l.instagram.com"],
+    ["https://t.co/abc", "social", "t.co"],
+    ["https://www.google.cl/", "search", "google.cl"],
+    ["https://mail.google.com/", "email", "mail.google.com"],
+    ["https://blog.example.com/post", "other", "blog.example.com"],
+  ])("classifies %j as %s", (referrer, type, host) => {
+    const result = classifyReferrer(referrer);
+    expect(result.referrerType).toBe(type);
+    expect(result.referrerHost).toBe(host);
+  });
+
+  it("keeps a malformed referrer as other", () => {
+    expect(classifyReferrer("not a url")).toEqual({
+      referrer: "not a url",
+      referrerHost: null,
+      referrerType: "other",
+    });
+  });
+});

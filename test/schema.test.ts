@@ -1,21 +1,6 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
-
-const migrationsDir = join(import.meta.dirname, "..", "migrations");
-
-/** Applies every migration, in order, to a fresh in-memory SQLite database (D1 is SQLite). */
-function migratedDatabase(): DatabaseSync {
-  const db = new DatabaseSync(":memory:");
-  db.exec("PRAGMA foreign_keys = ON;");
-  for (const file of readdirSync(migrationsDir)
-    .filter((f) => f.endsWith(".sql"))
-    .sort()) {
-    db.exec(readFileSync(join(migrationsDir, file), "utf8"));
-  }
-  return db;
-}
+import { migratedDatabase } from "./helpers/d1";
 
 function insertLink(db: DatabaseSync, slug: string): number {
   const now = Date.now();
