@@ -111,20 +111,22 @@ merged.
 
 ## Scripts
 
-| Command                    | What it does                                                       |
-| -------------------------- | ------------------------------------------------------------------ |
-| `npm run dev`              | Apply local migrations and run the Worker with live reload         |
-| `npm run db:migrate:local` | Apply pending D1 migrations to the local database                  |
-| `npm run db:seed:local`    | Load sample links and clicks into the local database               |
-| `npm run build`            | Bundle the Worker into `dist/` without deploying                   |
-| `npm test`                 | Run the test suite once                                            |
-| `npm run test:watch`       | Run tests in watch mode                                            |
-| `npm run test:coverage`    | Run tests and enforce the 90% coverage minimums                    |
-| `npm run typecheck`        | Type-check the source and the tests                                |
-| `npm run lint`             | Lint with ESLint                                                   |
-| `npm run prettify`         | Format all files with Prettier                                     |
-| `npm run format:check`     | Verify formatting                                                  |
-| `npm run check`            | Type-check, lint, format check and tests with coverage, as CI does |
+| Command                     | What it does                                                       |
+| --------------------------- | ------------------------------------------------------------------ |
+| `npm run dev`               | Apply local migrations and run the Worker with live reload         |
+| `npm run db:migrate:local`  | Apply pending D1 migrations to the local database                  |
+| `npm run db:seed:local`     | Load sample links and clicks into the local database               |
+| `npm run build`             | Bundle the Worker into `dist/` without deploying                   |
+| `npm run db:migrate:remote` | Apply pending D1 migrations to the production database             |
+| `npm run deploy`            | Apply production migrations and deploy the Worker                  |
+| `npm test`                  | Run the test suite once                                            |
+| `npm run test:watch`        | Run tests in watch mode                                            |
+| `npm run test:coverage`     | Run tests and enforce the 90% coverage minimums                    |
+| `npm run typecheck`         | Type-check the source and the tests                                |
+| `npm run lint`              | Lint with ESLint                                                   |
+| `npm run prettify`          | Format all files with Prettier                                     |
+| `npm run format:check`      | Verify formatting                                                  |
+| `npm run check`             | Type-check, lint, format check and tests with coverage, as CI does |
 
 Every script also has a [mise](https://mise.jdx.dev/) task: run `mise tasks` to list them, and
 `mise run check` to run everything a pull request must pass.
@@ -133,6 +135,8 @@ Every script also has a [mise](https://mise.jdx.dev/) task: run `mise tasks` to 
 
 - [Architecture](docs/ARCHITECTURE.md): components, request flow, data model, click capture,
   testing, security and design decisions.
+- [Deployment](docs/DEPLOYMENT.md): put it in production on your own domain, with the admin
+  panel behind Cloudflare Access, by hand or from GitHub Actions.
 - [Roadmap](docs/ROADMAP.md): delivery plan, status of each step and ideas for later.
 
 ## Contributing
