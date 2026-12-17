@@ -275,8 +275,19 @@ h1 {
   color: var(--text-muted);
   font-size: 13px;
 }
+.version {
+  white-space: nowrap;
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
 .footer .container {
   display: flex;
+  gap: 16px;
   justify-content: space-between;
   padding-top: 16px;
   padding-bottom: 16px;

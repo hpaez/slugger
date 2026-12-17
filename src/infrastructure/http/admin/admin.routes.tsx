@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { setCookie } from 'hono/cookie';
 import { isLocale } from '../../i18n/locale-negotiation';
+import { accessMiddleware } from './middleware/access.middleware';
 import {
   LOCALE_COOKIE,
   localeMiddleware,
@@ -14,12 +15,14 @@ import { LinksPage } from './views/pages/links.page';
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 /**
- * Admin panel routes, mounted at `/admin`. The language switch comes before the locale
+ * Admin panel routes, mounted at `/admin`. Every route requires a signed-in admin. The
+ * language switch comes before the locale
  * middleware, which only the pages need. The stylesheet and theme script are static files
  * in `public/admin/assets/`, served by Cloudflare without running the Worker.
  */
 export const adminRoutes = new Hono<AdminEnv>()
   .use('*', adminSecurityHeaders)
+  .use('*', accessMiddleware)
   .get('/locale/:locale', c => {
     const locale = c.req.param('locale');
     if (isLocale(locale)) {
@@ -35,9 +38,15 @@ export const adminRoutes = new Hono<AdminEnv>()
   })
   .use('*', localeMiddleware)
   .get('/', c => {
-    const { locale, t } = c.var;
+    const { admin, locale, t } = c.var;
     return c.html(
-      <Layout locale={locale} t={t} title={t('links.title')} path="/admin">
+      <Layout
+        admin={admin}
+        locale={locale}
+        t={t}
+        title={t('links.title')}
+        path="/admin"
+      >
         <LinksPage t={t} />
       </Layout>,
     );

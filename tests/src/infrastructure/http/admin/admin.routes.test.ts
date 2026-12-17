@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Env } from '../../../../../src/config/types/env.types';
-import { createApp } from '../../../../../src/infrastructure/http/app';
+import { signedInApp } from '../../../../support/access';
 import { createTestD1, migratedDatabase } from '../../../../support/d1';
 import { executionContext } from '../../../../support/http';
 
@@ -14,7 +14,7 @@ const env: Env = { DB: createTestD1(migratedDatabase()) };
  * @returns The response.
  */
 function get(path: string, headers: Record<string, string> = {}) {
-  return createApp().request(path, { headers }, env, executionContext().ctx);
+  return signedInApp().request(path, { headers }, env, executionContext().ctx);
 }
 
 describe('GET /admin', () => {
@@ -36,6 +36,8 @@ describe('GET /admin', () => {
     expect(html).toContain('<html lang="en">');
     expect(html).toContain('No links yet');
     expect(html).toContain('<title>Links · slugger</title>');
+    expect(html).toContain('Signed in as developer@localhost');
+    expect(html).toContain('href="/cdn-cgi/access/logout"');
   });
 
   it('[SUCCESS] follows the browser language', async () => {

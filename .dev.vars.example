@@ -1,1 +1,7 @@
+# Local settings for `wrangler dev` and Docker. Copy to .dev.vars (git-ignored).
+
+# Salt for visitor IDs. In production, set a long random value with `wrangler secret put`.
 VISITOR_ID_SALT=change-me-to-a-long-random-string
+
+# Skips Cloudflare Access sign-in for the admin panel. Honored only on localhost.
+ADMIN_AUTH=disabled

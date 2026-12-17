@@ -317,17 +317,33 @@ flowchart LR
 - **Security headers** on every panel response: a strict Content Security Policy
   (`'self'` only, no inline scripts or styles) and `frame-ancestors 'none'`. Pages are
   `private, no-store` with `Vary: Accept-Language, Cookie`.
-- **Authentication** _(planned, step 9)_ by Cloudflare Access in production. The Worker will
-  also verify the `Cf-Access-Jwt-Assertion` header against the Access team's public keys, so a
-  request that bypasses Access is rejected. Local development skips this check.
+- **Authentication** in two layers:
+  1. **Cloudflare Access** sits in front of `hpaez.link/admin*` and asks for sign-in (for
+     example a one-time code by email) before the request reaches the Worker. It is free for
+     up to 50 users.
+  2. **The Worker verifies the token** Access adds in the `Cf-Access-Jwt-Assertion` header
+     (`access.middleware.ts` → `AuthenticateAdminUseCase` → `JoseAccessTokenVerifier`):
+     RS256 signature against the team's public keys (fetched from
+     `/cdn-cgi/access/certs` and cached; rotation is handled by key ID), issuer, audience
+     (the application's AUD tag), expiry and not-before. A request that reaches the Worker
+     without passing through Access, such as one to the `workers.dev` address, gets `403`.
+
+  The composition root picks the verifier from the configuration. Without both
+  `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` every token is refused, so a missing setting locks
+  the panel rather than opening it. `ADMIN_AUTH=disabled` skips sign-in for local
+  development, and the middleware honors it only for `localhost`, `127.0.0.1` and `[::1]`.
+  The signed-in email and a sign-out link (`/cdn-cgi/access/logout`) are shown in the footer.
 
 ## Configuration
 
-| Setting           | Where                         | Purpose                                       |
-| ----------------- | ----------------------------- | --------------------------------------------- |
-| `DB`              | `wrangler.jsonc` (D1 binding) | Links and clicks database                     |
-| `VISITOR_ID_SALT` | Secret (`.dev.vars` locally)  | Salt for visitor IDs; keep it stable once set |
-| Custom domain     | `wrangler.jsonc` (at deploy)  | Serves the Worker on `hpaez.link`             |
+| Setting              | Where                         | Purpose                                                  |
+| -------------------- | ----------------------------- | -------------------------------------------------------- |
+| `DB`                 | `wrangler.jsonc` (D1 binding) | Links and clicks database                                |
+| `VISITOR_ID_SALT`    | Secret (`.dev.vars` locally)  | Salt for visitor IDs; keep it stable once set            |
+| `ACCESS_TEAM_DOMAIN` | Variable                      | Access team domain, e.g. `team.cloudflareaccess.com`     |
+| `ACCESS_AUD`         | Variable                      | AUD tag of the Access application that protects `/admin` |
+| `ADMIN_AUTH`         | `.dev.vars` only              | `disabled` skips sign-in on the local machine            |
+| Custom domain        | `wrangler.jsonc` (at deploy)  | Serves the Worker on `hpaez.link`                        |
 
 Secrets never go in the repository. Locally they live in `.dev.vars` (git-ignored; copy
 `.dev.vars.example`). In production they are set with `wrangler secret put <NAME>`.
@@ -376,8 +392,8 @@ account is needed to develop.
   with the admin panel)_, so a short link can never run `javascript:` or similar schemes.
 - **SQL** always uses bound parameters. Column lists are constants in code, never built from
   input.
-- **The admin panel** is protected by Cloudflare Access plus JWT verification in the Worker
-  _(planned)_.
+- **The admin panel** is protected by Cloudflare Access plus JWT verification in the Worker,
+  and fails closed when Access is not configured. See [Admin panel](#admin-panel).
 - **Personal data**: clicks store the visitor's raw IP address and approximate location. Treat
   the database as personal data under laws such as the GDPR: restrict access to the admin
   panel, and do not paste real visitor data into issues or logs.
@@ -395,6 +411,7 @@ account is needed to develop.
 | Composition root, dependency injection | `config/container.ts`, `createApp(containerFactory)`                       | One place decides the wiring; tests inject their own    |
 | Strategy                               | Ordered rules in `referrer-classifier.ts`                                  | Add a traffic type by adding a rule                     |
 | Factory method                         | `Slug.create`, `Slug.parse`, `Link.fromProps`                              | Validated construction with intention-revealing names   |
+| Null object                            | `RejectingAccessTokenVerifier`, `DevelopmentAccessTokenVerifier`           | Fail closed, or skip sign-in locally, without `if`s     |
 | Tagged result                          | `RedirectResolution` (`found: true` or `false`)                            | Expected outcomes are values, not exceptions            |
 
 ## Design decisions

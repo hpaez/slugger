@@ -4,7 +4,7 @@ slugger is built in small, reviewable steps: one pull request per step, each mer
 the next one starts. This page tracks what each step delivers, how it is verified, and what
 might come after.
 
-**Status:** steps 1 to 7 are done; step 8 is in review. See the [architecture](ARCHITECTURE.md) for
+**Status:** steps 1 to 8 are done; step 9 is in review. See the [architecture](ARCHITECTURE.md) for
 how the pieces fit together.
 
 ## Delivery plan
@@ -18,8 +18,8 @@ how the pieces fit together.
 | 5   | Project documentation (`docs/`)              | Done      | [#5](https://github.com/hpaez/slugger/pull/5) |
 | 6   | Project conventions and Node.js LTS          | Done      | [#6](https://github.com/hpaez/slugger/pull/6) |
 | 7   | Hexagonal architecture                       | Done      | [#8](https://github.com/hpaez/slugger/pull/8) |
-| 8   | Internationalization and themes              | In review |                                               |
-| 9   | Admin authentication with Cloudflare Access  | Planned   |                                               |
+| 8   | Internationalization and themes              | Done      | [#9](https://github.com/hpaez/slugger/pull/9) |
+| 9   | Admin authentication with Cloudflare Access  | In review |                                               |
 | 10  | Admin panel: link list                       | Planned   |                                               |
 | 11  | Admin panel: create, edit, pause and delete  | Planned   |                                               |
 | 12  | Analytics: time windows per link             | Planned   |                                               |
