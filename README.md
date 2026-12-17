@@ -35,12 +35,42 @@ every click with as much metadata as the request carries.
 
 ## Getting started
 
-### Requirements
+You can run slugger with Docker (nothing else to install) or directly with Node.js.
 
-- [Node.js](https://nodejs.org/) 22 or later
-- npm 10 or later
+### Option A: Docker
 
-### Install and run
+Requires [Docker](https://docs.docker.com/get-docker/) with Docker Compose v2.
+
+```sh
+git clone https://github.com/hpaez/slugger.git
+cd slugger
+docker compose up --build
+```
+
+The site is served at <http://localhost:8787>. The container:
+
+- runs `wrangler dev` with the source mounted, so edits on your machine reload the Worker;
+- keeps the local D1 database in the `wrangler-state` volume, so data survives restarts;
+- reads local secrets from `.dev.vars` if the file exists.
+
+Useful commands:
+
+| Command                            | What it does                                  |
+| ---------------------------------- | --------------------------------------------- |
+| `docker compose up -d`             | Start in the background                       |
+| `docker compose logs -f`           | Follow the Worker logs                        |
+| `docker compose exec app npm test` | Run the tests inside the container            |
+| `docker compose down`              | Stop the environment (keeps data)             |
+| `docker compose down -v`           | Stop and delete local data and `node_modules` |
+| `docker compose build --no-cache`  | Rebuild after changing dependencies           |
+
+> **Windows:** live reload depends on file-change events reaching the container. If edits do
+> not trigger a reload, clone the repository inside the WSL 2 file system (for example
+> `~/projects/slugger` in Ubuntu) rather than under `C:\`.
+
+### Option B: Node.js
+
+Requires [Node.js](https://nodejs.org/) 22 or later and npm 10 or later.
 
 ```sh
 git clone https://github.com/hpaez/slugger.git
@@ -76,6 +106,8 @@ curl http://localhost:8787/healthz
 ├── src/              # Worker source code
 │   └── index.ts      # Entry point and routes
 ├── test/             # Vitest test suites
+├── Dockerfile        # Development image (wrangler dev)
+├── compose.yaml      # Local development environment
 ├── wrangler.jsonc    # Cloudflare Workers configuration
 └── .github/workflows # Continuous integration
 ```
@@ -83,7 +115,7 @@ curl http://localhost:8787/healthz
 ## Roadmap
 
 - [x] Repository foundations: tooling, tests, CI and documentation
-- [ ] Docker setup for local development
+- [x] Docker setup for local development
 - [ ] D1 schema for links and clicks
 - [ ] Redirects and click capture
 - [ ] Internationalization (English and Spanish) and light and dark themes
