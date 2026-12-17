@@ -26,7 +26,7 @@ how the pieces fit together.
 | 13  | Analytics: breakdowns, charts and CSV export | Done        | [#14](https://github.com/hpaez/slugger/pull/14)                                                  |
 | 14  | Deployment guide and workflow                | Done        | [#15](https://github.com/hpaez/slugger/pull/15), [#16](https://github.com/hpaez/slugger/pull/16) |
 | 15  | Analytics: period filters on the link page   | Done        | [#17](https://github.com/hpaez/slugger/pull/17)                                                  |
-| 16  | Admin panel redesign                         | In progress | [#19](https://github.com/hpaez/slugger/pull/19)                                                  |
+| 16  | Admin panel redesign                         | In progress | [#19](https://github.com/hpaez/slugger/pull/19), [#20](https://github.com/hpaez/slugger/pull/20) |
 
 ## Steps in detail
 
