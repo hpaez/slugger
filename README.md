@@ -8,7 +8,7 @@ It powers short links such as `https://hpaez.link/launch`, which redirect to any
 every click with as much metadata as the request carries.
 
 > **Status:** early development. Features land one small pull request at a time; see the
-> [roadmap](#roadmap).
+> [roadmap](docs/ROADMAP.md).
 
 ## Features
 
@@ -117,36 +117,11 @@ merged.
 | `npm run format:check` | Verify formatting (used in CI)                 |
 | `npm run check`        | Type-check, format check and tests, as CI does |
 
-## Project structure
+## Documentation
 
-```
-.
-├── migrations/       # D1 (SQLite) schema migrations, applied in order
-├── src/              # Worker source code
-│   ├── clicks/       # Click capture: metadata, user agent, referrer, storage
-│   ├── db/models.ts  # Row types for the database tables
-│   ├── links/        # Link lookups
-│   └── index.ts      # Entry point and routes
-├── test/             # Vitest test suites
-├── Dockerfile        # Development image (wrangler dev)
-├── compose.yaml      # Local development environment
-├── wrangler.jsonc    # Cloudflare Workers configuration
-└── .github/workflows # Continuous integration
-```
-
-## Roadmap
-
-- [x] Repository foundations: tooling, tests, CI and documentation
-- [x] Docker setup for local development
-- [x] D1 schema for links and clicks
-- [x] Redirects and click capture
-- [ ] Internationalization (English and Spanish) and light and dark themes
-- [ ] Admin authentication with Cloudflare Access
-- [ ] Admin panel: link list
-- [ ] Admin panel: create, edit, pause and delete links
-- [ ] Analytics: time windows per link
-- [ ] Analytics: breakdowns, charts and CSV export
-- [ ] Deployment guide and workflow
+- [Architecture](docs/ARCHITECTURE.md): components, request flow, data model, click capture,
+  testing, security and design decisions.
+- [Roadmap](docs/ROADMAP.md): delivery plan, status of each step and ideas for later.
 
 ## Contributing
 
