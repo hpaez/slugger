@@ -31,6 +31,14 @@ the conventions the code follows, and how to get a change merged.
   most), for example `Add click capture to the redirect handler`.
 - Prefixes such as `feat:`, `fix:`, `docs:`, `test:` and `chore:` are encouraged but not required.
 
+## Adding user-facing text
+
+1. Add the key and English text to `src/infrastructure/i18n/catalogs/en.ts`.
+2. Add the Spanish text under the same key in `src/infrastructure/i18n/catalogs/es.ts`; the
+   type check fails until you do.
+3. Use it through the translator: `t('links.title')`, with `{name}` placeholders filled by
+   `t('footer.version', { version })`.
+
 ## Code style
 
 - TypeScript in strict mode; avoid `any`. Type-only imports use `import type`.

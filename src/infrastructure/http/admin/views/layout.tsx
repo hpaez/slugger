@@ -1,0 +1,89 @@
+import { LOCALES } from '../../../i18n/locale-negotiation';
+import type { LayoutProps } from '../types/admin.types';
+
+/** Version shown in the footer. */
+export const APP_VERSION = '0.1.0';
+
+/**
+ * Shared admin page shell: header with navigation, theme and language controls, and footer.
+ *
+ * @param props - Page language, translator, title, current path and content.
+ * @returns The full HTML document.
+ */
+export function Layout({ locale, t, title, path, children }: LayoutProps) {
+  return (
+    <html lang={locale}>
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="color-scheme" content="light dark" />
+        <title>{`${title} · ${t('app.name')}`}</title>
+        <link rel="stylesheet" href="/admin/assets/styles.css" />
+        <script src="/admin/assets/theme.js"></script>
+      </head>
+      <body>
+        <a class="skip-link" href="#main">
+          {t('nav.skipToContent')}
+        </a>
+        <header class="topbar">
+          <div class="topbar-inner">
+            <a class="brand" href="/admin">
+              <span class="brand-mark" aria-hidden="true">
+                /s
+              </span>
+              <span class="brand-name">{t('app.name')}</span>
+            </a>
+            <nav class="nav" aria-label={t('nav.label')}>
+              <a
+                href="/admin"
+                aria-current={path === '/admin' ? 'page' : undefined}
+              >
+                {t('nav.links')}
+              </a>
+            </nav>
+            <div class="controls">
+              <label class="control">
+                <span class="control-label">{t('theme.label')}</span>
+                <select id="theme-select">
+                  <option value="system">{t('theme.system')}</option>
+                  <option value="light">{t('theme.light')}</option>
+                  <option value="dark">{t('theme.dark')}</option>
+                </select>
+              </label>
+              <div
+                class="control"
+                role="group"
+                aria-label={t('language.label')}
+              >
+                <span class="control-label">{t('language.label')}</span>
+                <span class="segmented">
+                  {LOCALES.map(code => (
+                    <a
+                      href={`/admin/locale/${code}?next=${encodeURIComponent(path)}`}
+                      hreflang={code}
+                      lang={code}
+                      title={t(`language.${code}`)}
+                      aria-current={code === locale ? 'true' : undefined}
+                    >
+                      {code.toUpperCase()}
+                    </a>
+                  ))}
+                </span>
+              </div>
+            </div>
+          </div>
+        </header>
+        <main id="main">
+          <div class="container">{children}</div>
+        </main>
+        <footer class="footer">
+          <div class="container">
+            <span>{t('app.tagline')}</span>
+            <span>{t('footer.version', { version: APP_VERSION })}</span>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

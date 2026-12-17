@@ -160,6 +160,7 @@ sequenceDiagram
 │   ├── ARCHITECTURE.md               # This document
 │   └── ROADMAP.md                    # Delivery plan and status
 ├── migrations/                       # D1 schema, applied in order
+├── public/                           # Static assets served by Cloudflare (admin CSS and JS)
 ├── src/
 │   ├── domain/                       # Business rules; no framework or runtime imports
 │   │   ├── shared/errors.ts          # DomainError and its subclasses
@@ -171,6 +172,8 @@ sequenceDiagram
 │   │   └── click/                    # RecordClickUseCase and its input types
 │   ├── infrastructure/               # Adapters to the outside world
 │   │   ├── http/                     # Hono app, routes, request translation
+│   │   │   └── admin/                # Panel routes, middleware and JSX views
+│   │   ├── i18n/                     # Message catalogs, language negotiation, formatters
 │   │   ├── persistence/d1/           # D1 repositories and row types
 │   │   ├── user-agent/               # ua-parser-js adapter
 │   │   ├── crypto/                   # Visitor ID hashing
@@ -280,14 +283,43 @@ bots, plus breakdowns by country, city, referrer, browser, OS, device and langua
 
 ## Admin panel
 
-_(Planned.)_ Server-rendered HTML pages from the same Worker under `/admin`, with:
+Server-rendered HTML pages from the same Worker under `/admin`, written with Hono JSX (output
+is escaped by default). The panel is a driving adapter like the redirect route: its code lives
+in `src/infrastructure/http/admin/` and only calls use cases.
 
-- **Authentication** by Cloudflare Access in production. The Worker also verifies the
-  `Cf-Access-Jwt-Assertion` header against the Access team's public keys, so a request that
-  bypasses Access is rejected. Local development skips this check.
-- **Internationalization** in English and Spanish, negotiated from `Accept-Language`, with
-  English as the fallback.
-- **Light and dark themes** that follow the system preference, with a manual toggle.
+```mermaid
+flowchart LR
+    R[Request /admin/*] --> F{File in public/?}
+    F -- yes --> A[Static asset, served by Cloudflare]
+    F -- no --> S[Worker: security headers]
+    S --> W{Language switch?}
+    W -- yes --> C[Set cookie, redirect back]
+    W -- no --> L[Locale middleware]
+    L --> P[Page: Layout + view]
+```
+
+- **Internationalization**: English and Spanish catalogs in `src/infrastructure/i18n/catalogs/`.
+  `en.ts` defines the keys and the `Messages` type forces `es.ts` to provide every one of them;
+  a test also checks that both use the same `{placeholders}`. The locale comes from the
+  `slugger_locale` cookie when the user picked one with the EN/ES switch, otherwise from
+  `Accept-Language` (quality values honored, `es-CL` matches `es`), with English as the
+  fallback. Numbers and dates use `Intl` with the active locale.
+- **Language switch**: `GET /admin/locale/:locale?next=/admin/...` stores the choice in an
+  `HttpOnly`, `SameSite=Lax` cookie scoped to `/admin` and redirects back. `next` must be a
+  path inside the panel, which prevents open redirects.
+- **Static assets**: the stylesheet and theme script are plain files in
+  `public/admin/assets/`. Wrangler's `assets` setting has Cloudflare serve them directly,
+  without running the Worker; `public/_headers` gives them a one-hour cache and `nosniff`.
+- **Themes**: colors are CSS variables. The light palette is the default; the dark palette
+  applies through `prefers-color-scheme` or an explicit `data-theme` on `<html>`. The theme
+  selector (System, Light, Dark) stores its choice in `localStorage`; `theme.js` loads in
+  `<head>` so the saved theme applies before the first paint.
+- **Security headers** on every panel response: a strict Content Security Policy
+  (`'self'` only, no inline scripts or styles) and `frame-ancestors 'none'`. Pages are
+  `private, no-store` with `Vary: Accept-Language, Cookie`.
+- **Authentication** _(planned, step 9)_ by Cloudflare Access in production. The Worker will
+  also verify the `Cf-Access-Jwt-Assertion` header against the Access team's public keys, so a
+  request that bypasses Access is rejected. Local development skips this check.
 
 ## Configuration
 
