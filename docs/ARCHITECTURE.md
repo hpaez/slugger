@@ -429,14 +429,17 @@ flowchart LR
 | -------------------- | ----------------------------- | ------------------------------------------------------------------ |
 | `DB`                 | `wrangler.jsonc` (D1 binding) | Links and clicks database                                          |
 | `VISITOR_ID_SALT`    | Secret (`.dev.vars` locally)  | Salt for visitor IDs; keep it stable once set                      |
-| `ACCESS_TEAM_DOMAIN` | Variable                      | Access team domain, e.g. `team.cloudflareaccess.com`               |
-| `ACCESS_AUD`         | Variable                      | AUD tag of the Access application that protects `/admin`           |
+| `ACCESS_TEAM_DOMAIN` | Secret                        | Access team domain, e.g. `team.cloudflareaccess.com`               |
+| `ACCESS_AUD`         | Secret                        | AUD tag of the Access application that protects `/admin`           |
 | `ADMIN_AUTH`         | `.dev.vars` only              | `disabled` skips sign-in on the local machine                      |
-| `ADMIN_TIME_ZONE`    | Variable                      | Time zone for panel dates, e.g. `America/Santiago`; UTC by default |
+| `ADMIN_TIME_ZONE`    | Secret (`.dev.vars` locally)  | Time zone for panel dates, e.g. `America/Santiago`; UTC by default |
 | Custom domain        | `wrangler.jsonc` (at deploy)  | Serves the Worker on `hpaez.link`                                  |
 
 Secrets never go in the repository. Locally they live in `.dev.vars` (git-ignored; copy
-`.dev.vars.example`). In production they are set with `wrangler secret put <NAME>`.
+`.dev.vars.example`). In production they are set with `wrangler secret put <NAME>`. The
+Access settings and the time zone are not confidential, but keeping them as secrets leaves
+account-specific values out of the repository, and secrets survive every deploy. See
+[Deployment](DEPLOYMENT.md).
 
 ## Local development
 
