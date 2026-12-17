@@ -1,0 +1,57 @@
+name: Provision
+
+# Creates the production D1 database, once, and prints its ID to put in wrangler.jsonc.
+# Running it again only looks the database up. See docs/DEPLOYMENT.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    name: Find or create the D1 database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout does not
+      # support, so the commit is fetched with plain git. The token is passed as a
+      # one-off header and never stored in the git config.
+      - name: Checkout Repository
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init --quiet --object-format=sha256 .
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch --quiet --depth 1 "https://github.com/${REPOSITORY}.git" "$SHA"
+          git checkout --quiet --detach FETCH_HEAD
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - name: Find or create the database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          find_id() {
+            npx wrangler d1 list --json | jq -r '.[] | select(.name == "slugger") | .uuid'
+          }
+          id="$(find_id)"
+          if [ -z "$id" ]; then
+            npx wrangler d1 create slugger
+            id="$(find_id)"
+          fi
+          echo "::notice title=D1 database_id::${id}"
+          {
+            echo "### D1 database \`slugger\`"
+            echo
+            echo "Put this ID in \`wrangler.jsonc\` as \`database_id\`:"
+            echo
+            echo "\`${id}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -65,3 +65,35 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
+
+      # Worker secrets are set from here so nothing has to run on a laptop. The visitor ID
+      # salt is generated once, on the first deploy, and never leaves Cloudflare: changing it
+      # would make every returning visitor count as new. The other values come from the
+      # production environment's variables and are only set when present.
+      - name: Set Worker secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+          ADMIN_TIME_ZONE: ${{ vars.ADMIN_TIME_ZONE }}
+          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+        run: |
+          set -euo pipefail
+          salt=""
+          if ! npx wrangler secret list | grep -q '"VISITOR_ID_SALT"'; then
+            salt="$(openssl rand -hex 32)"
+          fi
+          secrets="$(jq -n \
+            --arg salt "$salt" \
+            --arg tz "$ADMIN_TIME_ZONE" \
+            --arg team "$ACCESS_TEAM_DOMAIN" \
+            --arg aud "$ACCESS_AUD" \
+            '{VISITOR_ID_SALT: $salt, ADMIN_TIME_ZONE: $tz, ACCESS_TEAM_DOMAIN: $team, ACCESS_AUD: $aud}
+             | with_entries(select(.value != ""))')"
+          if [ "$secrets" = "{}" ]; then
+            echo "No secrets to set."
+          else
+            echo "Setting: $(jq -r 'keys | join(", ")' <<<"$secrets")"
+            npx wrangler secret bulk <<<"$secrets"
+          fi

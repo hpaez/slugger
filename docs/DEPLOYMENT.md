@@ -144,23 +144,34 @@ AUD tag belongs to this application.
 
 ## 7. Deploy from GitHub Actions (optional)
 
-The **Deploy** workflow (`.github/workflows/deploy.yml`) runs the tests, applies pending
-migrations and deploys. It runs when you start it by hand, and also on every push to `main`
-once you turn that on.
+Two workflows can do steps 2 to 5 from GitHub, with nothing to install locally:
+
+- **Provision** (`.github/workflows/provision.yml`) finds or creates the `slugger` D1
+  database and prints its ID in the run summary.
+- **Deploy** (`.github/workflows/deploy.yml`) refuses the placeholder database ID, runs the
+  tests, applies pending migrations, deploys, then sets the Worker secrets: it generates
+  `VISITOR_ID_SALT` once on the first deploy, and copies `ADMIN_TIME_ZONE`,
+  `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` from the environment's variables when they are set.
+
+To use them:
 
 1. **Create an API token** in the dashboard under **My Profile** > **API Tokens** > **Create
    Token**, starting from the **Edit Cloudflare Workers** template. Add the permission
-   **Account** > **D1** > **Edit** so it can apply migrations. Limit **Account Resources** to
-   your account and **Zone Resources** to the domain.
+   **Account** > **D1** > **Edit** so it can create the database and apply migrations. Limit
+   **Account Resources** to your account and **Zone Resources** to the domain.
 2. **Create a GitHub environment** named `production` (**Settings** > **Environments**), with
-   two secrets: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (from
-   `wrangler whoami`). You can also require your approval for each deploy there.
-3. **Run it** from **Actions** > **Deploy** > **Run workflow**.
-4. **To deploy every merge** to `main`, add the repository variable `DEPLOY_ON_PUSH` with the
+   two secrets: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (shown in
+   the dashboard under **Workers & Pages**, or by `wrangler whoami`). You can also require
+   your approval for each deploy there.
+3. **Run Provision** from **Actions** > **Provision** > **Run workflow**, and put the
+   printed ID in `wrangler.jsonc` (step 2), together with the domain settings (step 3).
+4. **Add environment variables** to `production`: `ADMIN_TIME_ZONE` (for example
+   `America/Santiago`) now, and `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` once Access is set up
+   (step 6).
+5. **Run Deploy** from **Actions** > **Deploy** > **Run workflow**. Run it again after
+   changing any of the variables.
+6. **To deploy every merge** to `main`, add the repository variable `DEPLOY_ON_PUSH` with the
    value `true` (**Settings** > **Secrets and variables** > **Actions** > **Variables**).
-
-The workflow stops before deploying while `wrangler.jsonc` still has the placeholder
-database ID.
 
 ## 8. Day-to-day operations
 
