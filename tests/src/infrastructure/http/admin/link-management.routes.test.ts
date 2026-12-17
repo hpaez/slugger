@@ -1,6 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Env } from '../../../../../src/config/types/env.types';
+import {
+  csvFileName,
+  parseTimelinePeriod,
+} from '../../../../../src/infrastructure/http/admin/link-management.routes';
 import { signedInApp } from '../../../../support/access';
 import { createTestD1, migratedDatabase } from '../../../../support/d1';
 import { executionContext } from '../../../../support/http';
@@ -474,5 +478,78 @@ describe("showing a link's statistics", () => {
     expect(html).toContain('Desde la creación');
     expect(html).toContain('12 meses');
     expect(html).toContain(`action="/admin/links/${id.toString()}/resume"`);
+  });
+});
+
+describe('link insights on the statistics page', () => {
+  it('[ERROR] falls back to the last 30 days for an unknown period', async () => {
+    expect(parseTimelinePeriod('7y')).toBe('30d');
+    expect(parseTimelinePeriod(undefined)).toBe('30d');
+
+    const id = insertLink(sqlite, { slug: 'promo' });
+    const html = await (
+      await new Session().get(`/admin/links/${id.toString()}?period=7y`)
+    ).text();
+
+    expect(html).toMatch(/href="[^"]*period=30d" aria-current="true"/);
+  });
+
+  it('[SUCCESS] shows the chart, the breakdowns and the latest clicks', async () => {
+    const id = insertLink(sqlite, { slug: 'promo', createdAt: 0 });
+    const now = Date.now();
+    sqlite
+      .prepare(
+        `INSERT INTO clicks (link_id, clicked_at, ip_address, visitor_id, is_bot, country, city, browser_name, device_type, referrer_type)
+         VALUES (?1, ?2, '203.0.113.9', 'v1', 0, 'CL', 'Santiago', 'Firefox', 'mobile', 'direct'),
+                (?1, ?2, '198.51.100.1', 'bot', 1, 'US', NULL, NULL, NULL, 'direct')`,
+      )
+      .run(id, now - 60_000);
+
+    const html = await (
+      await new Session().get(`/admin/links/${id.toString()}?period=48h`)
+    ).text();
+
+    expect(html).toMatch(/href="[^"]*period=48h" aria-current="true"/);
+    expect(html).toContain('1 clicks in this period');
+    expect(html).toMatch(/<title>[^<]*: 1 clicks<\/title>/);
+    expect(html).toContain('<h3>Countries</h3>');
+    expect(html).toMatch(/Chile<\/span><span class="breakdown-value">1</);
+    expect(html).toContain('Santiago, Chile');
+    expect(html).toContain('Mobile');
+    expect(html).toContain('<span class="mono">198.51.100.1</span>');
+    expect(html).toContain('<span class="badge badge-bot">Bot</span>');
+    expect(html).toContain(`href="/admin/links/${id.toString()}/clicks.csv"`);
+  });
+});
+
+describe('exporting clicks as CSV', () => {
+  it('[ERROR] shows the not-found page for a missing link', async () => {
+    const res = await new Session().get('/admin/links/99/clicks.csv');
+
+    expect(res.status).toBe(404);
+  });
+
+  it('[SUCCESS] downloads every click, bots included', async () => {
+    expect(csvFileName('promo')).toBe('promo-clicks.csv');
+    const id = insertLink(sqlite, { slug: 'promo' });
+    insertVisits(sqlite, id, [
+      { at: Date.UTC(2026, 0, 1), visitor: 'a' },
+      { at: Date.UTC(2026, 0, 2), visitor: 'b', isBot: true },
+    ]);
+
+    const res = await new Session().get(
+      `/admin/links/${id.toString()}/clicks.csv`,
+    );
+    const lines = (await res.text()).trim().split('\r\n');
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/csv; charset=utf-8');
+    expect(res.headers.get('content-disposition')).toBe(
+      'attachment; filename="promo-clicks.csv"',
+    );
+    expect(res.headers.get('cache-control')).toBe('private, no-store');
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toContain('2026-01-01T00:00:00.000Z');
+    expect(lines[2]).toMatch(/,true,,b,/);
   });
 });

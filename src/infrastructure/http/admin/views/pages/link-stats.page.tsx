@@ -1,3 +1,7 @@
+import {
+  BREAKDOWN_DIMENSIONS,
+  type LinkInsights,
+} from '../../../../../application/analytics/types/link-insights.types';
 import type {
   ClickCount,
   LinkAnalytics,
@@ -10,12 +14,18 @@ import {
 } from '../../../../i18n/formatters';
 import type { Locale, Translator } from '../../../../i18n/types/i18n.types';
 import type { PageProps } from '../../types/admin.types';
+import { BreakdownCard } from '../components/breakdown-card';
 import { CsrfField } from '../components/csrf-field';
+import { LatestClicks } from '../components/latest-clicks';
+import { TimelineChart } from '../components/timeline-chart';
+import { timelineBars } from '../timeline';
 
 /** Properties of the link statistics page. */
 export interface LinkStatsPageProps extends PageProps {
   /** The link and its counts. */
   analytics: LinkAnalytics;
+  /** Breakdowns, clicks over time and the latest clicks. */
+  insights: LinkInsights;
   /** Host the short links live on, e.g. `hpaez.link`. */
   shortHost: string;
   /** The request's CSRF token, for the pause and resume button. */
@@ -111,6 +121,7 @@ function WindowRow({ report, locale, t }: WindowRowProps) {
  */
 export function LinkStatsPage({
   analytics,
+  insights,
   shortHost,
   csrfToken,
   locale,
@@ -176,6 +187,14 @@ export function LinkStatsPage({
               {t(link.isActive ? 'links.action.pause' : 'links.action.resume')}
             </button>
           </form>
+          <a
+            class="button-secondary"
+            href={`/admin/links/${id}/clicks.csv`}
+            download
+            title={t('insights.export.help')}
+          >
+            {t('insights.export')}
+          </a>
           <a class="button-secondary danger" href={`/admin/links/${id}/delete`}>
             {t('links.action.delete')}
           </a>
@@ -232,6 +251,47 @@ export function LinkStatsPage({
             ))}
           </tbody>
         </table>
+      </section>
+
+      <section class="card section">
+        <TimelineChart
+          basePath={`/admin/links/${id}`}
+          period={insights.period}
+          bars={timelineBars(insights, locale, timeZone)}
+          locale={locale}
+          t={t}
+        />
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <h2>{t('insights.breakdowns.title')}</h2>
+          <p class="hint">{t('insights.breakdowns.help')}</p>
+        </div>
+        <div class="breakdowns">
+          {BREAKDOWN_DIMENSIONS.map(dimension => (
+            <BreakdownCard
+              dimension={dimension}
+              entries={insights.breakdowns[dimension]}
+              totalClicks={total.clicks}
+              locale={locale}
+              t={t}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section class="card table-wrap section">
+        <div class="card-header">
+          <h2>{t('insights.latest.title')}</h2>
+          <p class="hint">{t('insights.latest.help')}</p>
+        </div>
+        <LatestClicks
+          clicks={insights.latest}
+          locale={locale}
+          timeZone={timeZone}
+          t={t}
+        />
       </section>
     </>
   );

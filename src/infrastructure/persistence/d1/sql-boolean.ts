@@ -12,3 +12,13 @@ export function toSqlBoolean(value?: boolean): SqlBoolean | null {
   }
   return value ? 1 : 0;
 }
+
+/**
+ * Reads SQLite's 0/1 back as an optional boolean.
+ *
+ * @param value - 0, 1 or NULL.
+ * @returns The boolean, or undefined for NULL.
+ */
+export function fromSqlBoolean(value: SqlBoolean | null): boolean | undefined {
+  return value === null ? undefined : value === 1;
+}

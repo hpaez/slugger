@@ -123,3 +123,85 @@ export function buildRequestContext(
     ...overrides,
   };
 }
+
+/**
+ * Builds a click with every field known, to override field by field.
+ *
+ * @param overrides - Top-level fields to replace.
+ * @returns The click.
+ */
+export function buildFullClick(overrides: Partial<Click> = {}): Click {
+  return {
+    linkId: 1,
+    clickedAt: 1_700_000_000_000,
+    ipAddress: '203.0.113.7',
+    visitorId: 'visitor-1',
+    isBot: false,
+    geo: {
+      country: 'CL',
+      region: 'Santiago Metropolitan',
+      regionCode: 'RM',
+      city: 'Santiago',
+      postalCode: '8320000',
+      continent: 'SA',
+      latitude: -33.45,
+      longitude: -70.66,
+      timezone: 'America/Santiago',
+      isEuCountry: false,
+    },
+    network: {
+      asn: 7418,
+      asOrganization: 'Example ISP',
+      colo: 'SCL',
+      httpProtocol: 'HTTP/2',
+      tlsVersion: 'TLSv1.3',
+    },
+    source: {
+      referrer: 'https://t.co/x',
+      referrerHost: 't.co',
+      referrerType: 'social',
+      utmSource: 'ig',
+      utmMedium: 'story',
+      utmCampaign: 'launch',
+      utmTerm: 'shoes',
+      utmContent: 'v1',
+      queryString: 'utm_source=ig',
+    },
+    client: {
+      userAgent: 'Mozilla/5.0',
+      browserName: 'Chrome',
+      browserVersion: '131.0',
+      engineName: 'Blink',
+      osName: 'Windows',
+      osVersion: '10',
+      deviceType: 'desktop',
+      deviceVendor: 'Dell',
+      deviceModel: 'XPS',
+      inAppBrowser: 'Instagram',
+      acceptLanguage: 'es-CL,es;q=0.9',
+      language: 'es-CL',
+    },
+    privacy: { doNotTrack: false, globalPrivacyControl: true },
+    ...overrides,
+  };
+}
+
+/**
+ * Builds a click with nothing known beyond what every click has.
+ *
+ * @param overrides - Top-level fields to replace.
+ * @returns The click.
+ */
+export function buildBareClick(overrides: Partial<Click> = {}): Click {
+  return {
+    linkId: 1,
+    clickedAt: 1_700_000_000_000,
+    isBot: false,
+    geo: {},
+    network: {},
+    source: { referrerType: 'direct' },
+    client: {},
+    privacy: {},
+    ...overrides,
+  };
+}

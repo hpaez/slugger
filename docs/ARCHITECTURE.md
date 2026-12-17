@@ -177,7 +177,7 @@ sequenceDiagram
 │   ├── application/                  # Use cases; depends on the domain only
 │   │   ├── ports/                    # Clock, SlugGenerator, LinkListQuery and other ports
 │   │   ├── link/                     # Redirect, list and link management use cases
-│   │   ├── analytics/                # Link statistics use case
+│   │   ├── analytics/                # Link statistics, insights and export use cases
 │   │   └── click/                    # RecordClickUseCase and its input types
 │   ├── infrastructure/               # Adapters to the outside world
 │   │   ├── http/                     # Hono app, routes, request translation
@@ -308,7 +308,29 @@ flowchart LR
   link's clicks, limited to the span that covers every range so the `(link_id, clicked_at)`
   index serves it. D1 binds at most 100 parameters per statement, which caps one call at 48
   ranges.
-- Breakdowns by country, referrer, browser and so on come in step 13.
+
+Below the windows, the same page shows (`GetLinkInsightsUseCase` through the
+`ClickInsightsQuery` read model):
+
+- **Clicks over time**: a bar chart of the last 48 hours by hour, or the last 30 days by day
+  (`?period=48h|30d`). D1 counts clicks per UTC hour; the HTTP layer adds hours up into days
+  in `ADMIN_TIME_ZONE` (`views/timeline.ts`), so a day starts at local midnight. Time zones
+  with half-hour offsets are approximated to the hour. The chart is SVG drawn on the server:
+  no JavaScript, which keeps the strict Content Security Policy. Each bar has a native
+  tooltip, and a "show as a table" section repeats the numbers for screen readers.
+- **Breakdowns** of all human clicks by country, city, referrer, browser, operating system,
+  device and language: the 10 most common values of each, with clicks and a bar for their
+  share. The seven `GROUP BY` statements go to D1 in one `batch` call. Country codes and
+  language tags are named in the page language with `Intl.DisplayNames`.
+- **Latest clicks**: the 20 most recent, bots included and marked, with location, source,
+  browser and device, and the IP address.
+- **CSV export** (`GET /admin/links/:id/clicks.csv`): every click with every column, bots
+  included, oldest first. `ExportClicksUseCase` reads pages of 500 clicks by identifier
+  (keyset pagination) and the response streams them, so memory stays flat however many
+  clicks a link has. The file starts with a UTF-8 byte order mark so spreadsheets read
+  accents correctly. Text that a spreadsheet would run as a formula (starting with `=`, `+`,
+  `-`, `@`, tab or carriage return) gets a leading apostrophe, because visitors control
+  values such as the referrer and the user agent.
 
 ## Admin panel
 
@@ -343,6 +365,7 @@ flowchart LR
   | Route                                 | Does                                          |
   | ------------------------------------- | --------------------------------------------- |
   | `GET /:id`                            | Statistics, see [Analytics](#analytics)       |
+  | `GET /:id/clicks.csv`                 | CSV export of every click                     |
   | `GET /new`, `POST /`                  | Create form, and create                       |
   | `GET /:id/edit`, `POST /:id`          | Edit form, and save                           |
   | `POST /:id/pause`, `/:id/resume`      | Pause or resume                               |
@@ -487,6 +510,7 @@ at any time: it replaces only the sample links.
 | Read model (query port)                | `LinkListQuery`, `ClickCountQuery` and their D1 adapters                   | Lists join and count in SQL instead of loading entities |
 | Post/Redirect/Get                      | `link-management.routes.tsx`                                               | A reload or back button never repeats a change          |
 | Notification (error collection)        | `link-fields.ts`, `LinkValidationError`                                    | Show every invalid field at once, not one per submit    |
+| Iterator (async generator)             | `ExportClicksUseCase`, `clicksCsv`                                         | Stream any number of clicks with flat memory            |
 | Tagged result                          | `RedirectResolution` (`found: true` or `false`)                            | Expected outcomes are values, not exceptions            |
 
 ## Design decisions

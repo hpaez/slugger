@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  countryName,
+  formatHour,
+  formatPercent,
+  formatShortDay,
+  languageName,
   formatDate,
   formatDateTime,
   formatNumber,
@@ -45,5 +50,30 @@ describe('resolveTimeZone', () => {
 
   it('[SUCCESS] keeps a known time zone', () => {
     expect(resolveTimeZone('America/Santiago')).toBe('America/Santiago');
+  });
+});
+
+describe('short formats', () => {
+  it('[SUCCESS] formats a day, an hour and a share', () => {
+    const instant = Date.UTC(2026, 11, 17, 15, 0);
+
+    expect(formatShortDay('en', instant, 'UTC')).toBe('Dec 17');
+    expect(formatShortDay('es', instant, 'UTC')).toBe('17 dic');
+    expect(formatHour('es', instant, 'America/Santiago')).toBe('12:00');
+    expect(formatPercent('en', 0.425)).toBe('42.5%');
+    expect(formatPercent('es', 1)).toBe('100\u00A0%');
+  });
+});
+
+describe('display names', () => {
+  it('[ERROR] keeps codes it cannot name', () => {
+    expect(countryName('en', 'XX')).toBe('XX');
+    expect(countryName('en', 'not a code')).toBe('not a code');
+    expect(languageName('en', '!!')).toBe('!!');
+  });
+
+  it('[SUCCESS] names countries and languages in the display language', () => {
+    expect(countryName('es', 'US')).toBe('Estados Unidos');
+    expect(languageName('es', 'en-US')).toBe('inglés estadounidense');
   });
 });

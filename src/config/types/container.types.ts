@@ -1,4 +1,6 @@
 import type { AuthenticateAdminUseCase } from '../../application/admin/authenticate-admin.use-case';
+import type { ExportClicksUseCase } from '../../application/analytics/export-clicks.use-case';
+import type { GetLinkInsightsUseCase } from '../../application/analytics/get-link-insights.use-case';
 import type { GetLinkAnalyticsUseCase } from '../../application/analytics/get-link-analytics.use-case';
 import type { RecordClickUseCase } from '../../application/click/record-click.use-case';
 import type { CreateLinkUseCase } from '../../application/link/create-link.use-case';
@@ -21,6 +23,10 @@ export interface Container {
   getLink: GetLinkUseCase;
   /** A link's clicks in every analytics window. */
   getLinkAnalytics: GetLinkAnalyticsUseCase;
+  /** A link's breakdowns, clicks over time and latest clicks. */
+  getLinkInsights: GetLinkInsightsUseCase;
+  /** Every click of a link, in pages, for the CSV export. */
+  exportClicks: ExportClicksUseCase;
   /** Creates a link. */
   createLink: CreateLinkUseCase;
   /** Changes a link's destination, title or expiry. */
