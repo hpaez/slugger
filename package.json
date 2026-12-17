@@ -3,13 +3,14 @@
   "version": "0.1.0",
   "description": "Self-hosted URL shortener with an admin panel and per-link click analytics, built on Cloudflare Workers and D1.",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "npm run db:migrate:local && wrangler dev",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run format:check && npm test"
+    "check": "npm run typecheck && npm run format:check && npm test",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local"
   },
   "repository": {
     "type": "git",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261216.1",
+    "@types/node": "^26.6.12",
     "prettier": "^3.10.3",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",

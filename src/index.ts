@@ -1,7 +1,10 @@
 import { Hono } from "hono";
 
-/** Bindings available to the Worker. Extended as features are added. */
-export type Env = Record<string, never>;
+/** Bindings available to the Worker, as configured in `wrangler.jsonc`. */
+export interface Env {
+  /** D1 database holding links and clicks. */
+  DB: D1Database;
+}
 
 const app = new Hono<{ Bindings: Env }>();
 

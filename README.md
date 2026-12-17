@@ -87,6 +87,24 @@ curl http://localhost:8787/healthz
 # {"status":"ok"}
 ```
 
+## Data model
+
+Two tables in D1, defined in [`migrations/`](migrations):
+
+- **`links`**: slug (unique, case-insensitive), destination URL, title, active flag, optional
+  expiry, and creation and update times.
+- **`clicks`**: one row per click with the time, IP address, anonymous visitor ID, bot flag,
+  location (country, region, city, postal code, coordinates, time zone), network (ISP, ASN,
+  Cloudflare data center, HTTP and TLS versions), source (referrer, referrer type, UTM
+  parameters), client (browser, engine, OS, device, in-app browser, language) and privacy
+  signals (Do Not Track, Global Privacy Control).
+
+Timestamps are stored as Unix epoch milliseconds (UTC). Deleting a link deletes its clicks.
+
+To add a schema change, create the next numbered file with
+`npx wrangler d1 migrations create DB <description>`; never edit a migration that has been
+merged.
+
 ## Scripts
 
 | Command                | What it does                                   |
@@ -103,7 +121,9 @@ curl http://localhost:8787/healthz
 
 ```
 .
+├── migrations/       # D1 (SQLite) schema migrations, applied in order
 ├── src/              # Worker source code
+│   ├── db/models.ts  # Row types for the database tables
 │   └── index.ts      # Entry point and routes
 ├── test/             # Vitest test suites
 ├── Dockerfile        # Development image (wrangler dev)
@@ -116,7 +136,7 @@ curl http://localhost:8787/healthz
 
 - [x] Repository foundations: tooling, tests, CI and documentation
 - [x] Docker setup for local development
-- [ ] D1 schema for links and clicks
+- [x] D1 schema for links and clicks
 - [ ] Redirects and click capture
 - [ ] Internationalization (English and Spanish) and light and dark themes
 - [ ] Admin authentication with Cloudflare Access
