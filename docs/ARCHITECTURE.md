@@ -142,6 +142,8 @@ sequenceDiagram
 | `RecordClickUseCase`                             | `application/click/record-click.use-case.ts`    | Builds a click from request data and stores it                        |
 | `ListLinksUseCase`, `LinkListQuery`              | `application/link/`, `application/ports/`       | Admin list: defaults, status, and the read-model port it queries      |
 | Link management use cases                        | `application/link/`                             | Get, create, update, pause or resume, and delete a link               |
+| Time windows                                     | `domain/analytics/time-window.ts`               | The ten windows, their ranges and whether one is still in progress    |
+| `GetLinkAnalyticsUseCase`, `ClickCountQuery`     | `application/analytics/`, `application/ports/`  | A link's clicks per window, through the count read-model port         |
 | `SlugGenerator`, `RandomSlugGenerator`           | `application/ports/`, `infrastructure/crypto/`  | Port and adapter: random 7-character slugs without look-alikes        |
 | `AuthenticateAdminUseCase`                       | `application/admin/`                            | Who is signed in, through the `AccessTokenVerifier` port              |
 | D1 repositories and queries                      | `infrastructure/persistence/d1/`                | Adapters: SQL and row mapping                                         |
@@ -168,12 +170,14 @@ sequenceDiagram
 ├── public/                           # Static assets served by Cloudflare (admin CSS and JS)
 ├── src/
 │   ├── domain/                       # Business rules; no framework or runtime imports
+│   │   ├── analytics/                # Time windows and their ranges
 │   │   ├── shared/errors.ts          # DomainError and its subclasses
 │   │   ├── link/                     # Slug, DestinationUrl, Link, LinkRepository port
 │   │   └── click/                    # Click types, referrer and client rules, ClickRepository port
 │   ├── application/                  # Use cases; depends on the domain only
 │   │   ├── ports/                    # Clock, SlugGenerator, LinkListQuery and other ports
 │   │   ├── link/                     # Redirect, list and link management use cases
+│   │   ├── analytics/                # Link statistics use case
 │   │   └── click/                    # RecordClickUseCase and its input types
 │   ├── infrastructure/               # Adapters to the outside world
 │   │   ├── http/                     # Hono app, routes, request translation
@@ -274,17 +278,37 @@ Notes on the less obvious fields:
 
 ## Analytics
 
-_(Planned.)_ Because every click keeps its exact time, any window is computed at query time
-with a single aggregate query per link. The admin panel will show ten windows (1, 2, 3, 6, 12
-and 24 hours; 1, 3, 6 and 12 months, where a month is 30 days and 12 months is 365 days), each
-in two readings:
+Because every click keeps its exact time, any window is computed at query time; nothing is
+pre-aggregated. The link page (`GET /admin/links/:id`) shows ten windows (1, 2, 3, 6, 12 and
+24 hours; 1, 3, 6 and 12 months, where a month is 30 days and 12 months is 365 days), each in
+two readings:
 
-- **Since creation**: clicks within the first N hours or months of the link's life. A window
-  the link has not reached yet is marked as in progress.
-- **Last N**: clicks within the N hours or months before now.
+- **Since creation**: clicks within the first N hours or months of the link's life,
+  `[created_at, created_at + N)`. A window the link has not lived through yet is marked as in
+  progress, because its count can still grow.
+- **Most recent**: clicks within the N hours or months before now, `[now - N, now]`.
 
-Each window reports total clicks and unique visitors (`COUNT(DISTINCT visitor_id)`), excluding
-bots, plus breakdowns by country, city, referrer, browser, OS, device and language.
+Each reading reports clicks and unique visitors (`COUNT(DISTINCT visitor_id)`), bots excluded,
+next to the link's all-time totals.
+
+```mermaid
+flowchart LR
+    U[GetLinkAnalyticsUseCase] -->|21 ranges| Q[ClickCountQuery port]
+    Q --> D[D1ClickCountQuery]
+    D -->|one SELECT| C[(clicks)]
+```
+
+- The windows and the range rules are domain code (`domain/analytics/time-window.ts`): every
+  range includes its start and excludes its end, so a click exactly on a boundary is counted
+  once, in the later window. Tests place clicks on each boundary.
+- `GetLinkAnalyticsUseCase` builds 21 ranges (the total, ten since creation and ten most
+  recent) and asks the `ClickCountQuery` read model for all of them at once.
+- `D1ClickCountQuery` answers with one statement: a pair of conditional aggregates per range
+  (`COUNT(CASE WHEN ...)` and `COUNT(DISTINCT CASE WHEN ... THEN visitor_id END)`) over the
+  link's clicks, limited to the span that covers every range so the `(link_id, clicked_at)`
+  index serves it. D1 binds at most 100 parameters per statement, which caps one call at 48
+  ranges.
+- Breakdowns by country, referrer, browser and so on come in step 13.
 
 ## Admin panel
 
@@ -318,6 +342,7 @@ flowchart LR
 
   | Route                                 | Does                                          |
   | ------------------------------------- | --------------------------------------------- |
+  | `GET /:id`                            | Statistics, see [Analytics](#analytics)       |
   | `GET /new`, `POST /`                  | Create form, and create                       |
   | `GET /:id/edit`, `POST /:id`          | Edit form, and save                           |
   | `POST /:id/pause`, `/:id/resume`      | Pause or resume                               |
@@ -459,7 +484,7 @@ at any time: it replaces only the sample links.
 | Strategy                               | Ordered rules in `referrer-classifier.ts`                                  | Add a traffic type by adding a rule                     |
 | Factory method                         | `Slug.create`, `Link.draft`, `Link.fromProps`                              | Validated construction with intention-revealing names   |
 | Null object                            | `RejectingAccessTokenVerifier`, `DevelopmentAccessTokenVerifier`           | Fail closed, or skip sign-in locally, without `if`s     |
-| Read model (query port)                | `LinkListQuery`, `D1LinkListQuery`                                         | Lists join and count in SQL instead of loading entities |
+| Read model (query port)                | `LinkListQuery`, `ClickCountQuery` and their D1 adapters                   | Lists join and count in SQL instead of loading entities |
 | Post/Redirect/Get                      | `link-management.routes.tsx`                                               | A reload or back button never repeats a change          |
 | Notification (error collection)        | `link-fields.ts`, `LinkValidationError`                                    | Show every invalid field at once, not one per submit    |
 | Tagged result                          | `RedirectResolution` (`found: true` or `false`)                            | Expected outcomes are values, not exceptions            |

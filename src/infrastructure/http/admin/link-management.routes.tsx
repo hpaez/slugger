@@ -13,6 +13,7 @@ import {
 import type { AdminEnv } from './types/admin.types';
 import { DeleteLinkPage } from './views/pages/delete-link.page';
 import { LinkFormPage } from './views/pages/link-form.page';
+import { LinkStatsPage } from './views/pages/link-stats.page';
 import { NotFoundPage } from './views/pages/not-found.page';
 import { pageProps, renderPage } from './views/render';
 
@@ -91,7 +92,7 @@ function notFound(c: Context<AdminEnv>, error: unknown) {
 }
 
 /**
- * Routes that create, edit, pause, resume and delete links, mounted at `/admin/links`.
+ * Routes that show, create, edit, pause, resume and delete links, mounted at `/admin/links`.
  * Every change is a POST protected against CSRF and answers with a redirect (303), so
  * reloading the next page never repeats it.
  */
@@ -119,6 +120,26 @@ export const linkManagementRoutes = new Hono<AdminEnv>()
         });
       }
       throw error;
+    }
+  })
+  .get(`/${ID}`, async c => {
+    try {
+      const analytics = await c.var.container.getLinkAnalytics.execute(
+        linkId(c),
+      );
+      const props = pageProps(c);
+      return renderPage(
+        c,
+        props.t('stats.title', { slug: analytics.link.slug.value }),
+        <LinkStatsPage
+          {...props}
+          analytics={analytics}
+          shortHost={new URL(c.req.url).host}
+          csrfToken={c.var.csrfToken}
+        />,
+      );
+    } catch (error) {
+      return notFound(c, error);
     }
   })
   .get(`/${ID}/edit`, async c => {

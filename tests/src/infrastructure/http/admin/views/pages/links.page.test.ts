@@ -144,6 +144,7 @@ describe('links page', () => {
     const html = await page();
 
     expect(html).toContain('href="/admin/links/new"');
+    expect(html).toContain(`href="/admin/links/${active.toString()}"`);
     expect(html).toContain(`href="/admin/links/${active.toString()}/edit"`);
     expect(html).toContain(`action="/admin/links/${active.toString()}/pause"`);
     expect(html).toContain(`action="/admin/links/${paused.toString()}/resume"`);

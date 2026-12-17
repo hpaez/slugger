@@ -1,4 +1,5 @@
 import { AuthenticateAdminUseCase } from '../application/admin/authenticate-admin.use-case';
+import { GetLinkAnalyticsUseCase } from '../application/analytics/get-link-analytics.use-case';
 import type { AccessTokenVerifier } from '../application/ports/access-token-verifier';
 import { RecordClickUseCase } from '../application/click/record-click.use-case';
 import { CreateLinkUseCase } from '../application/link/create-link.use-case';
@@ -18,6 +19,7 @@ import { RejectingAccessTokenVerifier } from '../infrastructure/auth/rejecting-a
 import { SystemClock } from '../infrastructure/clock/system-clock';
 import { RandomSlugGenerator } from '../infrastructure/crypto/random-slug.generator';
 import { Sha256VisitorIdGenerator } from '../infrastructure/crypto/sha256-visitor-id.generator';
+import { D1ClickCountQuery } from '../infrastructure/persistence/d1/d1-click-count.query';
 import { D1ClickRepository } from '../infrastructure/persistence/d1/d1-click.repository';
 import { D1LinkListQuery } from '../infrastructure/persistence/d1/d1-link-list.query';
 import { D1LinkRepository } from '../infrastructure/persistence/d1/d1-link.repository';
@@ -75,6 +77,11 @@ export function buildContainer(env: Env): Container {
     ),
     listLinks: new ListLinksUseCase(new D1LinkListQuery(env.DB), clock),
     getLink: new GetLinkUseCase(links),
+    getLinkAnalytics: new GetLinkAnalyticsUseCase(
+      links,
+      new D1ClickCountQuery(env.DB),
+      clock,
+    ),
     createLink: new CreateLinkUseCase(links, new RandomSlugGenerator(), clock),
     updateLink: new UpdateLinkUseCase(links, clock),
     setLinkActive: new SetLinkActiveUseCase(links, clock),

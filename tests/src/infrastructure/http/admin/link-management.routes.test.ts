@@ -4,7 +4,11 @@ import type { Env } from '../../../../../src/config/types/env.types';
 import { signedInApp } from '../../../../support/access';
 import { createTestD1, migratedDatabase } from '../../../../support/d1';
 import { executionContext } from '../../../../support/http';
-import { insertClicks, insertLink } from '../../../../support/links';
+import {
+  insertClicks,
+  insertLink,
+  insertVisits,
+} from '../../../../support/links';
 
 let sqlite: DatabaseSync;
 let env: Env;
@@ -403,5 +407,72 @@ describe('deleting a link', () => {
     expect(sqlite.prepare('SELECT COUNT(*) AS n FROM clicks').get()).toEqual({
       n: 0,
     });
+  });
+});
+
+describe("showing a link's statistics", () => {
+  it('[ERROR] shows the not-found page for a missing link', async () => {
+    const res = await new Session().get('/admin/links/99');
+
+    expect(res.status).toBe(404);
+  });
+
+  it('[SUCCESS] shows the link, its totals and every window', async () => {
+    const hour = 3_600_000;
+    const created = Date.now() - 2 * hour;
+    const id = insertLink(sqlite, {
+      slug: 'promo',
+      title: 'Launch',
+      createdAt: created,
+    });
+    insertVisits(sqlite, id, [
+      { at: created + 1000, visitor: 'a' },
+      { at: created + 2000, visitor: 'a' },
+      { at: created + hour + 1000, visitor: 'b' },
+      { at: created + hour + 2000, visitor: 'bot', isBot: true },
+    ]);
+
+    const res = await new Session().get(`/admin/links/${id.toString()}`);
+    const html = await res.text();
+
+    expect(res.status).toBe(200);
+    expect(html).toContain('<title>Statistics for promo · slugger</title>');
+    expect(html).toContain('Launch');
+    expect(html).toMatch(/Clicks<\/h2><p class="stat-value">3</);
+    expect(html).toMatch(/Unique visitors<\/h2><p class="stat-value">2</);
+    expect(html).toMatch(
+      /1 hour<\/th><td class="numeric" data-label="Since creation · Clicks">2<\/td><td class="numeric" data-label="Since creation · Visitors">1<\/td>/,
+    );
+    expect(html).toMatch(/3 hours<span class="badge badge-progress"/);
+    expect(html).toContain('12 months');
+    expect(html).toContain(`action="/admin/links/${id.toString()}/pause"`);
+  });
+
+  it('[SUCCESS] speaks the page language', async () => {
+    const id = insertLink(sqlite, { slug: 'promo', isActive: 0 });
+    const old = insertLink(sqlite, { slug: 'old', expiresAt: 1 });
+    const soon = insertLink(sqlite, {
+      slug: 'soon',
+      expiresAt: Date.UTC(2099, 0, 1),
+    });
+    const page = async (linkId: number) =>
+      (await new Session().get(`/admin/links/${linkId.toString()}`)).text();
+
+    expect(await page(old)).toContain('Expired Dec 31, 1969');
+    expect(await page(soon)).toContain('Expires Dec 31, 2098');
+
+    const html = await (
+      await signedInApp().request(
+        `/admin/links/${id.toString()}`,
+        { headers: { 'accept-language': 'es' } },
+        env,
+        executionContext().ctx,
+      )
+    ).text();
+
+    expect(html).toContain('Estadísticas de promo');
+    expect(html).toContain('Desde la creación');
+    expect(html).toContain('12 meses');
+    expect(html).toContain(`action="/admin/links/${id.toString()}/resume"`);
   });
 });
