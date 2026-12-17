@@ -1,0 +1,123 @@
+name: Quality Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '.vscode/**'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: quality-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Lint, formatting and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout does not
+      # support, so the commit is fetched with plain git. The token is passed as a
+      # one-off header and never stored in the git config.
+      - name: Checkout Repository
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init --quiet --object-format=sha256 .
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch --quiet --depth 1 "https://github.com/${REPOSITORY}.git" "$SHA"
+          git checkout --quiet --detach FETCH_HEAD
+
+      - name: Install dependencies
+        id: install
+        uses: ./.github/actions/install-dependencies
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+
+      - name: Check formatting
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run format:check
+
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout does not
+      # support, so the commit is fetched with plain git. The token is passed as a
+      # one-off header and never stored in the git config.
+      - name: Checkout Repository
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init --quiet --object-format=sha256 .
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch --quiet --depth 1 "https://github.com/${REPOSITORY}.git" "$SHA"
+          git checkout --quiet --detach FETCH_HEAD
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - name: Tests with coverage
+        run: npm run test:coverage
+
+      - name: Coverage summary
+        if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
+        run: |
+          {
+            echo "### Coverage"
+            echo
+            echo "| Statements | Branches | Functions | Lines |"
+            echo "| ---: | ---: | ---: | ---: |"
+            jq -r '.total | "| \(.statements.pct)% | \(.branches.pct)% | \(.functions.pct)% | \(.lines.pct)% |"' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build and audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout does not
+      # support, so the commit is fetched with plain git. The token is passed as a
+      # one-off header and never stored in the git config.
+      - name: Checkout Repository
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init --quiet --object-format=sha256 .
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch --quiet --depth 1 "https://github.com/${REPOSITORY}.git" "$SHA"
+          git checkout --quiet --detach FETCH_HEAD
+
+      - name: Install dependencies
+        id: install
+        uses: ./.github/actions/install-dependencies
+
+      - name: Build the Worker bundle (dry run)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+
+      - name: Audit production dependencies
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm audit --omit=dev --audit-level=moderate

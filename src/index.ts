@@ -1,7 +1,7 @@
-import { Hono } from "hono";
-import { captureClick } from "./clicks/capture";
-import { insertClick } from "./clicks/repository";
-import { findRedirectTarget } from "./links/repository";
+import { Hono } from 'hono';
+import { captureClick } from './clicks/capture';
+import { insertClick } from './clicks/repository';
+import { findRedirectTarget } from './links/repository';
 
 /** Bindings available to the Worker, as configured in `wrangler.jsonc` and secrets. */
 export interface Env {
@@ -14,17 +14,19 @@ export interface Env {
 const app = new Hono<{ Bindings: Env }>();
 
 /** Liveness probe used by local tooling and uptime checks. */
-app.get("/healthz", (c) => c.json({ status: "ok" }));
+app.get('/healthz', c => c.json({ status: 'ok' }));
 
 /**
  * Short link redirect. Responds with 302 (not 301) and no-store so browsers ask again
  * on every visit, which keeps each click countable. The click is recorded after the
  * response is sent, so storage never slows the redirect down.
  */
-app.get("/:slug", async (c) => {
+app.get('/:slug', async c => {
   const now = Date.now();
-  const link = await findRedirectTarget(c.env.DB, c.req.param("slug"), now);
-  if (!link) return c.notFound();
+  const link = await findRedirectTarget(c.env.DB, c.req.param('slug'), now);
+  if (!link) {
+    return c.notFound();
+  }
 
   const recordClick = async () => {
     try {
@@ -36,16 +38,16 @@ app.get("/:slug", async (c) => {
       });
       await insertClick(c.env.DB, click);
     } catch (error) {
-      console.error("Failed to record click", { slug: link.slug, error });
+      console.error('Failed to record click', { slug: link.slug, error });
     }
   };
   c.executionCtx.waitUntil(recordClick());
 
-  c.header("Cache-Control", "private, no-store, max-age=0");
-  c.header("X-Robots-Tag", "noindex");
+  c.header('Cache-Control', 'private, no-store, max-age=0');
+  c.header('X-Robots-Tag', 'noindex');
   return c.redirect(link.destination_url, 302);
 });
 
-app.notFound((c) => c.text("Not found", 404));
+app.notFound(c => c.text('Not found', 404));
 
 export default app;

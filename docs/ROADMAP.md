@@ -4,7 +4,7 @@ slugger is built in small, reviewable steps: one pull request per step, each mer
 the next one starts. This page tracks what each step delivers, how it is verified, and what
 might come after.
 
-**Status:** steps 1 to 4 are done; step 5 is in review. See the [architecture](ARCHITECTURE.md) for
+**Status:** steps 1 to 5 are done; step 6 is in review. See the [architecture](ARCHITECTURE.md) for
 how the pieces fit together.
 
 ## Delivery plan
@@ -15,14 +15,16 @@ how the pieces fit together.
 | 2   | Docker setup for local development           | Done      | [#2](https://github.com/hpaez/slugger/pull/2) |
 | 3   | D1 schema for links and clicks               | Done      | [#3](https://github.com/hpaez/slugger/pull/3) |
 | 4   | Redirects and click capture                  | Done      | [#4](https://github.com/hpaez/slugger/pull/4) |
-| 5   | Project documentation (`docs/`)              | In review |                                               |
-| 6   | Internationalization and themes              | Planned   |                                               |
-| 7   | Admin authentication with Cloudflare Access  | Planned   |                                               |
-| 8   | Admin panel: link list                       | Planned   |                                               |
-| 9   | Admin panel: create, edit, pause and delete  | Planned   |                                               |
-| 10  | Analytics: time windows per link             | Planned   |                                               |
-| 11  | Analytics: breakdowns, charts and CSV export | Planned   |                                               |
-| 12  | Deployment guide and workflow                | Planned   |                                               |
+| 5   | Project documentation (`docs/`)              | Done      | [#5](https://github.com/hpaez/slugger/pull/5) |
+| 6   | Project conventions and Node.js LTS          | In review |                                               |
+| 7   | Hexagonal architecture                       | Planned   |                                               |
+| 8   | Internationalization and themes              | Planned   |                                               |
+| 9   | Admin authentication with Cloudflare Access  | Planned   |                                               |
+| 10  | Admin panel: link list                       | Planned   |                                               |
+| 11  | Admin panel: create, edit, pause and delete  | Planned   |                                               |
+| 12  | Analytics: time windows per link             | Planned   |                                               |
+| 13  | Analytics: breakdowns, charts and CSV export | Planned   |                                               |
+| 14  | Deployment guide and workflow                | Planned   |                                               |
 
 ## Steps in detail
 
@@ -62,7 +64,26 @@ how the pieces fit together.
 
 **Done when** the README links to both and they describe the current code.
 
-### 6. Internationalization and themes
+### 6. Project conventions and Node.js LTS
+
+- Conventions shared with the owner's other projects: Prettier style, type-aware ESLint with
+  required JSDoc, `tests/` mirroring the source tree with `[ERROR]`/`[SUCCESS]` titles, and
+  90% coverage minimums.
+- Quality and security workflows, Dependabot and mise tasks.
+- Node.js pinned to the current active LTS (26) everywhere.
+
+**Done when** `npm run check` and both workflows pass.
+
+### 7. Hexagonal architecture
+
+- `domain/` (entities, value objects, ports), `application/` (use cases) and
+  `infrastructure/` (D1 repositories, HTTP routes, request metadata adapters), wired in a
+  single composition root.
+
+**Done when** the domain and use cases have no imports from infrastructure or Cloudflare APIs,
+and every use case is tested with in-memory adapters.
+
+### 8. Internationalization and themes
 
 - English and Spanish message catalogs; language chosen from `Accept-Language`, falling back
   to English, with a manual switch remembered in a cookie.
@@ -72,7 +93,7 @@ how the pieces fit together.
 **Done when** the admin shell renders in both languages and both themes, with tests for
 language negotiation.
 
-### 7. Admin authentication with Cloudflare Access
+### 9. Admin authentication with Cloudflare Access
 
 - Middleware on `/admin/*` that verifies the `Cf-Access-Jwt-Assertion` JWT (signature,
   audience, issuer, expiry) against the Access team's public keys.
@@ -81,14 +102,14 @@ language negotiation.
 **Done when** requests without a valid token get `403`, and tests cover valid, expired and
 forged tokens.
 
-### 8. Admin panel: link list
+### 10. Admin panel: link list
 
 - Table of all links: slug, destination, created date, status, total clicks, clicks in the
   last 24 hours; search and sorting.
 
 **Done when** the list renders with seeded data in both languages.
 
-### 9. Admin panel: create, edit, pause and delete
+### 11. Admin panel: create, edit, pause and delete
 
 - Forms with validation: slug format and uniqueness, reserved paths, `http`/`https`
   destinations only, optional title and expiry; random slug generator.
@@ -96,14 +117,14 @@ forged tokens.
 
 **Done when** each action works end to end and invalid input shows translated errors.
 
-### 10. Analytics: time windows per link
+### 12. Analytics: time windows per link
 
 - Link detail page with the ten windows (1, 2, 3, 6, 12, 24 hours; 1, 3, 6, 12 months), in
   "since creation" and "last N" readings, with clicks and unique visitors, bots excluded.
 
 **Done when** window queries are covered by tests with clicks placed on window boundaries.
 
-### 11. Analytics: breakdowns, charts and CSV export
+### 13. Analytics: breakdowns, charts and CSV export
 
 - Breakdowns by country, city, referrer, browser, OS, device and language.
 - Clicks-over-time chart (hourly or daily) and the latest individual clicks.
@@ -111,7 +132,7 @@ forged tokens.
 
 **Done when** the detail page shows all breakdowns and the CSV opens in a spreadsheet.
 
-### 12. Deployment guide and workflow
+### 14. Deployment guide and workflow
 
 - Step-by-step guide: create the D1 database, set secrets, attach `hpaez.link`, configure
   Cloudflare Access.

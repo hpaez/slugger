@@ -24,14 +24,14 @@ every click with as much metadata as the request carries.
 
 ## Tech stack
 
-| Layer     | Choice                                        |
-| --------- | --------------------------------------------- |
-| Language  | TypeScript                                    |
-| Runtime   | Cloudflare Workers                            |
-| Framework | [Hono](https://hono.dev/)                     |
-| Database  | Cloudflare D1 (SQLite)                        |
-| Auth      | Cloudflare Access                             |
-| Tooling   | Wrangler, Vitest, Prettier, GitHub Actions CI |
+| Layer     | Choice                                                   |
+| --------- | -------------------------------------------------------- |
+| Language  | TypeScript                                               |
+| Runtime   | Cloudflare Workers                                       |
+| Framework | [Hono](https://hono.dev/)                                |
+| Database  | Cloudflare D1 (SQLite)                                   |
+| Auth      | Cloudflare Access                                        |
+| Tooling   | Wrangler, Vitest, ESLint, Prettier, mise, GitHub Actions |
 
 ## Getting started
 
@@ -70,7 +70,9 @@ Useful commands:
 
 ### Option B: Node.js
 
-Requires [Node.js](https://nodejs.org/) 22 or later and npm 10 or later.
+Requires the current active LTS of [Node.js](https://nodejs.org/) (26, pinned in
+`.node-version` and `mise.toml`) and npm 12. With [mise](https://mise.jdx.dev/), `mise install`
+sets up both.
 
 ```sh
 git clone https://github.com/hpaez/slugger.git
@@ -107,15 +109,22 @@ merged.
 
 ## Scripts
 
-| Command                | What it does                                   |
-| ---------------------- | ---------------------------------------------- |
-| `npm run dev`          | Run the Worker locally with Wrangler           |
-| `npm test`             | Run the test suite once                        |
-| `npm run test:watch`   | Run tests in watch mode                        |
-| `npm run typecheck`    | Type-check the project                         |
-| `npm run format`       | Format all files with Prettier                 |
-| `npm run format:check` | Verify formatting (used in CI)                 |
-| `npm run check`        | Type-check, format check and tests, as CI does |
+| Command                    | What it does                                                       |
+| -------------------------- | ------------------------------------------------------------------ |
+| `npm run dev`              | Apply local migrations and run the Worker with live reload         |
+| `npm run db:migrate:local` | Apply pending D1 migrations to the local database                  |
+| `npm run build`            | Bundle the Worker into `dist/` without deploying                   |
+| `npm test`                 | Run the test suite once                                            |
+| `npm run test:watch`       | Run tests in watch mode                                            |
+| `npm run test:coverage`    | Run tests and enforce the 90% coverage minimums                    |
+| `npm run typecheck`        | Type-check the source and the tests                                |
+| `npm run lint`             | Lint with ESLint                                                   |
+| `npm run prettify`         | Format all files with Prettier                                     |
+| `npm run format:check`     | Verify formatting                                                  |
+| `npm run check`            | Type-check, lint, format check and tests with coverage, as CI does |
+
+Every script also has a [mise](https://mise.jdx.dev/) task: run `mise tasks` to list them, and
+`mise run check` to run everything a pull request must pass.
 
 ## Documentation
 
@@ -129,4 +138,4 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before openin
 
 ## License
 
-[MIT](LICENSE) © 2026 Hugo Paez
+[MIT](LICENSE.md) © 2026 Hugo Paez

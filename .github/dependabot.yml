@@ -1,0 +1,44 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '08:00'
+      timezone: America/Santiago
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint does not support TypeScript 7 (the native compiler) yet.
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
+      # 2.x moved to the AGPL license.
+      - dependency-name: ua-parser-js
+        versions: ['>=2.0.0']
+
+  - package-ecosystem: github-actions
+    directories: ['/', '/.github/actions/*']
+    schedule:
+      interval: monthly
+      time: '08:00'
+      timezone: America/Santiago
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: monthly
+      time: '08:00'
+      timezone: America/Santiago
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+      time: '08:00'
+      timezone: America/Santiago

@@ -3,7 +3,7 @@
 #
 # Debian (glibc) is required: workerd, the runtime behind `wrangler dev`,
 # does not run on Alpine (musl).
-FROM node:22-bookworm-slim
+FROM node:26.15.0-bookworm-slim
 
 WORKDIR /app
 

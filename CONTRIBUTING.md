@@ -18,9 +18,11 @@ the conventions the code follows, and how to get a change merged.
 ## Development setup
 
 1. Fork the repository and clone your fork.
-2. Install dependencies: `npm install` (Node.js 22 or later).
-3. Start the Worker locally: `npm run dev`.
-4. Before pushing, run the same checks as CI: `npm run check`.
+2. Use the Node.js active LTS pinned in `.node-version` (26). With [mise](https://mise.jdx.dev/),
+   `mise install` sets it up.
+3. Install dependencies: `npm ci`.
+4. Start the Worker locally: `npm run dev` (or `docker compose up --build`).
+5. Before pushing, run the same checks as CI: `npm run check` (or `mise run check`).
 
 ## Branches and commits
 
@@ -31,11 +33,25 @@ the conventions the code follows, and how to get a change merged.
 
 ## Code style
 
-- TypeScript in strict mode; avoid `any`.
-- Formatting is handled by Prettier (`npm run format`). Do not hand-format.
+- TypeScript in strict mode; avoid `any`. Type-only imports use `import type`.
+- Formatting is handled by Prettier (`npm run prettify`): single quotes, semicolons, two-space
+  indentation. Do not hand-format.
+- ESLint (`npm run lint`) runs the type-aware `typescript-eslint` rules and requires braces on
+  every `if`, strict equality and JSDoc on exported functions, interfaces, type aliases and
+  their properties.
 - Prefer small, pure functions for logic (parsing, analytics windows) so they are easy to test,
   and keep Worker handlers thin.
 - Document exported functions and types with short JSDoc comments that explain _why_, not _what_.
+
+## Tests
+
+- Tests live in `tests/`, mirroring the source tree: `src/clicks/capture.ts` is tested by
+  `tests/src/clicks/capture.test.ts`. Shared helpers go in `tests/support/`.
+- Every test title starts with `[ERROR]` (rejected input, missing data, failure paths) or
+  `[SUCCESS]`, and in each group the `[ERROR]` tests come first.
+  `tests/conventions.test.ts` enforces both rules.
+- Coverage must stay at or above 90% for statements, branches, functions and lines
+  (`npm run test:coverage`).
 
 ## Pull requests
 
@@ -56,4 +72,4 @@ Do not include real visitor data, IP addresses or secrets in issues.
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE.md).

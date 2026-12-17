@@ -1,3 +1,13 @@
-node_modules/
-.wrangler/
+.dockerignore
+.editorconfig
+.gitignore
+.prettierrc
+.wrangler/*
+
+coverage/*
+dist/*
+
+*.env
+*.lock
+*.log
 package-lock.json

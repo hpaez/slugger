@@ -1,4 +1,4 @@
-import type { Link } from "../db/models";
+import type { Link } from '../db/models';
 
 /**
  * The link a slug should redirect to right now: it must exist, be active and not be

@@ -1,0 +1,12 @@
+{
+  "cSpell.language": "en,es",
+  "cSpell.words": ["hpaez", "slugger", "workerd", "colo", "Lithium"],
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[json]": {
+    "editor.tabSize": 2
+  },
+  "[jsonc]": {
+    "editor.tabSize": 2
+  }
+}
