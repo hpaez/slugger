@@ -5,7 +5,16 @@ import jsdoc from 'eslint-plugin-jsdoc';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'node_modules', '.wrangler', '**/*.js'] },
+  {
+    ignores: [
+      'dist',
+      'coverage',
+      'node_modules',
+      '.wrangler',
+      '**/*.js',
+      '!public/**/*.js',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   tseslint.configs.stylisticTypeChecked,
@@ -57,6 +66,19 @@ export default tseslint.config(
           message:
             'Use an optional property or undefined; null is only for the D1 adapter.',
         },
+      ],
+    },
+  },
+  {
+    files: ['public/**/*.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    plugins: { jsdoc },
+    languageOptions: { globals: globals.browser, sourceType: 'script' },
+    rules: {
+      '@typescript-eslint/consistent-type-imports': 'off',
+      'jsdoc/require-jsdoc': [
+        'error',
+        { require: { FunctionDeclaration: true } },
       ],
     },
   },

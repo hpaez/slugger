@@ -160,6 +160,7 @@ sequenceDiagram
 │   ├── ARCHITECTURE.md               # This document
 │   └── ROADMAP.md                    # Delivery plan and status
 ├── migrations/                       # D1 schema, applied in order
+├── public/                           # Static assets served by Cloudflare (admin CSS and JS)
 ├── src/
 │   ├── domain/                       # Business rules; no framework or runtime imports
 │   │   ├── shared/errors.ts          # DomainError and its subclasses
@@ -171,7 +172,7 @@ sequenceDiagram
 │   │   └── click/                    # RecordClickUseCase and its input types
 │   ├── infrastructure/               # Adapters to the outside world
 │   │   ├── http/                     # Hono app, routes, request translation
-│   │   │   └── admin/                # Panel routes, middleware, assets and JSX views
+│   │   │   └── admin/                # Panel routes, middleware and JSX views
 │   │   ├── i18n/                     # Message catalogs, language negotiation, formatters
 │   │   ├── persistence/d1/           # D1 repositories and row types
 │   │   ├── user-agent/               # ua-parser-js adapter
@@ -288,10 +289,12 @@ in `src/infrastructure/http/admin/` and only calls use cases.
 
 ```mermaid
 flowchart LR
-    R[Request /admin/*] --> S[Security headers]
-    S --> A{Asset or language switch?}
-    A -- yes --> F[styles.css, theme.js, /locale/:locale]
-    A -- no --> L[Locale middleware]
+    R[Request /admin/*] --> F{File in public/?}
+    F -- yes --> A[Static asset, served by Cloudflare]
+    F -- no --> S[Worker: security headers]
+    S --> W{Language switch?}
+    W -- yes --> C[Set cookie, redirect back]
+    W -- no --> L[Locale middleware]
     L --> P[Page: Layout + view]
 ```
 
@@ -304,14 +307,16 @@ flowchart LR
 - **Language switch**: `GET /admin/locale/:locale?next=/admin/...` stores the choice in an
   `HttpOnly`, `SameSite=Lax` cookie scoped to `/admin` and redirects back. `next` must be a
   path inside the panel, which prevents open redirects.
+- **Static assets**: the stylesheet and theme script are plain files in
+  `public/admin/assets/`. Wrangler's `assets` setting has Cloudflare serve them directly,
+  without running the Worker; `public/_headers` gives them a one-hour cache and `nosniff`.
 - **Themes**: colors are CSS variables. The light palette is the default; the dark palette
   applies through `prefers-color-scheme` or an explicit `data-theme` on `<html>`. The theme
   selector (System, Light, Dark) stores its choice in `localStorage`; `theme.js` loads in
   `<head>` so the saved theme applies before the first paint.
 - **Security headers** on every panel response: a strict Content Security Policy
   (`'self'` only, no inline scripts or styles) and `frame-ancestors 'none'`. Pages are
-  `private, no-store` with `Vary: Accept-Language, Cookie`; the stylesheet and script are
-  cached for an hour.
+  `private, no-store` with `Vary: Accept-Language, Cookie`.
 - **Authentication** _(planned, step 9)_ by Cloudflare Access in production. The Worker will
   also verify the `Cf-Access-Jwt-Assertion` header against the Access team's public keys, so a
   request that bypasses Access is rejected. Local development skips this check.

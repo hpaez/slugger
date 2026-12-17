@@ -1,0 +1,4 @@
+# Headers for static assets, which Cloudflare serves without running the Worker.
+/admin/assets/*
+  Cache-Control: public, max-age=3600
+  X-Content-Type-Options: nosniff

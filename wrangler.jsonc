@@ -4,6 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
+  // Static files (admin stylesheet and script) are served by Cloudflare straight from
+  // public/; requests that match no file go to the Worker.
+  "assets": { "directory": "public" },
   "d1_databases": [
     {
       "binding": "DB",

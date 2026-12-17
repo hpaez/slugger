@@ -122,23 +122,3 @@ describe('GET /admin/locale/:locale', () => {
     expect(res.headers.get('set-cookie')).toContain('Secure');
   });
 });
-
-describe('admin assets', () => {
-  it('[SUCCESS] serves the stylesheet with light and dark palettes', async () => {
-    const res = await get('/admin/assets/styles.css');
-    const css = await res.text();
-
-    expect(res.headers.get('content-type')).toContain('text/css');
-    expect(res.headers.get('cache-control')).toBe('public, max-age=3600');
-    expect(css).toContain('[data-theme="dark"]');
-    expect(css).toContain('prefers-color-scheme: dark');
-  });
-
-  it('[SUCCESS] serves the theme script', async () => {
-    const res = await get('/admin/assets/theme.js');
-
-    expect(res.headers.get('content-type')).toContain('text/javascript');
-    expect(res.headers.get('cache-control')).toBe('public, max-age=3600');
-    expect(await res.text()).toContain("'slugger-theme'");
-  });
-});
