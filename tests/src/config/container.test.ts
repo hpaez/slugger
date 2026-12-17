@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ExportClicksUseCase } from '../../../src/application/analytics/export-clicks.use-case';
+import { GetLinkInsightsUseCase } from '../../../src/application/analytics/get-link-insights.use-case';
 import { GetLinkAnalyticsUseCase } from '../../../src/application/analytics/get-link-analytics.use-case';
 import { RecordClickUseCase } from '../../../src/application/click/record-click.use-case';
 import { CreateLinkUseCase } from '../../../src/application/link/create-link.use-case';
@@ -24,6 +26,8 @@ describe('buildContainer', () => {
       expect(container.recordClick).toBeInstanceOf(RecordClickUseCase);
       expect(container.listLinks).toBeInstanceOf(ListLinksUseCase);
       expect(container.getLink).toBeInstanceOf(GetLinkUseCase);
+      expect(container.getLinkInsights).toBeInstanceOf(GetLinkInsightsUseCase);
+      expect(container.exportClicks).toBeInstanceOf(ExportClicksUseCase);
       expect(container.getLinkAnalytics).toBeInstanceOf(
         GetLinkAnalyticsUseCase,
       );

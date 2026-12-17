@@ -1,4 +1,6 @@
 import { AuthenticateAdminUseCase } from '../application/admin/authenticate-admin.use-case';
+import { ExportClicksUseCase } from '../application/analytics/export-clicks.use-case';
+import { GetLinkInsightsUseCase } from '../application/analytics/get-link-insights.use-case';
 import { GetLinkAnalyticsUseCase } from '../application/analytics/get-link-analytics.use-case';
 import type { AccessTokenVerifier } from '../application/ports/access-token-verifier';
 import { RecordClickUseCase } from '../application/click/record-click.use-case';
@@ -19,6 +21,7 @@ import { RejectingAccessTokenVerifier } from '../infrastructure/auth/rejecting-a
 import { SystemClock } from '../infrastructure/clock/system-clock';
 import { RandomSlugGenerator } from '../infrastructure/crypto/random-slug.generator';
 import { Sha256VisitorIdGenerator } from '../infrastructure/crypto/sha256-visitor-id.generator';
+import { D1ClickInsightsQuery } from '../infrastructure/persistence/d1/d1-click-insights.query';
 import { D1ClickCountQuery } from '../infrastructure/persistence/d1/d1-click-count.query';
 import { D1ClickRepository } from '../infrastructure/persistence/d1/d1-click.repository';
 import { D1LinkListQuery } from '../infrastructure/persistence/d1/d1-link-list.query';
@@ -65,6 +68,7 @@ function accessTokenVerifier(env: Env): AccessTokenVerifier {
 export function buildContainer(env: Env): Container {
   const clock = new SystemClock();
   const links = new D1LinkRepository(env.DB);
+  const clickInsights = new D1ClickInsightsQuery(env.DB);
   return {
     resolveRedirect: new ResolveRedirectUseCase(links, clock),
     recordClick: new RecordClickUseCase(
@@ -82,6 +86,8 @@ export function buildContainer(env: Env): Container {
       new D1ClickCountQuery(env.DB),
       clock,
     ),
+    getLinkInsights: new GetLinkInsightsUseCase(clickInsights, clock),
+    exportClicks: new ExportClicksUseCase(clickInsights),
     createLink: new CreateLinkUseCase(links, new RandomSlugGenerator(), clock),
     updateLink: new UpdateLinkUseCase(links, clock),
     setLinkActive: new SetLinkActiveUseCase(links, clock),

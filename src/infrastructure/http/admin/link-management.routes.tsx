@@ -1,7 +1,12 @@
 import { Hono, type Context } from 'hono';
 import { LinkValidationError } from '../../../application/link/errors/link-validation.error';
 import type { LinkFieldErrors } from '../../../application/link/types/manage-link.types';
+import {
+  TIMELINE_PERIODS,
+  type TimelinePeriod,
+} from '../../../application/analytics/types/link-insights.types';
 import { LinkNotFoundError } from '../../../domain/shared/errors';
+import { clicksCsv } from './clicks-csv';
 import {
   EMPTY_LINK_FORM,
   linkFormValues,
@@ -28,6 +33,29 @@ const ID = ':id{[0-9]{1,15}}';
  */
 function linkId(c: Context<AdminEnv>): number {
   return Number(c.req.param('id'));
+}
+
+/**
+ * Reads the chart period from the query string.
+ *
+ * @param period - Raw `period` parameter.
+ * @returns The period; the last 30 days unless another valid one was asked for.
+ */
+export function parseTimelinePeriod(period?: string): TimelinePeriod {
+  return (TIMELINE_PERIODS as readonly (string | undefined)[]).includes(period)
+    ? (period as TimelinePeriod)
+    : '30d';
+}
+
+/**
+ * Names the export file after the link. Slugs only hold letters, digits, `-` and `_`, so the
+ * name is safe in a header.
+ *
+ * @param slug - The link's slug.
+ * @returns The file name, e.g. `promo-clicks.csv`.
+ */
+export function csvFileName(slug: string): string {
+  return `${slug}-clicks.csv`;
 }
 
 /** What the create or edit form shows. */
@@ -124,8 +152,11 @@ export const linkManagementRoutes = new Hono<AdminEnv>()
   })
   .get(`/${ID}`, async c => {
     try {
-      const analytics = await c.var.container.getLinkAnalytics.execute(
-        linkId(c),
+      const id = linkId(c);
+      const analytics = await c.var.container.getLinkAnalytics.execute(id);
+      const insights = await c.var.container.getLinkInsights.execute(
+        id,
+        parseTimelinePeriod(c.req.query('period')),
       );
       const props = pageProps(c);
       return renderPage(
@@ -134,10 +165,23 @@ export const linkManagementRoutes = new Hono<AdminEnv>()
         <LinkStatsPage
           {...props}
           analytics={analytics}
+          insights={insights}
           shortHost={new URL(c.req.url).host}
           csrfToken={c.var.csrfToken}
         />,
       );
+    } catch (error) {
+      return notFound(c, error);
+    }
+  })
+  .get(`/${ID}/clicks.csv`, async c => {
+    try {
+      const link = await c.var.container.getLink.execute(linkId(c));
+      const pages = c.var.container.exportClicks.execute(link.id);
+      return c.body(clicksCsv(pages), 200, {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="${csvFileName(link.slug.value)}"`,
+      });
     } catch (error) {
       return notFound(c, error);
     }

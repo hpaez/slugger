@@ -57,5 +57,8 @@ export function createTestD1(
     };
     return statement;
   };
-  return { prepare } as unknown as D1Database;
+  /** Runs statements in order, like D1's batch (which also wraps them in a transaction). */
+  const batch = (statements: { all: () => Promise<unknown> }[]) =>
+    Promise.all(statements.map(statement => statement.all()));
+  return { prepare, batch } as unknown as D1Database;
 }
