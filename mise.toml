@@ -10,6 +10,10 @@ run = "npm ci"
 description = "Apply local D1 migrations and start the Worker with live reload"
 run = "npm run dev"
 
+[tasks.seed]
+description = "Load sample links and clicks into the local D1 database"
+run = "npm run db:seed:local"
+
 [tasks.docker]
 description = "Start the full local environment with Docker Compose"
 run = "docker compose up --build"

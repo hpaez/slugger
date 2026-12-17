@@ -1,6 +1,7 @@
 import type { Child } from 'hono/jsx';
 import type { AdminIdentity } from '../../../../application/admin/types/admin-identity.types';
 import type { Locale, Translator } from '../../../i18n/types/i18n.types';
+import type { ListLinksResult } from '../../../../application/link/types/list-links.types';
 import type { AppEnv } from '../../types/http.types';
 
 /** Hono environment of the admin panel: the app's plus the signed-in admin and language. */
@@ -36,6 +37,18 @@ export interface LayoutProps {
 
 /** Properties shared by admin pages. */
 export interface PageProps {
+  /** Language of the page. */
+  locale: Locale;
   /** Translator bound to the page's language. */
   t: Translator;
+  /** IANA time zone for dates. */
+  timeZone: string;
+}
+
+/** Properties of the link list page. */
+export interface LinksPageProps extends PageProps {
+  /** Host the short links live on, e.g. `hpaez.link`. */
+  shortHost: string;
+  /** Rows and the criteria applied. */
+  result: ListLinksResult;
 }

@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { buildLink } from '../../../support/fakes';
 
 describe('Link', () => {
+  it.each([
+    [{ isActive: false }, 0, 'paused'],
+    [{ isActive: false, expiresAt: 10 }, 20, 'paused'],
+    [{ expiresAt: 10 }, 10, 'expired'],
+  ] as const)('[ERROR] reads %j at %i as %s', (props, now, status) => {
+    expect(buildLink(props).statusAt(now)).toBe(status);
+  });
+
   it('[ERROR] cannot redirect while paused', () => {
     expect(buildLink({ isActive: false }).canRedirectAt(0)).toBe(false);
   });
@@ -34,5 +42,10 @@ describe('Link', () => {
     });
     expect(link.slug.value).toBe('promo');
     expect(link.destinationUrl.value).toBe('https://example.com/landing');
+  });
+
+  it('[SUCCESS] reads as active while it redirects', () => {
+    expect(buildLink({ expiresAt: 10 }).statusAt(9)).toBe('active');
+    expect(buildLink().statusAt(0)).toBe('active');
   });
 });

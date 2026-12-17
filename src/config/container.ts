@@ -1,6 +1,7 @@
 import { AuthenticateAdminUseCase } from '../application/admin/authenticate-admin.use-case';
 import type { AccessTokenVerifier } from '../application/ports/access-token-verifier';
 import { RecordClickUseCase } from '../application/click/record-click.use-case';
+import { ListLinksUseCase } from '../application/link/list-links.use-case';
 import { ResolveRedirectUseCase } from '../application/link/resolve-redirect.use-case';
 import {
   accessIssuer,
@@ -12,6 +13,7 @@ import { RejectingAccessTokenVerifier } from '../infrastructure/auth/rejecting-a
 import { SystemClock } from '../infrastructure/clock/system-clock';
 import { Sha256VisitorIdGenerator } from '../infrastructure/crypto/sha256-visitor-id.generator';
 import { D1ClickRepository } from '../infrastructure/persistence/d1/d1-click.repository';
+import { D1LinkListQuery } from '../infrastructure/persistence/d1/d1-link-list.query';
 import { D1LinkRepository } from '../infrastructure/persistence/d1/d1-link.repository';
 import { UaParserJsUserAgentParser } from '../infrastructure/user-agent/ua-parser-js.user-agent-parser';
 import type { Container } from './types/container.types';
@@ -67,6 +69,7 @@ export function buildContainer(env: Env): Container {
       ),
       clock,
     ),
+    listLinks: new ListLinksUseCase(new D1LinkListQuery(env.DB), clock),
     authenticateAdmin: new AuthenticateAdminUseCase(accessTokenVerifier(env)),
   };
 }

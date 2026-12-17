@@ -115,6 +115,7 @@ merged.
 | -------------------------- | ------------------------------------------------------------------ |
 | `npm run dev`              | Apply local migrations and run the Worker with live reload         |
 | `npm run db:migrate:local` | Apply pending D1 migrations to the local database                  |
+| `npm run db:seed:local`    | Load sample links and clicks into the local database               |
 | `npm run build`            | Bundle the Worker into `dist/` without deploying                   |
 | `npm test`                 | Run the test suite once                                            |
 | `npm run test:watch`       | Run tests in watch mode                                            |

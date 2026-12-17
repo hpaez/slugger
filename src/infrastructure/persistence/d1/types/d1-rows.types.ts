@@ -20,3 +20,11 @@ export interface LinkRow {
   /** Last update time, epoch milliseconds. */
   updated_at: number;
 }
+
+/** A `links` row with the click counts the admin list adds to it. */
+export interface LinkSummaryRow extends LinkRow {
+  /** Clicks by people since creation. */
+  total_clicks: number;
+  /** Clicks by people in the recent window. */
+  recent_clicks: number;
+}

@@ -1,6 +1,6 @@
 import type { DestinationUrl } from './destination-url';
 import type { Slug } from './slug';
-import type { LinkProps } from './types/link.types';
+import type { LinkProps, LinkStatus } from './types/link.types';
 
 /** A short link: a slug that redirects to a destination URL. */
 export class Link {
@@ -50,6 +50,14 @@ export class Link {
 
   /** A link redirects while it is active and not expired. */
   canRedirectAt(now: number): boolean {
-    return this.props.isActive && !this.isExpiredAt(now);
+    return this.statusAt(now) === 'active';
+  }
+
+  /** Status at the given time; a paused link reads as paused even after it expires. */
+  statusAt(now: number): LinkStatus {
+    if (!this.props.isActive) {
+      return 'paused';
+    }
+    return this.isExpiredAt(now) ? 'expired' : 'active';
   }
 }

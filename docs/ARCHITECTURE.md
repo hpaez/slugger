@@ -132,7 +132,7 @@ sequenceDiagram
 | ------------------------------------------------ | ----------------------------------------------- | --------------------------------------------------------------------- |
 | `Slug`                                           | `domain/link/slug.ts`                           | Value object: format rules, reserved words, case-insensitive equality |
 | `DestinationUrl`                                 | `domain/link/destination-url.ts`                | Value object: absolute http(s) URLs only                              |
-| `Link`                                           | `domain/link/link.ts`                           | Entity: redirect rules (`canRedirectAt`, `isExpiredAt`)               |
+| `Link`                                           | `domain/link/link.ts`                           | Entity: redirect rules (`canRedirectAt`, `isExpiredAt`, `statusAt`)   |
 | `Click`                                          | `domain/click/types/click.types.ts`             | A visit with geo, network, source, client and privacy groups          |
 | Referrer classifier                              | `domain/click/referrer-classifier.ts`           | Referrer host and traffic type (direct, social, search, email, other) |
 | Client detection                                 | `domain/click/client-detection.ts`              | Bot detection, in-app browsers, preferred language                    |
@@ -140,13 +140,16 @@ sequenceDiagram
 | `Clock`, `UserAgentParser`, `VisitorIdGenerator` | `application/ports/`                            | Ports: technical services                                             |
 | `ResolveRedirectUseCase`                         | `application/link/resolve-redirect.use-case.ts` | Finds where a slug redirects right now                                |
 | `RecordClickUseCase`                             | `application/click/record-click.use-case.ts`    | Builds a click from request data and stores it                        |
-| D1 repositories                                  | `infrastructure/persistence/d1/`                | Adapters: SQL and row mapping                                         |
+| `ListLinksUseCase`, `LinkListQuery`              | `application/link/`, `application/ports/`       | Admin list: defaults, status, and the read-model port it queries      |
+| `AuthenticateAdminUseCase`                       | `application/admin/`                            | Who is signed in, through the `AccessTokenVerifier` port              |
+| D1 repositories and queries                      | `infrastructure/persistence/d1/`                | Adapters: SQL and row mapping                                         |
+| Access token verifiers                           | `infrastructure/auth/`                          | Adapters: jose JWT checks, plus fail-closed and local-only variants   |
 | `UaParserJsUserAgentParser`                      | `infrastructure/user-agent/`                    | Adapter: ua-parser-js 1.x                                             |
 | `Sha256VisitorIdGenerator`                       | `infrastructure/crypto/`                        | Adapter: salted SHA-256 with Web Crypto                               |
 | `SystemClock`                                    | `infrastructure/clock/`                         | Adapter: wall clock                                                   |
 | HTTP adapter                                     | `infrastructure/http/`                          | Hono app, routes, `Request` to `ClickRequestContext` translation      |
 | Composition root                                 | `config/container.ts`                           | Chooses the adapter for each port                                     |
-| Admin _(planned)_                                | `infrastructure/http/admin/`                    | Panel routes, pages, theme and i18n                                   |
+| Admin panel                                      | `infrastructure/http/admin/`, `i18n/`           | Panel routes, middleware, JSX pages and translations                  |
 
 ## Project structure
 
@@ -298,6 +301,14 @@ flowchart LR
     L --> P[Page: Layout + view]
 ```
 
+- **Link list** (`GET /admin`): `ListLinksUseCase` asks the `LinkListQuery` read model for
+  every link with its total clicks and clicks in the last 24 hours, bots excluded, in one
+  aggregate query (`LEFT JOIN clicks ... GROUP BY`). `?q=` searches the slug, title and
+  destination (LIKE wildcards in the text are escaped); `?sort=created|slug|clicks|recent` and
+  `?dir=asc|desc` order it, with each column's natural direction as the default. Only
+  whitelisted column names reach the SQL. Each row shows its status (active, paused or
+  expired, from `Link.statusAt`). Dates use `ADMIN_TIME_ZONE`. On narrow screens the table
+  turns into one card per link.
 - **Internationalization**: English and Spanish catalogs in `src/infrastructure/i18n/catalogs/`.
   `en.ts` defines the keys and the `Messages` type forces `es.ts` to provide every one of them;
   a test also checks that both use the same `{placeholders}`. The locale comes from the
@@ -336,14 +347,15 @@ flowchart LR
 
 ## Configuration
 
-| Setting              | Where                         | Purpose                                                  |
-| -------------------- | ----------------------------- | -------------------------------------------------------- |
-| `DB`                 | `wrangler.jsonc` (D1 binding) | Links and clicks database                                |
-| `VISITOR_ID_SALT`    | Secret (`.dev.vars` locally)  | Salt for visitor IDs; keep it stable once set            |
-| `ACCESS_TEAM_DOMAIN` | Variable                      | Access team domain, e.g. `team.cloudflareaccess.com`     |
-| `ACCESS_AUD`         | Variable                      | AUD tag of the Access application that protects `/admin` |
-| `ADMIN_AUTH`         | `.dev.vars` only              | `disabled` skips sign-in on the local machine            |
-| Custom domain        | `wrangler.jsonc` (at deploy)  | Serves the Worker on `hpaez.link`                        |
+| Setting              | Where                         | Purpose                                                            |
+| -------------------- | ----------------------------- | ------------------------------------------------------------------ |
+| `DB`                 | `wrangler.jsonc` (D1 binding) | Links and clicks database                                          |
+| `VISITOR_ID_SALT`    | Secret (`.dev.vars` locally)  | Salt for visitor IDs; keep it stable once set                      |
+| `ACCESS_TEAM_DOMAIN` | Variable                      | Access team domain, e.g. `team.cloudflareaccess.com`               |
+| `ACCESS_AUD`         | Variable                      | AUD tag of the Access application that protects `/admin`           |
+| `ADMIN_AUTH`         | `.dev.vars` only              | `disabled` skips sign-in on the local machine                      |
+| `ADMIN_TIME_ZONE`    | Variable                      | Time zone for panel dates, e.g. `America/Santiago`; UTC by default |
+| Custom domain        | `wrangler.jsonc` (at deploy)  | Serves the Worker on `hpaez.link`                                  |
 
 Secrets never go in the repository. Locally they live in `.dev.vars` (git-ignored; copy
 `.dev.vars.example`). In production they are set with `wrangler secret put <NAME>`.
@@ -359,7 +371,10 @@ Two equivalent ways to run the full site at `http://localhost:8787`:
 - **Node.js**: `npm run dev` does the same on the host.
 
 Wrangler simulates D1 with a local SQLite file under `.wrangler/state`, so no Cloudflare
-account is needed to develop.
+account is needed to develop. `npm run db:seed:local` (or `docker compose exec app npm run
+db:seed:local`) loads six sample links in every status with about a thousand clicks spread
+over their lives, from [`seeds/development.sql`](../seeds/development.sql). It can run again
+at any time: it replaces only the sample links.
 
 ## Testing
 
@@ -412,6 +427,7 @@ account is needed to develop.
 | Strategy                               | Ordered rules in `referrer-classifier.ts`                                  | Add a traffic type by adding a rule                     |
 | Factory method                         | `Slug.create`, `Slug.parse`, `Link.fromProps`                              | Validated construction with intention-revealing names   |
 | Null object                            | `RejectingAccessTokenVerifier`, `DevelopmentAccessTokenVerifier`           | Fail closed, or skip sign-in locally, without `if`s     |
+| Read model (query port)                | `LinkListQuery`, `D1LinkListQuery`                                         | Lists join and count in SQL instead of loading entities |
 | Tagged result                          | `RedirectResolution` (`found: true` or `false`)                            | Expected outcomes are values, not exceptions            |
 
 ## Design decisions

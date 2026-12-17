@@ -8,6 +8,8 @@ export interface Env {
   ACCESS_TEAM_DOMAIN?: string;
   /** Application Audience (AUD) tag of the Access application that protects `/admin`. */
   ACCESS_AUD?: string;
+  /** IANA time zone for dates in the admin panel, e.g. `America/Santiago`; UTC by default. */
+  ADMIN_TIME_ZONE?: string;
   /** `disabled` turns sign-in off; honored only for requests to the local machine. */
   ADMIN_AUTH?: string;
 }
