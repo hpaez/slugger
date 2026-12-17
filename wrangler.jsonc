@@ -9,6 +9,9 @@
   "routes": [{ "pattern": "hpaez.link", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
+  // `wrangler dev` would otherwise hand the Worker requests addressed to hpaez.link, and the
+  // admin panel opens without sign-in only for requests to the local machine.
+  "dev": { "host": "localhost" },
   // Static files (admin stylesheet and script) are served by Cloudflare straight from
   // public/; requests that match no file go to the Worker.
   "assets": { "directory": "public" },
