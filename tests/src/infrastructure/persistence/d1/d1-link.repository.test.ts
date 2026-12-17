@@ -19,14 +19,14 @@ describe('D1LinkRepository', () => {
       .run();
   });
 
-  it('[ERROR] returns null for an unknown slug', async () => {
-    expect(await repository.findBySlug(Slug.create('missing'))).toBeNull();
+  it('[ERROR] returns undefined for an unknown slug', async () => {
+    expect(await repository.findBySlug(Slug.create('missing'))).toBeUndefined();
   });
 
   it('[SUCCESS] finds a link ignoring case and maps every column', async () => {
     const link = await repository.findBySlug(Slug.create('promo'));
 
-    expect(link).not.toBeNull();
+    expect(link).not.toBeUndefined();
     expect(link?.slug.value).toBe('Promo');
     expect(link?.destinationUrl.value).toBe('https://example.com/landing');
     expect(link).toMatchObject({

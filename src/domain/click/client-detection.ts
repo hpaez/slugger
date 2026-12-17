@@ -34,7 +34,7 @@ const BOT_PATTERN =
  * @param userAgent - User-Agent header.
  * @returns Whether the request comes from a bot.
  */
-export function isBotUserAgent(userAgent: string | null | undefined): boolean {
+export function isBotUserAgent(userAgent?: string): boolean {
   if (!userAgent?.trim()) {
     return true;
   }
@@ -45,28 +45,22 @@ export function isBotUserAgent(userAgent: string | null | undefined): boolean {
  * Names the app whose embedded browser sent the request.
  *
  * @param userAgent - User-Agent header.
- * @returns The app name, or null for a regular browser.
+ * @returns The app name, or undefined for a regular browser.
  */
-export function detectInAppBrowser(
-  userAgent: string | null | undefined,
-): string | null {
+export function detectInAppBrowser(userAgent?: string): string | undefined {
   if (!userAgent) {
-    return null;
+    return undefined;
   }
-  return (
-    IN_APP_BROWSERS.find(([, pattern]) => pattern.test(userAgent))?.[0] ?? null
-  );
+  return IN_APP_BROWSERS.find(([, pattern]) => pattern.test(userAgent))?.[0];
 }
 
 /**
  * First language tag of an Accept-Language header, e.g. "es-CL" from "es-CL,es;q=0.9".
  *
  * @param acceptLanguage - Accept-Language header.
- * @returns The preferred tag, or null when absent or a wildcard.
+ * @returns The preferred tag, or undefined when absent or a wildcard.
  */
-export function preferredLanguage(
-  acceptLanguage: string | null | undefined,
-): string | null {
+export function preferredLanguage(acceptLanguage?: string): string | undefined {
   const first = acceptLanguage?.split(',')[0]?.split(';')[0]?.trim();
-  return first && first !== '*' ? first : null;
+  return first && first !== '*' ? first : undefined;
 }

@@ -3,9 +3,9 @@ import type { ReferrerType } from './types/click.types';
 /** A Referer header broken down for analytics. */
 export interface ClassifiedReferrer {
   /** Raw Referer header. */
-  referrer: string | null;
-  /** Host without "www.", or null when the referrer is missing or malformed. */
-  referrerHost: string | null;
+  referrer?: string;
+  /** Host without "www.", or undefined when the referrer is missing or malformed. */
+  referrerHost?: string;
   /** Coarse traffic source. */
   referrerType: ReferrerType;
 }
@@ -100,18 +100,16 @@ function hostMatches(host: string, entry: string): boolean {
  * @param referrer - Raw Referer header.
  * @returns The referrer, its host and its type.
  */
-export function classifyReferrer(
-  referrer: string | null | undefined,
-): ClassifiedReferrer {
+export function classifyReferrer(referrer?: string): ClassifiedReferrer {
   if (!referrer) {
-    return { referrer: null, referrerHost: null, referrerType: 'direct' };
+    return { referrerType: 'direct' };
   }
 
   let host: string;
   try {
     host = new URL(referrer).hostname.toLowerCase().replace(/^www\./, '');
   } catch {
-    return { referrer, referrerHost: null, referrerType: 'other' };
+    return { referrer, referrerType: 'other' };
   }
 
   const rule = RULES.find(candidate =>

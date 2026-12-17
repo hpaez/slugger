@@ -11,26 +11,26 @@ export interface ClickRequestContext {
   /** Full URL of the short link request, including the query string. */
   url: string;
   /** Raw client IP address. */
-  ipAddress: string | null;
+  ipAddress?: string;
   /** User-Agent header. */
-  userAgent: string | null;
+  userAgent?: string;
   /** Referer header. */
-  referrer: string | null;
+  referrer?: string;
   /** Accept-Language header. */
-  acceptLanguage: string | null;
+  acceptLanguage?: string;
   /** Client Hints sent by Chromium browsers, used when the user agent is not enough. */
   clientHints: {
     /** Sec-CH-UA-Platform, unquoted, e.g. "Android". */
-    platform: string | null;
+    platform?: string;
     /** Sec-CH-UA-Mobile: true for "?1". */
-    mobile: boolean | null;
+    mobile?: boolean;
     /** Sec-CH-UA-Model, unquoted. */
-    model: string | null;
+    model?: string;
   };
   /** DNT header. */
-  doNotTrack: boolean | null;
+  doNotTrack?: boolean;
   /** Sec-GPC header. */
-  globalPrivacyControl: boolean | null;
+  globalPrivacyControl?: boolean;
   /** Location from the edge network. */
   geo: GeoLocation;
   /** Network details from the edge network. */

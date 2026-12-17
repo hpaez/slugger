@@ -5,14 +5,14 @@ describe('classifyReferrer', () => {
   it('[ERROR] keeps a malformed referrer as other', () => {
     expect(classifyReferrer('not a url')).toEqual({
       referrer: 'not a url',
-      referrerHost: null,
+      referrerHost: undefined,
       referrerType: 'other',
     });
   });
 
   it.each([
-    [null, 'direct', null],
-    ['', 'direct', null],
+    [undefined, 'direct', undefined],
+    ['', 'direct', undefined],
     [
       'https://l.instagram.com/?u=https%3A%2F%2Fhpaez.link%2Fx',
       'social',

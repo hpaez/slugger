@@ -25,7 +25,8 @@ import type {
  */
 function readSource(request: ClickRequestContext): TrafficSource {
   const url = new URL(request.url);
-  const utm = (name: string) => url.searchParams.get(`utm_${name}`);
+  const utm = (name: string) =>
+    url.searchParams.get(`utm_${name}`) ?? undefined;
   return {
     ...classifyReferrer(request.referrer),
     utmSource: utm('source'),
@@ -33,7 +34,7 @@ function readSource(request: ClickRequestContext): TrafficSource {
     utmCampaign: utm('campaign'),
     utmTerm: utm('term'),
     utmContent: utm('content'),
-    queryString: url.search ? url.search.slice(1) : null,
+    queryString: url.search ? url.search.slice(1) : undefined,
   };
 }
 
@@ -53,7 +54,7 @@ export class RecordClickUseCase {
     request,
   }: RecordClickInput): Promise<Click> {
     const parsed = this.userAgents.parse(request.userAgent);
-    const hintedDevice = request.clientHints.mobile ? 'mobile' : null;
+    const hintedDevice = request.clientHints.mobile ? 'mobile' : undefined;
 
     const click: Click = {
       linkId,

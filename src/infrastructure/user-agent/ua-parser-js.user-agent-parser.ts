@@ -17,41 +17,30 @@ const DEVICE_TYPES: Readonly<Record<string, DeviceType>> = {
 const DESKTOP_OS =
   /^(Windows|Mac OS|macOS|Linux|Ubuntu|Debian|Fedora|Chrome OS|Chromium OS)/;
 
-const EMPTY: ParsedUserAgent = {
-  browserName: null,
-  browserVersion: null,
-  engineName: null,
-  osName: null,
-  osVersion: null,
-  deviceType: null,
-  deviceVendor: null,
-  deviceModel: null,
-};
-
 /** Adapter: user-agent parsing with ua-parser-js 1.x (MIT). */
 export class UaParserJsUserAgentParser implements UserAgentParser {
-  parse(userAgent: string | null): ParsedUserAgent {
+  parse(userAgent?: string): ParsedUserAgent {
     if (!userAgent) {
-      return { ...EMPTY };
+      return {};
     }
 
     const { browser, engine, os, device } = new UAParser(userAgent).getResult();
-    let deviceType: DeviceType | null = device.type
+    let deviceType: DeviceType | undefined = device.type
       ? (DEVICE_TYPES[device.type] ?? 'other')
-      : null;
+      : undefined;
     if (!deviceType && os.name && DESKTOP_OS.test(os.name)) {
       deviceType = 'desktop';
     }
 
     return {
-      browserName: browser.name ?? null,
-      browserVersion: browser.version ?? null,
-      engineName: engine.name ?? null,
-      osName: os.name ?? null,
-      osVersion: os.version ?? null,
+      browserName: browser.name,
+      browserVersion: browser.version,
+      engineName: engine.name,
+      osName: os.name,
+      osVersion: os.version,
       deviceType,
-      deviceVendor: device.vendor ?? null,
-      deviceModel: device.model ?? null,
+      deviceVendor: device.vendor,
+      deviceModel: device.model,
     };
   }
 }

@@ -34,6 +34,9 @@ the conventions the code follows, and how to get a change merged.
 ## Code style
 
 - TypeScript in strict mode; avoid `any`. Type-only imports use `import type`.
+- A value that may be missing is an optional property (`city?: string`) or parameter, and
+  absent means `undefined`. `null` is not used, except in the D1 adapter, where SQL `NULL`
+  is converted to and from `undefined`. ESLint enforces this.
 - Formatting is handled by Prettier (`npm run prettify`): single quotes, semicolons, two-space
   indentation. Do not hand-format.
 - ESLint (`npm run lint`) runs the type-aware `typescript-eslint` rules and requires braces on

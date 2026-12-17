@@ -1,27 +1,27 @@
 import type { DeviceType } from '../../domain/click/types/click.types';
 
-/** Browser, engine, operating system and device read from a User-Agent; null when unknown. */
+/** Browser, engine, operating system and device read from a User-Agent; undefined when unknown. */
 export interface ParsedUserAgent {
   /** Browser name, e.g. "Chrome". */
-  browserName: string | null;
+  browserName?: string;
   /** Browser version. */
-  browserVersion: string | null;
+  browserVersion?: string;
   /** Rendering engine, e.g. "Blink". */
-  engineName: string | null;
+  engineName?: string;
   /** Operating system name. */
-  osName: string | null;
+  osName?: string;
   /** Operating system version. */
-  osVersion: string | null;
+  osVersion?: string;
   /** Kind of device. */
-  deviceType: DeviceType | null;
+  deviceType?: DeviceType;
   /** Device maker. */
-  deviceVendor: string | null;
+  deviceVendor?: string;
   /** Device model. */
-  deviceModel: string | null;
+  deviceModel?: string;
 }
 
 /** Port: turns a User-Agent header into structured client details. */
 export interface UserAgentParser {
-  /** Parses a User-Agent header; every field is null when it cannot be read. */
-  parse(userAgent: string | null): ParsedUserAgent;
+  /** Parses a User-Agent header; every field is undefined when it cannot be read. */
+  parse(userAgent?: string): ParsedUserAgent;
 }

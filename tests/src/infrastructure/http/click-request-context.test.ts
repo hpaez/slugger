@@ -8,22 +8,22 @@ function withCf(request: Request, cf: Record<string, unknown>): Request {
 }
 
 describe('toClickRequestContext', () => {
-  it('[ERROR] leaves everything null when the request carries nothing', () => {
+  it('[ERROR] leaves everything undefined when the request carries nothing', () => {
     const context = toClickRequestContext(
       new Request('https://hpaez.link/promo'),
     );
 
     expect(context).toMatchObject({
-      ipAddress: null,
-      userAgent: null,
-      clientHints: { platform: null, mobile: null, model: null },
-      doNotTrack: null,
-      globalPrivacyControl: null,
+      ipAddress: undefined,
+      userAgent: undefined,
+      clientHints: { platform: undefined, mobile: undefined, model: undefined },
+      doNotTrack: undefined,
+      globalPrivacyControl: undefined,
     });
-    expect(context.geo.isEuCountry).toBeNull();
-    expect(Object.values(context.network).every(value => value === null)).toBe(
-      true,
-    );
+    expect(context.geo.isEuCountry).toBeUndefined();
+    expect(
+      Object.values(context.network).every(value => value === undefined),
+    ).toBe(true);
   });
 
   it('[ERROR] ignores malformed cf values and unknown flag values', () => {
@@ -35,14 +35,14 @@ describe('toClickRequestContext', () => {
     );
     const context = toClickRequestContext(request);
 
-    expect(context.doNotTrack).toBeNull();
-    expect(context.clientHints.platform).toBeNull();
+    expect(context.doNotTrack).toBeUndefined();
+    expect(context.clientHints.platform).toBeUndefined();
     expect(context.geo).toMatchObject({
-      country: null,
-      latitude: null,
+      country: undefined,
+      latitude: undefined,
       isEuCountry: false,
     });
-    expect(context.network.asn).toBeNull();
+    expect(context.network.asn).toBeUndefined();
   });
 
   it('[SUCCESS] reads headers, Client Hints and request.cf', () => {

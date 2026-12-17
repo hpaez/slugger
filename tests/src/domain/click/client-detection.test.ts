@@ -16,7 +16,7 @@ describe('isBotUserAgent', () => {
     'curl/8.5.0',
     '',
     '   ',
-    null,
+    undefined,
   ])('[SUCCESS] flags %j as a bot', userAgent => {
     expect(isBotUserAgent(userAgent)).toBe(true);
   });
@@ -31,14 +31,14 @@ describe('isBotUserAgent', () => {
 });
 
 describe('detectInAppBrowser', () => {
-  it('[ERROR] returns null without a user agent', () => {
-    expect(detectInAppBrowser(null)).toBeNull();
+  it('[ERROR] returns undefined without a user agent', () => {
+    expect(detectInAppBrowser(undefined)).toBeUndefined();
   });
 
   it.each([
     [USER_AGENTS.instagramIphone, 'Instagram'],
     [USER_AGENTS.facebookAndroid, 'Facebook'],
-    [USER_AGENTS.chromeWindows, null],
+    [USER_AGENTS.chromeWindows, undefined],
   ])('[SUCCESS] reads %j as %j', (userAgent, app) => {
     expect(detectInAppBrowser(userAgent)).toBe(app);
   });
@@ -46,9 +46,9 @@ describe('detectInAppBrowser', () => {
 
 describe('preferredLanguage', () => {
   it.each([
-    ['*', null],
-    [null, null],
-    ['', null],
+    ['*', undefined],
+    [undefined, undefined],
+    ['', undefined],
   ])('[ERROR] reads %j as %j', (header, expected) => {
     expect(preferredLanguage(header)).toBe(expected);
   });

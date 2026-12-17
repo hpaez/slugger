@@ -3,7 +3,7 @@ import type { Click } from '../../../domain/click/types/click.types';
 import { toSqlBoolean } from './sql-boolean';
 
 /**
- * Column values for a click, in table order. Column names are constants here, never built
+ * Column values for a click, in table order; unknown values are stored as NULL. Column names are constants here, never built
  * from input, so the statement is always the same and fully parameterized.
  *
  * @param click - Click to store.
@@ -68,7 +68,7 @@ export class D1ClickRepository implements ClickRepository {
     const placeholders = columns.map(() => '?').join(', ');
     await this.db
       .prepare(`INSERT INTO clicks (${names}) VALUES (${placeholders})`)
-      .bind(...columns.map(([, value]) => value))
+      .bind(...columns.map(([, value]) => value ?? null))
       .run();
   }
 }

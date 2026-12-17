@@ -15,9 +15,9 @@ export function toLink(row: LinkRow): Link {
     id: row.id,
     slug: Slug.create(row.slug),
     destinationUrl: DestinationUrl.create(row.destination_url),
-    title: row.title,
+    title: row.title ?? undefined,
     isActive: row.is_active === 1,
-    expiresAt: row.expires_at,
+    expiresAt: row.expires_at ?? undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   });
@@ -27,11 +27,11 @@ export function toLink(row: LinkRow): Link {
 export class D1LinkRepository implements LinkRepository {
   constructor(private readonly db: D1Database) {}
 
-  async findBySlug(slug: Slug): Promise<Link | null> {
+  async findBySlug(slug: Slug): Promise<Link | undefined> {
     const row = await this.db
       .prepare('SELECT * FROM links WHERE slug = ?')
       .bind(slug.value)
       .first<LinkRow>();
-    return row ? toLink(row) : null;
+    return row ? toLink(row) : undefined;
   }
 }

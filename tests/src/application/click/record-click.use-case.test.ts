@@ -36,12 +36,16 @@ describe('RecordClickUseCase', () => {
       linkId: 1,
       clickedAt: 5000,
       isBot: true,
-      source: { referrerType: 'direct', queryString: null, utmSource: null },
+      source: {
+        referrerType: 'direct',
+        queryString: undefined,
+        utmSource: undefined,
+      },
       client: {
-        browserName: null,
-        deviceType: null,
-        inAppBrowser: null,
-        language: null,
+        browserName: undefined,
+        deviceType: undefined,
+        inAppBrowser: undefined,
+        language: undefined,
       },
     });
   });

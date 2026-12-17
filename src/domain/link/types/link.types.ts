@@ -10,11 +10,11 @@ export interface LinkProps {
   /** Where the link redirects. */
   destinationUrl: DestinationUrl;
   /** Optional label shown in the admin panel. */
-  title: string | null;
+  title?: string;
   /** False while the link is paused. */
   isActive: boolean;
   /** Optional time after which the link stops redirecting. */
-  expiresAt: number | null;
+  expiresAt?: number;
   /** Creation time. */
   createdAt: number;
   /** Last update time. */

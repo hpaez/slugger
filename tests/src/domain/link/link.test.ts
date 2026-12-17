@@ -28,7 +28,7 @@ describe('Link', () => {
       id: 7,
       title: 'Launch',
       isActive: true,
-      expiresAt: null,
+      expiresAt: undefined,
       createdAt: 10,
       updatedAt: 20,
     });

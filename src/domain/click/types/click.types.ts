@@ -8,97 +8,97 @@ export type DeviceType =
 /** Approximate location of the visitor, as reported by the edge network. */
 export interface GeoLocation {
   /** ISO 3166-1 alpha-2 country code. */
-  country: string | null;
+  country?: string;
   /** Region or state name. */
-  region: string | null;
+  region?: string;
   /** Region or state code. */
-  regionCode: string | null;
+  regionCode?: string;
   /** City name. */
-  city: string | null;
+  city?: string;
   /** Postal code. */
-  postalCode: string | null;
+  postalCode?: string;
   /** Two-letter continent code. */
-  continent: string | null;
+  continent?: string;
   /** Approximate latitude. */
-  latitude: number | null;
+  latitude?: number;
   /** Approximate longitude. */
-  longitude: number | null;
+  longitude?: number;
   /** IANA time zone, e.g. "America/Santiago". */
-  timezone: string | null;
-  /** Whether the country is in the European Union; null when unknown. */
-  isEuCountry: boolean | null;
+  timezone?: string;
+  /** Whether the country is in the European Union; undefined when unknown. */
+  isEuCountry?: boolean;
 }
 
 /** Network the visitor connected from. */
 export interface NetworkInfo {
   /** Autonomous system number. */
-  asn: number | null;
+  asn?: number;
   /** Network owner, usually the ISP. */
-  asOrganization: string | null;
+  asOrganization?: string;
   /** Edge data center that served the request. */
-  colo: string | null;
+  colo?: string;
   /** HTTP version, e.g. "HTTP/2". */
-  httpProtocol: string | null;
+  httpProtocol?: string;
   /** TLS version, e.g. "TLSv1.3". */
-  tlsVersion: string | null;
+  tlsVersion?: string;
 }
 
 /** Where the visitor came from. */
 export interface TrafficSource {
   /** Raw Referer header. */
-  referrer: string | null;
+  referrer?: string;
   /** Referrer host without "www.". */
-  referrerHost: string | null;
+  referrerHost?: string;
   /** Coarse traffic source. */
   referrerType: ReferrerType;
   /** utm_source query parameter. */
-  utmSource: string | null;
+  utmSource?: string;
   /** utm_medium query parameter. */
-  utmMedium: string | null;
+  utmMedium?: string;
   /** utm_campaign query parameter. */
-  utmCampaign: string | null;
+  utmCampaign?: string;
   /** utm_term query parameter. */
-  utmTerm: string | null;
+  utmTerm?: string;
   /** utm_content query parameter. */
-  utmContent: string | null;
+  utmContent?: string;
   /** Full query string of the short link request, without "?". */
-  queryString: string | null;
+  queryString?: string;
 }
 
 /** Browser, operating system and device details. */
 export interface ClientInfo {
   /** Raw User-Agent header. */
-  userAgent: string | null;
+  userAgent?: string;
   /** Browser name, e.g. "Chrome". */
-  browserName: string | null;
+  browserName?: string;
   /** Browser version. */
-  browserVersion: string | null;
+  browserVersion?: string;
   /** Rendering engine, e.g. "Blink". */
-  engineName: string | null;
+  engineName?: string;
   /** Operating system name. */
-  osName: string | null;
+  osName?: string;
   /** Operating system version. */
-  osVersion: string | null;
+  osVersion?: string;
   /** Kind of device. */
-  deviceType: DeviceType | null;
+  deviceType?: DeviceType;
   /** Device maker, e.g. "Apple". */
-  deviceVendor: string | null;
+  deviceVendor?: string;
   /** Device model, e.g. "iPhone". */
-  deviceModel: string | null;
+  deviceModel?: string;
   /** App whose embedded browser opened the link, e.g. "Instagram". */
-  inAppBrowser: string | null;
+  inAppBrowser?: string;
   /** Raw Accept-Language header. */
-  acceptLanguage: string | null;
+  acceptLanguage?: string;
   /** Preferred language tag, e.g. "es-CL". */
-  language: string | null;
+  language?: string;
 }
 
 /** Privacy preferences the browser announced. */
 export interface PrivacySignals {
-  /** Do Not Track (DNT); null when not sent. */
-  doNotTrack: boolean | null;
-  /** Global Privacy Control (Sec-GPC); null when not sent. */
-  globalPrivacyControl: boolean | null;
+  /** Do Not Track (DNT); undefined when not sent. */
+  doNotTrack?: boolean;
+  /** Global Privacy Control (Sec-GPC); undefined when not sent. */
+  globalPrivacyControl?: boolean;
 }
 
 /** One visit to a short link, with all the metadata captured from the request. */
@@ -108,9 +108,9 @@ export interface Click {
   /** Click time, Unix epoch milliseconds (UTC). */
   clickedAt: number;
   /** Raw client IP address. */
-  ipAddress: string | null;
+  ipAddress?: string;
   /** Stable anonymous identifier used to count unique visitors. */
-  visitorId: string | null;
+  visitorId?: string;
   /** Crawlers and link-preview fetchers, excluded from analytics. */
   isBot: boolean;
   /** Approximate location. */

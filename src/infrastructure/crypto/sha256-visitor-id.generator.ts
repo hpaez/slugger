@@ -7,10 +7,7 @@ import type { VisitorIdGenerator } from '../../application/ports/visitor-id-gene
 export class Sha256VisitorIdGenerator implements VisitorIdGenerator {
   constructor(private readonly salt: string) {}
 
-  async generate(
-    ipAddress: string | null,
-    userAgent: string | null,
-  ): Promise<string> {
+  async generate(ipAddress?: string, userAgent?: string): Promise<string> {
     const data = new TextEncoder().encode(
       `${this.salt}|${ipAddress ?? ''}|${userAgent ?? ''}`,
     );

@@ -6,13 +6,12 @@ const parser = new UaParserJsUserAgentParser();
 
 describe('UaParserJsUserAgentParser', () => {
   it('[ERROR] returns empty fields without a user agent', () => {
-    expect(
-      Object.values(parser.parse(null)).every(value => value === null),
-    ).toBe(true);
+    expect(parser.parse()).toStrictEqual({});
+    expect(parser.parse('')).toStrictEqual({});
   });
 
   it('[ERROR] leaves the device type empty when nothing identifies it', () => {
-    expect(parser.parse('SomethingUnknown/1.0').deviceType).toBeNull();
+    expect(parser.parse('SomethingUnknown/1.0').deviceType).toBeUndefined();
   });
 
   it('[SUCCESS] reads a desktop browser', () => {

@@ -21,10 +21,8 @@ export class FixedClock implements Clock {
 export class InMemoryLinkRepository implements LinkRepository {
   constructor(private readonly links: Link[] = []) {}
 
-  findBySlug(slug: Slug): Promise<Link | null> {
-    return Promise.resolve(
-      this.links.find(link => link.slug.equals(slug)) ?? null,
-    );
+  findBySlug(slug: Slug): Promise<Link | undefined> {
+    return Promise.resolve(this.links.find(link => link.slug.equals(slug)));
   }
 }
 
@@ -52,9 +50,7 @@ export function buildLink(
   } = overrides;
   return Link.fromProps({
     id: 1,
-    title: null,
     isActive: true,
-    expiresAt: null,
     createdAt: 0,
     updatedAt: 0,
     ...rest,
@@ -69,32 +65,9 @@ export function buildRequestContext(
 ): ClickRequestContext {
   return {
     url: 'https://hpaez.link/promo',
-    ipAddress: null,
-    userAgent: null,
-    referrer: null,
-    acceptLanguage: null,
-    clientHints: { platform: null, mobile: null, model: null },
-    doNotTrack: null,
-    globalPrivacyControl: null,
-    geo: {
-      country: null,
-      region: null,
-      regionCode: null,
-      city: null,
-      postalCode: null,
-      continent: null,
-      latitude: null,
-      longitude: null,
-      timezone: null,
-      isEuCountry: null,
-    },
-    network: {
-      asn: null,
-      asOrganization: null,
-      colo: null,
-      httpProtocol: null,
-      tlsVersion: null,
-    },
+    clientHints: {},
+    geo: {},
+    network: {},
     ...overrides,
   };
 }

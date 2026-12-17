@@ -4,7 +4,7 @@ import { Sha256VisitorIdGenerator } from '../../../../src/infrastructure/crypto/
 describe('Sha256VisitorIdGenerator', () => {
   it('[ERROR] still produces an ID without IP or user agent', async () => {
     expect(
-      await new Sha256VisitorIdGenerator('salt').generate(null, null),
+      await new Sha256VisitorIdGenerator('salt').generate(undefined, undefined),
     ).toMatch(/^[0-9a-f]{32}$/);
   });
 

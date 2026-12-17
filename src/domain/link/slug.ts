@@ -38,12 +38,12 @@ export class Slug {
     return new Slug(value);
   }
 
-  /** Like `create`, but returns null instead of throwing, for lookups of untrusted input. */
-  static parse(value: string): Slug | null {
+  /** Like `create`, but returns undefined instead of throwing, for lookups of untrusted input. */
+  static parse(value: string): Slug | undefined {
     try {
       return Slug.create(value);
     } catch {
-      return null;
+      return undefined;
     }
   }
 

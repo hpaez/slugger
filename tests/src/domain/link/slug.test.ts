@@ -22,8 +22,8 @@ describe('Slug', () => {
     },
   );
 
-  it('[ERROR] parses an invalid slug as null', () => {
-    expect(Slug.parse('bad slug')).toBeNull();
+  it('[ERROR] parses an invalid slug as undefined', () => {
+    expect(Slug.parse('bad slug')).toBeUndefined();
   });
 
   it.each(['a', 'launch', 'Black-Friday_2026', 'x'.repeat(64)])(

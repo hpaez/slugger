@@ -47,6 +47,20 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/infrastructure/persistence/d1/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'TSNullKeyword, Literal[raw="null"]',
+          message:
+            'Use an optional property or undefined; null is only for the D1 adapter.',
+        },
+      ],
+    },
+  },
+  {
     files: ['tests/**/*.{ts,mts}'],
     languageOptions: { globals: globals.node },
   },

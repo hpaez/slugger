@@ -23,7 +23,7 @@ export class Link {
     return this.props.destinationUrl;
   }
 
-  get title(): string | null {
+  get title(): string | undefined {
     return this.props.title;
   }
 
@@ -31,7 +31,7 @@ export class Link {
     return this.props.isActive;
   }
 
-  get expiresAt(): number | null {
+  get expiresAt(): number | undefined {
     return this.props.expiresAt;
   }
 
@@ -45,7 +45,7 @@ export class Link {
 
   /** Whether the link has expired at the given time. */
   isExpiredAt(now: number): boolean {
-    return this.props.expiresAt !== null && this.props.expiresAt <= now;
+    return this.props.expiresAt !== undefined && this.props.expiresAt <= now;
   }
 
   /** A link redirects while it is active and not expired. */
