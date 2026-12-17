@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { RecordClickUseCase } from '../../../src/application/click/record-click.use-case';
+import { CreateLinkUseCase } from '../../../src/application/link/create-link.use-case';
+import { DeleteLinkUseCase } from '../../../src/application/link/delete-link.use-case';
+import { GetLinkUseCase } from '../../../src/application/link/get-link.use-case';
 import { ListLinksUseCase } from '../../../src/application/link/list-links.use-case';
 import { ResolveRedirectUseCase } from '../../../src/application/link/resolve-redirect.use-case';
+import { SetLinkActiveUseCase } from '../../../src/application/link/set-link-active.use-case';
+import { UpdateLinkUseCase } from '../../../src/application/link/update-link.use-case';
 import { AuthenticateAdminUseCase } from '../../../src/application/admin/authenticate-admin.use-case';
 import { buildContainer } from '../../../src/config/container';
 import type { Env } from '../../../src/config/types/env.types';
@@ -17,6 +22,11 @@ describe('buildContainer', () => {
       expect(container.resolveRedirect).toBeInstanceOf(ResolveRedirectUseCase);
       expect(container.recordClick).toBeInstanceOf(RecordClickUseCase);
       expect(container.listLinks).toBeInstanceOf(ListLinksUseCase);
+      expect(container.getLink).toBeInstanceOf(GetLinkUseCase);
+      expect(container.createLink).toBeInstanceOf(CreateLinkUseCase);
+      expect(container.updateLink).toBeInstanceOf(UpdateLinkUseCase);
+      expect(container.setLinkActive).toBeInstanceOf(SetLinkActiveUseCase);
+      expect(container.deleteLink).toBeInstanceOf(DeleteLinkUseCase);
       expect(container.authenticateAdmin).toBeInstanceOf(
         AuthenticateAdminUseCase,
       );

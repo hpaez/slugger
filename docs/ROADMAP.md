@@ -20,8 +20,8 @@ how the pieces fit together.
 | 7   | Hexagonal architecture                       | Done      | [#8](https://github.com/hpaez/slugger/pull/8)   |
 | 8   | Internationalization and themes              | Done      | [#9](https://github.com/hpaez/slugger/pull/9)   |
 | 9   | Admin authentication with Cloudflare Access  | Done      | [#10](https://github.com/hpaez/slugger/pull/10) |
-| 10  | Admin panel: link list                       | In review |                                                 |
-| 11  | Admin panel: create, edit, pause and delete  | Planned   |                                                 |
+| 10  | Admin panel: link list                       | Done      | [#11](https://github.com/hpaez/slugger/pull/11) |
+| 11  | Admin panel: create, edit, pause and delete  | In review |                                                 |
 | 12  | Analytics: time windows per link             | Planned   |                                                 |
 | 13  | Analytics: breakdowns, charts and CSV export | Planned   |                                                 |
 | 14  | Deployment guide and workflow                | Planned   |                                                 |

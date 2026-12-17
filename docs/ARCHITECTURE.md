@@ -141,6 +141,8 @@ sequenceDiagram
 | `ResolveRedirectUseCase`                         | `application/link/resolve-redirect.use-case.ts` | Finds where a slug redirects right now                                |
 | `RecordClickUseCase`                             | `application/click/record-click.use-case.ts`    | Builds a click from request data and stores it                        |
 | `ListLinksUseCase`, `LinkListQuery`              | `application/link/`, `application/ports/`       | Admin list: defaults, status, and the read-model port it queries      |
+| Link management use cases                        | `application/link/`                             | Get, create, update, pause or resume, and delete a link               |
+| `SlugGenerator`, `RandomSlugGenerator`           | `application/ports/`, `infrastructure/crypto/`  | Port and adapter: random 7-character slugs without look-alikes        |
 | `AuthenticateAdminUseCase`                       | `application/admin/`                            | Who is signed in, through the `AccessTokenVerifier` port              |
 | D1 repositories and queries                      | `infrastructure/persistence/d1/`                | Adapters: SQL and row mapping                                         |
 | Access token verifiers                           | `infrastructure/auth/`                          | Adapters: jose JWT checks, plus fail-closed and local-only variants   |
@@ -170,16 +172,16 @@ sequenceDiagram
 │   │   ├── link/                     # Slug, DestinationUrl, Link, LinkRepository port
 │   │   └── click/                    # Click types, referrer and client rules, ClickRepository port
 │   ├── application/                  # Use cases; depends on the domain only
-│   │   ├── ports/                    # Clock, UserAgentParser, VisitorIdGenerator
-│   │   ├── link/                     # ResolveRedirectUseCase
+│   │   ├── ports/                    # Clock, SlugGenerator, LinkListQuery and other ports
+│   │   ├── link/                     # Redirect, list and link management use cases
 │   │   └── click/                    # RecordClickUseCase and its input types
 │   ├── infrastructure/               # Adapters to the outside world
 │   │   ├── http/                     # Hono app, routes, request translation
 │   │   │   └── admin/                # Panel routes, middleware and JSX views
-│   │   ├── i18n/                     # Message catalogs, language negotiation, formatters
+│   │   ├── i18n/                     # Message catalogs, language negotiation, dates and time zones
 │   │   ├── persistence/d1/           # D1 repositories and row types
 │   │   ├── user-agent/               # ua-parser-js adapter
-│   │   ├── crypto/                   # Visitor ID hashing
+│   │   ├── crypto/                   # Visitor ID hashing, random slugs
 │   │   └── clock/                    # System clock
 │   ├── config/                       # Composition root and Env type
 │   └── index.ts                      # Worker entry point
@@ -295,10 +297,13 @@ flowchart LR
     R[Request /admin/*] --> F{File in public/?}
     F -- yes --> A[Static asset, served by Cloudflare]
     F -- no --> S[Worker: security headers]
-    S --> W{Language switch?}
+    S --> X[Access JWT check]
+    X --> O[CSRF origin check]
+    O --> W{Language switch?}
     W -- yes --> C[Set cookie, redirect back]
     W -- no --> L[Locale middleware]
-    L --> P[Page: Layout + view]
+    L --> T[CSRF token check on POST]
+    T --> P[Page or action: Layout + view]
 ```
 
 - **Link list** (`GET /admin`): `ListLinksUseCase` asks the `LinkListQuery` read model for
@@ -309,6 +314,31 @@ flowchart LR
   whitelisted column names reach the SQL. Each row shows its status (active, paused or
   expired, from `Link.statusAt`). Dates use `ADMIN_TIME_ZONE`. On narrow screens the table
   turns into one card per link.
+- **Link management** (`/admin/links`, in `link-management.routes.tsx`):
+
+  | Route                                 | Does                                          |
+  | ------------------------------------- | --------------------------------------------- |
+  | `GET /new`, `POST /`                  | Create form, and create                       |
+  | `GET /:id/edit`, `POST /:id`          | Edit form, and save                           |
+  | `POST /:id/pause`, `/:id/resume`      | Pause or resume                               |
+  | `GET /:id/delete`, `POST /:id/delete` | Confirmation page, and delete with its clicks |
+
+  Every change is a `POST` that answers `303` to the list with a `?notice=` banner, so a
+  reload never repeats it. Invalid input answers `422` with the form, the typed values and
+  one translated message per field; a missing link shows a `404` page. The use cases collect
+  every field's problem at once (`link-fields.ts`) into a `LinkValidationError`. Rules:
+  the slug format and reserved words of `Slug`, uniqueness ignoring case (the database's
+  unique index decides, so two admins cannot race), `http`/`https` destinations up to 2,048
+  characters, a title up to 120 characters, and an expiry in the future. An empty slug gets a
+  random one, retried up to five times on a collision. The slug cannot change after creation,
+  because it may already be printed or shared; an existing expiry that has passed may stay as
+  it is while other fields change. Expiry times are typed and shown in `ADMIN_TIME_ZONE`.
+
+- **CSRF protection** in two layers, both before any route runs: `hono/csrf` rejects form
+  posts whose `Origin` (or `Sec-Fetch-Site`) is not this site, and a double-submit token
+  (`csrf.middleware.ts`) requires every post to carry the random token from the
+  `slugger_csrf` cookie (`HttpOnly`, `SameSite=Strict`, scoped to `/admin`) in a hidden
+  `_csrf` field, compared in constant time. Either failure answers `403`.
 - **Internationalization**: English and Spanish catalogs in `src/infrastructure/i18n/catalogs/`.
   `en.ts` defines the keys and the `Messages` type forces `es.ts` to provide every one of them;
   a test also checks that both use the same `{placeholders}`. The locale comes from the
@@ -403,8 +433,10 @@ at any time: it replaces only the sample links.
 
 ## Security and privacy
 
-- **Destination URLs** are restricted to `http` and `https` when links are created _(planned
-  with the admin panel)_, so a short link can never run `javascript:` or similar schemes.
+- **Destination URLs** are restricted to `http` and `https` when links are created or edited,
+  so a short link can never run `javascript:` or similar schemes.
+- **Forms** are protected against CSRF by an origin check plus a double-submit token. See
+  [Admin panel](#admin-panel).
 - **SQL** always uses bound parameters. Column lists are constants in code, never built from
   input.
 - **The admin panel** is protected by Cloudflare Access plus JWT verification in the Worker,
@@ -425,9 +457,11 @@ at any time: it replaces only the sample links.
 | Data mapper                            | `toLink`, `toColumns` in the D1 adapters                                   | Rows and domain objects evolve independently            |
 | Composition root, dependency injection | `config/container.ts`, `createApp(containerFactory)`                       | One place decides the wiring; tests inject their own    |
 | Strategy                               | Ordered rules in `referrer-classifier.ts`                                  | Add a traffic type by adding a rule                     |
-| Factory method                         | `Slug.create`, `Slug.parse`, `Link.fromProps`                              | Validated construction with intention-revealing names   |
+| Factory method                         | `Slug.create`, `Link.draft`, `Link.fromProps`                              | Validated construction with intention-revealing names   |
 | Null object                            | `RejectingAccessTokenVerifier`, `DevelopmentAccessTokenVerifier`           | Fail closed, or skip sign-in locally, without `if`s     |
 | Read model (query port)                | `LinkListQuery`, `D1LinkListQuery`                                         | Lists join and count in SQL instead of loading entities |
+| Post/Redirect/Get                      | `link-management.routes.tsx`                                               | A reload or back button never repeats a change          |
+| Notification (error collection)        | `link-fields.ts`, `LinkValidationError`                                    | Show every invalid field at once, not one per submit    |
 | Tagged result                          | `RedirectResolution` (`found: true` or `false`)                            | Expected outcomes are values, not exceptions            |
 
 ## Design decisions

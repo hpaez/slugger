@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatDate,
   formatDateTime,
   formatNumber,
   resolveTimeZone,
@@ -11,6 +12,13 @@ describe('formatNumber', () => {
   it('[SUCCESS] uses the locale separators', () => {
     expect(formatNumber('en', 12345)).toBe('12,345');
     expect(formatNumber('es', 12345)).toBe('12.345');
+  });
+});
+
+describe('formatDate', () => {
+  it('[SUCCESS] formats the date alone', () => {
+    expect(formatDate('en', INSTANT)).toBe('Dec 17, 2026');
+    expect(formatDate('es', INSTANT, 'America/Santiago')).toBe('17 dic 2026');
   });
 });
 

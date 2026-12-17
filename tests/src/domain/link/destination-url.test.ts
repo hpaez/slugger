@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DestinationUrl } from '../../../../src/domain/link/destination-url';
+import {
+  DestinationUrl,
+  MAX_DESTINATION_URL_LENGTH,
+} from '../../../../src/domain/link/destination-url';
 import { InvalidDestinationUrlError } from '../../../../src/domain/shared/errors';
 
 describe('DestinationUrl', () => {
@@ -19,6 +22,12 @@ describe('DestinationUrl', () => {
     'mailto:a@b.c',
   ])('[ERROR] rejects the %j scheme', value => {
     expect(() => DestinationUrl.create(value)).toThrow(/not allowed/);
+  });
+
+  it('[ERROR] rejects a URL over the length limit', () => {
+    const value = `https://example.com/${'a'.repeat(MAX_DESTINATION_URL_LENGTH)}`;
+
+    expect(() => DestinationUrl.create(value)).toThrow(/limited to 2048/);
   });
 
   it('[SUCCESS] accepts and normalizes http(s) URLs', () => {

@@ -40,6 +40,57 @@ export const es: Messages = {
   'links.expires': 'Vence el {date}',
   'links.expired': 'Venció el {date}',
 
+  'links.new': 'Nuevo enlace',
+  'links.column.actions': 'Acciones',
+  'links.action.edit': 'Editar',
+  'links.action.pause': 'Pausar',
+  'links.action.resume': 'Reanudar',
+  'links.action.delete': 'Borrar',
+
+  'notice.created': 'Se creó {slug}.',
+  'notice.updated': 'Se guardó {slug}.',
+  'notice.paused':
+    'Se pausó {slug}. Responde “no encontrado” hasta que lo reanudes.',
+  'notice.resumed': 'Se reanudó {slug}.',
+  'notice.deleted': 'Se borró {slug} y sus clics.',
+
+  'form.create.title': 'Nuevo enlace',
+  'form.edit.title': 'Editar {slug}',
+  'form.errors': 'Corrige los campos marcados abajo.',
+  'form.slug.label': 'Slug',
+  'form.slug.hint': 'Letras, números, - y _. Déjalo vacío para uno al azar.',
+  'form.slug.fixed':
+    'El slug no se puede cambiar, así los enlaces que ya compartiste siguen funcionando.',
+  'form.destination.label': 'URL de destino',
+  'form.destination.hint':
+    'Adónde van las visitas. Debe empezar con http:// o https://.',
+  'form.title.label': 'Título',
+  'form.title.hint': 'Opcional. Solo se muestra en este panel.',
+  'form.expiresAt.label': 'Vence',
+  'form.expiresAt.hint':
+    'Opcional. Después de esta hora el enlace responde “no encontrado”. Zona horaria: {timeZone}.',
+  'form.optional': 'opcional',
+  'form.submit.create': 'Crear enlace',
+  'form.submit.save': 'Guardar cambios',
+  'form.cancel': 'Cancelar',
+
+  'error.invalid-slug':
+    'Usa de 1 a 64 letras, números, - o _, empezando con letra o número. admin, api, assets y healthz están reservados.',
+  'error.slug-taken': 'Otro enlace ya usa este slug.',
+  'error.invalid-destination-url':
+    'Escribe una URL completa que empiece con http:// o https://, de hasta 2.048 caracteres.',
+  'error.invalid-title': 'El título puede tener hasta 120 caracteres.',
+  'error.invalid-expiry': 'Elige una fecha y hora en el futuro.',
+
+  'delete.title': '¿Borrar {slug}?',
+  'delete.body':
+    'El enlace deja de funcionar y se borran todos sus clics. No se puede deshacer. Si solo quieres detenerlo por un tiempo, páusalo.',
+  'delete.confirm': 'Borrar definitivamente',
+
+  'notFound.title': 'Enlace no encontrado',
+  'notFound.body': 'Puede que lo hayan borrado.',
+  'notFound.back': 'Volver a los enlaces',
+
   'auth.signedInAs': 'Sesión iniciada como {email}',
   'auth.signOut': 'Cerrar sesión',
 

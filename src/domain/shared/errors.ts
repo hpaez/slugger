@@ -18,3 +18,23 @@ export class InvalidSlugError extends DomainError {
 export class InvalidDestinationUrlError extends DomainError {
   readonly code = 'invalid-destination-url';
 }
+
+/** A title that is too long. */
+export class InvalidTitleError extends DomainError {
+  readonly code = 'invalid-title';
+}
+
+/** An expiry time that has already passed. */
+export class InvalidExpiryError extends DomainError {
+  readonly code = 'invalid-expiry';
+}
+
+/** A slug that another link already uses, ignoring case. */
+export class SlugTakenError extends DomainError {
+  readonly code = 'slug-taken';
+}
+
+/** No link has the requested identifier. */
+export class LinkNotFoundError extends DomainError {
+  readonly code = 'link-not-found';
+}
