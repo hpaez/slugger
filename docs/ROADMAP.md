@@ -23,7 +23,7 @@ how the pieces fit together.
 | 10  | Admin panel: link list                       | Done      | [#11](https://github.com/hpaez/slugger/pull/11) |
 | 11  | Admin panel: create, edit, pause and delete  | Done      | [#12](https://github.com/hpaez/slugger/pull/12) |
 | 12  | Analytics: time windows per link             | Done      | [#13](https://github.com/hpaez/slugger/pull/13) |
-| 13  | Analytics: breakdowns, charts and CSV export | In review |                                                 |
+| 13  | Analytics: breakdowns, charts and CSV export | In review | [#14](https://github.com/hpaez/slugger/pull/14) |
 | 14  | Deployment guide and workflow                | Planned   |                                                 |
 
 ## Steps in detail
