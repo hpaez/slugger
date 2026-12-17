@@ -25,7 +25,7 @@ how the pieces fit together.
 | 12  | Analytics: time windows per link             | Done      | [#13](https://github.com/hpaez/slugger/pull/13)                                                  |
 | 13  | Analytics: breakdowns, charts and CSV export | Done      | [#14](https://github.com/hpaez/slugger/pull/14)                                                  |
 | 14  | Deployment guide and workflow                | Done      | [#15](https://github.com/hpaez/slugger/pull/15), [#16](https://github.com/hpaez/slugger/pull/16) |
-| 15  | Analytics: period filters on the link page   | In review | —                                                                                                |
+| 15  | Analytics: period filters on the link page   | In review | [#17](https://github.com/hpaez/slugger/pull/17)                                                  |
 
 ## Steps in detail
 
