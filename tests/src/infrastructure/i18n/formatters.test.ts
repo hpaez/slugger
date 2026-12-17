@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatDateTime,
   formatNumber,
+  resolveTimeZone,
 } from '../../../../src/infrastructure/i18n/formatters';
 
 const INSTANT = Date.UTC(2026, 11, 17, 15, 30);
@@ -23,5 +24,18 @@ describe('formatDateTime', () => {
 
     expect(text).toMatch(/17 dic 2026/);
     expect(text).toMatch(/12:30/);
+  });
+});
+
+describe('resolveTimeZone', () => {
+  it.each([[undefined], [''], ['Mars/Olympus_Mons']])(
+    '[ERROR] falls back to UTC for %j',
+    timeZone => {
+      expect(resolveTimeZone(timeZone)).toBe('UTC');
+    },
+  );
+
+  it('[SUCCESS] keeps a known time zone', () => {
+    expect(resolveTimeZone('America/Santiago')).toBe('America/Santiago');
   });
 });

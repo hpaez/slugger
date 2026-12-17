@@ -5,3 +5,6 @@ VISITOR_ID_SALT=change-me-to-a-long-random-string
 
 # Skips Cloudflare Access sign-in for the admin panel. Honored only on localhost.
 ADMIN_AUTH=disabled
+
+# Time zone for dates in the admin panel (IANA name). UTC when unset.
+ADMIN_TIME_ZONE=America/Santiago

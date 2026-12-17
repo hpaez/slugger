@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RecordClickUseCase } from '../../../src/application/click/record-click.use-case';
+import { ListLinksUseCase } from '../../../src/application/link/list-links.use-case';
 import { ResolveRedirectUseCase } from '../../../src/application/link/resolve-redirect.use-case';
 import { AuthenticateAdminUseCase } from '../../../src/application/admin/authenticate-admin.use-case';
 import { buildContainer } from '../../../src/config/container';
@@ -15,6 +16,7 @@ describe('buildContainer', () => {
       });
       expect(container.resolveRedirect).toBeInstanceOf(ResolveRedirectUseCase);
       expect(container.recordClick).toBeInstanceOf(RecordClickUseCase);
+      expect(container.listLinks).toBeInstanceOf(ListLinksUseCase);
       expect(container.authenticateAdmin).toBeInstanceOf(
         AuthenticateAdminUseCase,
       );

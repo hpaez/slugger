@@ -27,9 +27,11 @@ export function createTestD1(
     let params: SQLInputValue[] = [];
     const statement = {
       bind(...values: unknown[]) {
-        params = values.map(v =>
-          v === undefined ? null : v,
-        ) as SQLInputValue[];
+        if (values.includes(undefined)) {
+          // Real D1 rejects undefined; mirror that so adapters must convert to null.
+          throw new Error('D1_TYPE_ERROR: Type undefined is not supported');
+        }
+        params = values as SQLInputValue[];
         return statement;
       },
       first<T>() {

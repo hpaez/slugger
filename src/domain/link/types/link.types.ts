@@ -1,6 +1,9 @@
 import type { DestinationUrl } from '../destination-url';
 import type { Slug } from '../slug';
 
+/** Whether a link redirects right now, and if not, why. */
+export type LinkStatus = 'active' | 'paused' | 'expired';
+
 /** State of a short link. Times are Unix epoch milliseconds (UTC). */
 export interface LinkProps {
   /** Identifier assigned by storage. */

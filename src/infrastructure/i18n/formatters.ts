@@ -30,3 +30,21 @@ export function formatDateTime(
     timeZone,
   }).format(epochMs);
 }
+
+/**
+ * Accepts an IANA time zone name only if the runtime knows it.
+ *
+ * @param timeZone - Configured time zone, e.g. `America/Santiago`.
+ * @returns The time zone, or `UTC` when it is missing or unknown.
+ */
+export function resolveTimeZone(timeZone?: string): string {
+  if (!timeZone) {
+    return 'UTC';
+  }
+  try {
+    return new Intl.DateTimeFormat('en', { timeZone }).resolvedOptions()
+      .timeZone;
+  } catch {
+    return 'UTC';
+  }
+}

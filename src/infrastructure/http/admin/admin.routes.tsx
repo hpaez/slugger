@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { setCookie } from 'hono/cookie';
+import { resolveTimeZone } from '../../i18n/formatters';
 import { isLocale } from '../../i18n/locale-negotiation';
+import { parseListLinksParams } from './list-links-params';
 import { accessMiddleware } from './middleware/access.middleware';
 import {
   LOCALE_COOKIE,
@@ -37,8 +39,11 @@ export const adminRoutes = new Hono<AdminEnv>()
     return c.redirect(safeAdminPath(c.req.query('next')), 303);
   })
   .use('*', localeMiddleware)
-  .get('/', c => {
-    const { admin, locale, t } = c.var;
+  .get('/', async c => {
+    const { admin, container, locale, t } = c.var;
+    const result = await container.listLinks.execute(
+      parseListLinksParams(c.req.query()),
+    );
     return c.html(
       <Layout
         admin={admin}
@@ -47,7 +52,13 @@ export const adminRoutes = new Hono<AdminEnv>()
         title={t('links.title')}
         path="/admin"
       >
-        <LinksPage t={t} />
+        <LinksPage
+          locale={locale}
+          t={t}
+          timeZone={resolveTimeZone(c.env.ADMIN_TIME_ZONE)}
+          shortHost={new URL(c.req.url).host}
+          result={result}
+        />
       </Layout>,
     );
   });

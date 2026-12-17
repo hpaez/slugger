@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "npm run db:migrate:local && wrangler dev",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:seed:local": "wrangler d1 execute DB --local --file seeds/development.sql",
     "build": "wrangler deploy --dry-run --outdir dist",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
     "lint": "eslint src tests",
