@@ -33,6 +33,7 @@ describe('admin static assets', () => {
     expect(linked).toEqual([
       '/admin/assets/styles.css',
       '/admin/assets/theme.js',
+      '/admin/assets/admin.js',
     ]);
     for (const path of linked) {
       expect(existsSync(join(PUBLIC_DIR, path)), path).toBe(true);
@@ -49,6 +50,13 @@ describe('admin static assets', () => {
 
   it('[SUCCESS] the theme script stores the choice under its key', () => {
     expect(asset('/admin/assets/theme.js')).toContain('slugger-theme');
+  });
+
+  it('[SUCCESS] the panel script wires copy buttons and menus', () => {
+    const script = asset('/admin/assets/admin.js');
+
+    expect(script).toContain('button[data-copy]');
+    expect(script).toContain('details.menu[open]');
   });
 
   it('[SUCCESS] assets are cached and never sniffed', () => {

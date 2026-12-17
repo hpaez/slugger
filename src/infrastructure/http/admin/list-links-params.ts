@@ -1,3 +1,5 @@
+import { LINK_STATUSES } from '../../../application/link/list-links.use-case';
+import type { LinkStatus } from '../../../domain/link/types/link.types';
 import {
   LINK_SORT_KEYS,
   type LinkSortKey,
@@ -19,7 +21,18 @@ function isSortKey(value?: string): value is LinkSortKey {
 }
 
 /**
- * Reads the link list's query parameters (`q`, `sort`, `dir`), ignoring unknown values.
+ * Checks whether a query value names a link state.
+ *
+ * @param value - Raw `status` parameter.
+ * @returns True for one of {@link LINK_STATUSES}.
+ */
+function isStatus(value?: string): value is LinkStatus {
+  return (LINK_STATUSES as readonly (string | undefined)[]).includes(value);
+}
+
+/**
+ * Reads the link list's query parameters (`q`, `status`, `sort`, `dir`), ignoring unknown
+ * values.
  *
  * @param query - The request's query parameters.
  * @returns The list input for the use case.
@@ -27,11 +40,12 @@ function isSortKey(value?: string): value is LinkSortKey {
 export function parseListLinksParams(
   query: Record<string, string | undefined>,
 ): ListLinksInput {
-  const { q, sort, dir } = query;
+  const { q, status, sort, dir } = query;
   const direction: SortDirection | undefined =
     dir === 'asc' || dir === 'desc' ? dir : undefined;
   return {
     search: q?.slice(0, MAX_SEARCH_LENGTH),
+    status: isStatus(status) ? status : undefined,
     sort: isSortKey(sort) ? sort : undefined,
     direction: isSortKey(sort) ? direction : undefined,
   };
@@ -40,13 +54,16 @@ export function parseListLinksParams(
 /**
  * Builds the URL of the link list for the given criteria, leaving out defaults.
  *
- * @param params - Search text, sort column and direction.
+ * @param params - Search text, state, sort column and direction.
  * @returns A path under `/admin`.
  */
 export function linksListHref(params: ListLinksInput): string {
   const query = new URLSearchParams();
   if (params.search) {
     query.set('q', params.search);
+  }
+  if (params.status) {
+    query.set('status', params.status);
   }
   if (params.sort) {
     query.set('sort', params.sort);

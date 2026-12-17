@@ -59,6 +59,17 @@ describe('links page', () => {
     expect(html).toContain('No links match “nothing”');
     expect(html).toContain('value="nothing"');
     expect(html).toMatch(/class="button-secondary" href="\/admin"/);
+    // The summary describes every link, so it hides while searching.
+    expect(html).not.toContain('class="stat-tiles"');
+  });
+
+  it('[ERROR] says when no link has the picked status', async () => {
+    insertLink(sqlite, { slug: 'promo' });
+
+    const html = await page('status=paused');
+
+    expect(html).toContain('No links with this status.');
+    expect(html).toMatch(/href="\/admin\?status=paused" aria-current="true"/);
   });
 
   it('[ERROR] escapes stored text', async () => {
@@ -95,15 +106,20 @@ describe('links page', () => {
 
     expect(html).toContain('3 total');
     expect(html).toContain(
-      '<a class="short-link" href="/promo" target="_blank" rel="noopener" title="hpaez.link/promo"><span class="short-host">/</span>promo</a>',
+      `<a class="short-link" href="/admin/links/${promo.toString()}" title="Stats"><span class="short-host">/</span>promo</a>`,
     );
+    expect(html).toContain('data-copy="https://hpaez.link/promo"');
     expect(html).toContain('<div class="cell-note">Launch</div>');
     expect(html).toContain('href="https://example.com/promo"');
+    expect(html).toContain(
+      '<span class="destination-host">example.com</span><span class="destination-rest">/promo</span>',
+    );
+    expect(html).toContain('aria-label="1 clicks in the last 30 days"');
     expect(html).toContain('<span class="badge badge-active">Active</span>');
     expect(html).toContain('<span class="badge badge-paused">Paused</span>');
     expect(html).toContain('<span class="badge badge-expired">Expired</span>');
     expect(html).toMatch(
-      /data-label="Clicks">3<\/td><td class="numeric" data-label="Last 24 h">1<\/td>/,
+      /data-label="Last 24 h">1<\/td><td class="numeric strong" data-label="Clicks">3<\/td>/,
     );
     expect(html).toContain(`datetime="${new Date(CREATED).toISOString()}"`);
   });
@@ -150,6 +166,34 @@ describe('links page', () => {
     expect(html).toContain(`action="/admin/links/${paused.toString()}/resume"`);
     expect(html).toContain(`href="/admin/links/${active.toString()}/delete"`);
     expect(html).toMatch(/name="_csrf" value="[0-9a-f]{64}"/);
+  });
+
+  it('[SUCCESS] sums up every link and offers a tab per status', async () => {
+    const busy = insertLink(sqlite, { slug: 'busy' });
+    insertLink(sqlite, { slug: 'paused', isActive: 0 });
+    insertClicks(sqlite, busy, [Date.now(), Date.now()]);
+
+    const html = await page('sort=slug');
+
+    expect(html).toMatch(/Clicks, last 24 h<\/h2><p class="stat-value">2</);
+    expect(html).toMatch(/Active links<\/h2><p class="stat-value">1</);
+    expect(html).toContain('1 paused · 0 expired');
+    expect(html).toContain(`href="/admin/links/${busy.toString()}">/busy</a>`);
+    expect(html).toMatch(
+      /href="\/admin\?sort=slug&amp;dir=asc" aria-current="true">All/,
+    );
+    expect(html).toContain(
+      'href="/admin?status=paused&amp;sort=slug&amp;dir=asc"',
+    );
+    expect(html).toContain('<span class="tab-count">2</span>');
+  });
+
+  it('[SUCCESS] says when no link has been clicked yet', async () => {
+    insertLink(sqlite, { slug: 'promo' });
+
+    const html = await page();
+
+    expect(html).toContain('No clicks yet');
   });
 
   it('[SUCCESS] announces what just happened', async () => {

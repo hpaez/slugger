@@ -72,7 +72,7 @@ describe('GET /admin', () => {
 
     expect(html).toContain('id="theme-select"');
     expect(html).toMatch(
-      /<script src="\/admin\/assets\/theme.js"><\/script>\s*<\/head>/,
+      /<script src="\/admin\/assets\/theme.js"><\/script><script src="\/admin\/assets\/admin.js" defer=""><\/script>\s*<\/head>/,
     );
   });
 
