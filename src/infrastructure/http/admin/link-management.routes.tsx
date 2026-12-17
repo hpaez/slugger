@@ -1,10 +1,6 @@
 import { Hono, type Context } from 'hono';
 import { LinkValidationError } from '../../../application/link/errors/link-validation.error';
 import type { LinkFieldErrors } from '../../../application/link/types/manage-link.types';
-import {
-  TIMELINE_PERIODS,
-  type TimelinePeriod,
-} from '../../../application/analytics/types/link-insights.types';
 import { LinkNotFoundError } from '../../../domain/shared/errors';
 import { clicksCsv } from './clicks-csv';
 import {
@@ -15,6 +11,7 @@ import {
   toLinkInput,
   type LinkFormValues,
 } from './link-form';
+import { parsePeriod } from './period-query';
 import type { AdminEnv } from './types/admin.types';
 import { DeleteLinkPage } from './views/pages/delete-link.page';
 import { LinkFormPage } from './views/pages/link-form.page';
@@ -33,18 +30,6 @@ const ID = ':id{[0-9]{1,15}}';
  */
 function linkId(c: Context<AdminEnv>): number {
   return Number(c.req.param('id'));
-}
-
-/**
- * Reads the chart period from the query string.
- *
- * @param period - Raw `period` parameter.
- * @returns The period; the last 30 days unless another valid one was asked for.
- */
-export function parseTimelinePeriod(period?: string): TimelinePeriod {
-  return (TIMELINE_PERIODS as readonly (string | undefined)[]).includes(period)
-    ? (period as TimelinePeriod)
-    : '30d';
 }
 
 /**
@@ -153,10 +138,13 @@ export const linkManagementRoutes = new Hono<AdminEnv>()
   .get(`/${ID}`, async c => {
     try {
       const id = linkId(c);
-      const analytics = await c.var.container.getLinkAnalytics.execute(id);
+      const analytics = await c.var.container.getLinkAnalytics.execute(
+        id,
+        parsePeriod(c.req.query('window'), c.req.query('anchor')),
+      );
       const insights = await c.var.container.getLinkInsights.execute(
         id,
-        parseTimelinePeriod(c.req.query('period')),
+        analytics.range,
       );
       const props = pageProps(c);
       return renderPage(

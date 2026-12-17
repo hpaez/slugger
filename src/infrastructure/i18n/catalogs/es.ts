@@ -97,31 +97,35 @@ export const es: Messages = {
   'stats.created': 'Creado el {date}',
   'stats.total.clicks': 'Clics',
   'stats.total.visitors': 'Visitantes únicos',
-  'stats.windows.title': 'Clics en el tiempo',
-  'stats.windows.help':
-    'Desde la creación cuenta las primeras horas o meses de vida del enlace. Recientes cuenta hacia atrás desde ahora. Un mes son 30 días y 12 meses son 365 días. No se cuentan los bots.',
-  'stats.column.window': 'Ventana',
-  'stats.column.sinceCreation': 'Desde la creación',
-  'stats.column.last': 'Recientes',
+  'stats.total.ofAll': 'de {count} en total',
   'stats.column.clicks': 'Clics',
-  'stats.column.visitors': 'Visitantes',
-  'stats.inProgress': 'En curso',
-  'stats.inProgress.hint':
+
+  'period.label': 'Periodo',
+  'period.window.label': 'Ventana',
+  'period.anchor.label': 'Contar desde',
+  'period.anchor.last': 'Más recientes',
+  'period.anchor.last.help': 'Cuenta hacia atrás desde ahora.',
+  'period.anchor.creation': 'Desde la creación',
+  'period.anchor.creation.help':
+    'Cuenta las primeras horas o meses de vida del enlace.',
+  'period.range': '{from} – {to}',
+  'period.months': 'Un mes son 30 días y 12 meses son 365 días.',
+  'period.inProgress': 'En curso',
+  'period.inProgress.help':
     'El enlace es más nuevo que esta ventana, así que la cifra todavía puede crecer.',
 
   'insights.chart.title': 'Clics en el tiempo',
-  'insights.period.48h': 'Últimas 48 horas',
-  'insights.period.30d': 'Últimos 30 días',
-  'insights.period.label': 'Periodo',
   'insights.chart.summary':
     '{count} clics en este periodo. No se cuentan los bots.',
   'insights.chart.bar': '{date}: {count} clics',
   'insights.chart.table': 'Ver como tabla',
-  'insights.chart.column.hour': 'Hora',
+  'insights.chart.column.time': 'Hora',
   'insights.chart.column.day': 'Día',
+  'insights.chart.column.week': 'Semana',
+  'insights.chart.column.period': '30 días',
   'insights.breakdowns.title': 'De dónde vienen los clics',
   'insights.breakdowns.help':
-    'Todos los clics desde la creación, sin contar bots. Cada lista muestra los 10 valores más comunes.',
+    'Clics del periodo elegido, sin contar bots. Cada lista muestra los 10 valores más comunes.',
   'insights.breakdowns.empty': 'Aún no hay clics.',
   'insights.unknown': 'Desconocido',
   'insights.direct': 'Directo u oculto',
@@ -141,7 +145,8 @@ export const es: Messages = {
   'device.wearable': 'Wearable',
   'device.other': 'Otro',
   'insights.latest.title': 'Últimos clics',
-  'insights.latest.help': 'Los 20 clics más recientes, incluidos los bots.',
+  'insights.latest.help':
+    'Los 20 clics más recientes del periodo elegido, incluidos los bots.',
   'insights.latest.empty': 'Aún no hay clics.',
   'insights.latest.column.time': 'Hora',
   'insights.latest.column.location': 'Ubicación',
@@ -153,6 +158,7 @@ export const es: Messages = {
   'insights.export.help':
     'Todos los clics con todos sus datos, incluidos los bots.',
 
+  'window.all': 'Todo el historial',
   'window.1h': '1 hora',
   'window.2h': '2 horas',
   'window.3h': '3 horas',

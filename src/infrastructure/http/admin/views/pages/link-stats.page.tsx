@@ -2,29 +2,28 @@ import {
   BREAKDOWN_DIMENSIONS,
   type LinkInsights,
 } from '../../../../../application/analytics/types/link-insights.types';
-import type {
-  ClickCount,
-  LinkAnalytics,
-  WindowReport,
-} from '../../../../../application/analytics/types/link-analytics.types';
+import type { LinkAnalytics } from '../../../../../application/analytics/types/link-analytics.types';
+import { ALL_TIME } from '../../../../../domain/analytics/period';
+import { DAY, WEEK } from '../../../../../domain/analytics/time-window';
+import type { MessageKey } from '../../../../i18n/types/i18n.types';
 import {
   formatDate,
   formatDateTime,
   formatNumber,
 } from '../../../../i18n/formatters';
-import type { Locale, Translator } from '../../../../i18n/types/i18n.types';
 import type { PageProps } from '../../types/admin.types';
 import { BreakdownCard } from '../components/breakdown-card';
 import { CsrfField } from '../components/csrf-field';
 import { LatestClicks } from '../components/latest-clicks';
+import { PeriodFilter } from '../components/period-filter';
 import { TimelineChart } from '../components/timeline-chart';
 import { timelineBars } from '../timeline';
 
 /** Properties of the link statistics page. */
 export interface LinkStatsPageProps extends PageProps {
-  /** The link and its counts. */
+  /** The link and its counts for the period. */
   analytics: LinkAnalytics;
-  /** Breakdowns, clicks over time and the latest clicks. */
+  /** Clicks over time, breakdowns and the latest clicks for the period. */
   insights: LinkInsights;
   /** Host the short links live on, e.g. `hpaez.link`. */
   shortHost: string;
@@ -32,89 +31,27 @@ export interface LinkStatsPageProps extends PageProps {
   csrfToken: string;
 }
 
-/** Properties of a window row. */
-interface WindowRowProps {
-  /** The window and its counts. */
-  report: WindowReport;
-  /** Language of the page. */
-  locale: Locale;
-  /** Translator bound to the page's language. */
-  t: Translator;
-}
-
-/** Properties of the cells for one reading. */
-interface CountCellsProps {
-  /** The counts. */
-  count: ClickCount;
-  /** Header of the reading, for the labels on narrow screens. */
-  reading: string;
-  /** Language of the page. */
-  locale: Locale;
-  /** Translator bound to the page's language. */
-  t: Translator;
-}
-
 /**
- * Clicks and visitors cells for one reading of a window.
+ * Names what one bar of the chart covers, for the header of its table.
  *
- * @param props - Counts, reading, language and translator.
- * @returns Two cells.
+ * @param bucketSize - Time each bar covers, in milliseconds.
+ * @returns The translation key.
  */
-function CountCells({ count, reading, locale, t }: CountCellsProps) {
-  return (
-    <>
-      <td
-        class="numeric"
-        data-label={`${reading} · ${t('stats.column.clicks')}`}
-      >
-        {formatNumber(locale, count.clicks)}
-      </td>
-      <td
-        class="numeric"
-        data-label={`${reading} · ${t('stats.column.visitors')}`}
-      >
-        {formatNumber(locale, count.visitors)}
-      </td>
-    </>
-  );
+export function bucketColumnKey(bucketSize: number): MessageKey {
+  if (bucketSize < DAY) {
+    return 'insights.chart.column.time';
+  }
+  if (bucketSize === DAY) {
+    return 'insights.chart.column.day';
+  }
+  return bucketSize === WEEK
+    ? 'insights.chart.column.week'
+    : 'insights.chart.column.period';
 }
 
 /**
- * Table row for one window, with both readings.
- *
- * @param props - The window report, language and translator.
- * @returns The row.
- */
-function WindowRow({ report, locale, t }: WindowRowProps) {
-  const { window, sinceCreation, last } = report;
-  return (
-    <tr>
-      <th scope="row" data-label={t('stats.column.window')}>
-        {t(`window.${window.id}`)}
-        {sinceCreation.progress === 'in-progress' ? (
-          <span class="badge badge-progress" title={t('stats.inProgress.hint')}>
-            {t('stats.inProgress')}
-          </span>
-        ) : undefined}
-      </th>
-      <CountCells
-        count={sinceCreation}
-        reading={t('stats.column.sinceCreation')}
-        locale={locale}
-        t={t}
-      />
-      <CountCells
-        count={last}
-        reading={t('stats.column.last')}
-        locale={locale}
-        t={t}
-      />
-    </tr>
-  );
-}
-
-/**
- * A link's details and its clicks in every analytics window.
+ * A link's details and its clicks in the period the admin picked: totals, clicks over time,
+ * where they come from and the latest ones.
  *
  * @param props - The report and page settings.
  * @returns The page content.
@@ -128,8 +65,16 @@ export function LinkStatsPage({
   t,
   timeZone,
 }: LinkStatsPageProps) {
-  const { link, total, windows, generatedAt } = analytics;
-  const id = link.id.toString();
+  const { link, count, total, generatedAt, period } = analytics;
+  const basePath = `/admin/links/${link.id.toString()}`;
+  const ofTotal =
+    period.windowId === ALL_TIME
+      ? undefined
+      : (value: number) => (
+          <p class="hint">
+            {t('stats.total.ofAll', { count: formatNumber(locale, value) })}
+          </p>
+        );
   const slug = link.slug.value;
   const destination = link.destinationUrl.value;
   const status = link.statusAt(generatedAt);
@@ -175,12 +120,12 @@ export function LinkStatsPage({
           </p>
         </div>
         <div class="row-actions">
-          <a class="button-secondary" href={`/admin/links/${id}/edit`}>
+          <a class="button-secondary" href={`${basePath}/edit`}>
             {t('links.action.edit')}
           </a>
           <form
             method="post"
-            action={`/admin/links/${id}/${link.isActive ? 'pause' : 'resume'}`}
+            action={`${basePath}/${link.isActive ? 'pause' : 'resume'}`}
           >
             <CsrfField token={csrfToken} />
             <button type="submit" class="button-secondary">
@@ -189,75 +134,45 @@ export function LinkStatsPage({
           </form>
           <a
             class="button-secondary"
-            href={`/admin/links/${id}/clicks.csv`}
+            href={`${basePath}/clicks.csv`}
             download
             title={t('insights.export.help')}
           >
             {t('insights.export')}
           </a>
-          <a class="button-secondary danger" href={`/admin/links/${id}/delete`}>
+          <a class="button-secondary danger" href={`${basePath}/delete`}>
             {t('links.action.delete')}
           </a>
         </div>
       </div>
 
+      <PeriodFilter
+        basePath={basePath}
+        period={period}
+        range={analytics.range}
+        progress={analytics.progress}
+        locale={locale}
+        timeZone={timeZone}
+        t={t}
+      />
+
       <div class="stat-tiles">
         <section class="card stat-tile">
           <h2>{t('stats.total.clicks')}</h2>
-          <p class="stat-value">{formatNumber(locale, total.clicks)}</p>
+          <p class="stat-value">{formatNumber(locale, count.clicks)}</p>
+          {ofTotal?.(total.clicks)}
         </section>
         <section class="card stat-tile">
           <h2>{t('stats.total.visitors')}</h2>
-          <p class="stat-value">{formatNumber(locale, total.visitors)}</p>
+          <p class="stat-value">{formatNumber(locale, count.visitors)}</p>
+          {ofTotal?.(total.visitors)}
         </section>
       </div>
 
-      <section class="card table-wrap">
-        <div class="card-header">
-          <h2>{t('stats.windows.title')}</h2>
-          <p class="hint">{t('stats.windows.help')}</p>
-        </div>
-        <table class="links-table windows-table">
-          <thead>
-            <tr>
-              <th scope="col" rowspan={2}>
-                {t('stats.column.window')}
-              </th>
-              <th scope="colgroup" colspan={2} class="numeric">
-                {t('stats.column.sinceCreation')}
-              </th>
-              <th scope="colgroup" colspan={2} class="numeric">
-                {t('stats.column.last')}
-              </th>
-            </tr>
-            <tr>
-              <th scope="col" class="numeric">
-                {t('stats.column.clicks')}
-              </th>
-              <th scope="col" class="numeric">
-                {t('stats.column.visitors')}
-              </th>
-              <th scope="col" class="numeric">
-                {t('stats.column.clicks')}
-              </th>
-              <th scope="col" class="numeric">
-                {t('stats.column.visitors')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {windows.map(report => (
-              <WindowRow report={report} locale={locale} t={t} />
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section class="card section">
+      <section class="card">
         <TimelineChart
-          basePath={`/admin/links/${id}`}
-          period={insights.period}
           bars={timelineBars(insights, locale, timeZone)}
+          column={t(bucketColumnKey(insights.series.bucketSize))}
           locale={locale}
           t={t}
         />
@@ -273,7 +188,7 @@ export function LinkStatsPage({
             <BreakdownCard
               dimension={dimension}
               entries={insights.breakdowns[dimension]}
-              totalClicks={total.clicks}
+              totalClicks={count.clicks}
               locale={locale}
               t={t}
             />

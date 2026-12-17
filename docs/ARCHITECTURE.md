@@ -142,8 +142,8 @@ sequenceDiagram
 | `RecordClickUseCase`                             | `application/click/record-click.use-case.ts`    | Builds a click from request data and stores it                        |
 | `ListLinksUseCase`, `LinkListQuery`              | `application/link/`, `application/ports/`       | Admin list: defaults, status, and the read-model port it queries      |
 | Link management use cases                        | `application/link/`                             | Get, create, update, pause or resume, and delete a link               |
-| Time windows                                     | `domain/analytics/time-window.ts`               | The ten windows, their ranges and whether one is still in progress    |
-| `GetLinkAnalyticsUseCase`, `ClickCountQuery`     | `application/analytics/`, `application/ports/`  | A link's clicks per window, through the count read-model port         |
+| Time windows and periods                         | `domain/analytics/`                             | The ten windows, the period picked on the link page and its range     |
+| `GetLinkAnalyticsUseCase`, `ClickCountQuery`     | `application/analytics/`, `application/ports/`  | A link's clicks in a period, through the count read-model port        |
 | `SlugGenerator`, `RandomSlugGenerator`           | `application/ports/`, `infrastructure/crypto/`  | Port and adapter: random 7-character slugs without look-alikes        |
 | `AuthenticateAdminUseCase`                       | `application/admin/`                            | Who is signed in, through the `AccessTokenVerifier` port              |
 | D1 repositories and queries                      | `infrastructure/persistence/d1/`                | Adapters: SQL and row mapping                                         |
@@ -170,7 +170,7 @@ sequenceDiagram
 ├── public/                           # Static assets served by Cloudflare (admin CSS and JS)
 ├── src/
 │   ├── domain/                       # Business rules; no framework or runtime imports
-│   │   ├── analytics/                # Time windows and their ranges
+│   │   ├── analytics/                # Time windows, periods and ranges
 │   │   ├── shared/errors.ts          # DomainError and its subclasses
 │   │   ├── link/                     # Slug, DestinationUrl, Link, LinkRepository port
 │   │   └── click/                    # Click types, referrer and client rules, ClickRepository port
@@ -278,47 +278,58 @@ Notes on the less obvious fields:
 
 ## Analytics
 
-Because every click keeps its exact time, any window is computed at query time; nothing is
-pre-aggregated. The link page (`GET /admin/links/:id`) shows ten windows (1, 2, 3, 6, 12 and
-24 hours; 1, 3, 6 and 12 months, where a month is 30 days and 12 months is 365 days), each in
-two readings:
+Because every click keeps its exact time, any span is computed at query time; nothing is
+pre-aggregated. The link page (`GET /admin/links/:id`) reports on one **period** the admin
+picks in a row of filters above the numbers. By default the period is the link's whole life;
+the filters offer ten windows (1, 2, 3, 6, 12 and 24 hours; 1, 3, 6 and 12 months, where a
+month is 30 days and 12 months is 365 days), each measured in one of two ways:
 
-- **Since creation**: clicks within the first N hours or months of the link's life,
-  `[created_at, created_at + N)`. A window the link has not lived through yet is marked as in
-  progress, because its count can still grow.
-- **Most recent**: clicks within the N hours or months before now, `[now - N, now]`.
+- **Most recent** (`?window=24h`): clicks within the N hours or months before now,
+  `[now - N, now]`.
+- **Since creation** (`?window=24h&anchor=creation`): clicks within the first N hours or
+  months of the link's life, `[created_at, created_at + N)`. A window the link has not lived
+  through yet is marked as in progress, because its count can still grow.
 
-Each reading reports clicks and unique visitors (`COUNT(DISTINCT visitor_id)`), bots excluded,
-next to the link's all-time totals.
+Every part of the page follows the period: the totals, the chart, the breakdowns and the
+latest clicks. The totals also show the all-time figures when a window is picked.
 
 ```mermaid
 flowchart LR
-    U[GetLinkAnalyticsUseCase] -->|21 ranges| Q[ClickCountQuery port]
-    Q --> D[D1ClickCountQuery]
-    D -->|one SELECT| C[(clicks)]
+    P[?window & anchor] --> R[resolvePeriod]
+    R -->|range| A[GetLinkAnalyticsUseCase]
+    R -->|range| I[GetLinkInsightsUseCase]
+    A --> Q[ClickCountQuery port]
+    I --> N[ClickInsightsQuery port]
+    Q --> C[(clicks)]
+    N --> C
 ```
 
-- The windows and the range rules are domain code (`domain/analytics/time-window.ts`): every
-  range includes its start and excludes its end, so a click exactly on a boundary is counted
-  once, in the later window. Tests place clicks on each boundary.
-- `GetLinkAnalyticsUseCase` builds 21 ranges (the total, ten since creation and ten most
-  recent) and asks the `ClickCountQuery` read model for all of them at once.
+- The windows, periods and range rules are domain code (`domain/analytics/time-window.ts`
+  and `domain/analytics/period.ts`): every range includes its start and excludes its end, so a
+  click exactly on a boundary is counted once, in the later window. A period is cut to the
+  link's life: a recent window never starts before the link was created, and a since-creation
+  window never ends after now.
+- `GetLinkAnalyticsUseCase` resolves the period and asks the `ClickCountQuery` read model for
+  two ranges at once: the link's whole life and the period.
 - `D1ClickCountQuery` answers with one statement: a pair of conditional aggregates per range
   (`COUNT(CASE WHEN ...)` and `COUNT(DISTINCT CASE WHEN ... THEN visitor_id END)`) over the
   link's clicks, limited to the span that covers every range so the `(link_id, clicked_at)`
   index serves it. D1 binds at most 100 parameters per statement, which caps one call at 48
   ranges.
 
-Below the windows, the same page shows (`GetLinkInsightsUseCase` through the
-`ClickInsightsQuery` read model):
+`GetLinkInsightsUseCase` reads the rest of the page for the same range, through the
+`ClickInsightsQuery` read model:
 
-- **Clicks over time**: a bar chart of the last 48 hours by hour, or the last 30 days by day
-  (`?period=48h|30d`). D1 counts clicks per UTC hour; the HTTP layer adds hours up into days
-  in `ADMIN_TIME_ZONE` (`views/timeline.ts`), so a day starts at local midnight. Time zones
-  with half-hour offsets are approximated to the hour. The chart is SVG drawn on the server:
-  no JavaScript, which keeps the strict Content Security Policy. Each bar has a native
-  tooltip, and a "show as a table" section repeats the numbers for screen readers.
-- **Breakdowns** of all human clicks by country, city, referrer, browser, operating system,
+- **Clicks over time**: a bar chart whose bars fit the span (`bucketSizeFor`): 2 to 30 minutes
+  for windows up to a day, an hour up to three days, a day up to three months, a week up to a
+  year and 30 days beyond. D1 counts clicks per interval since the epoch; for bars of a day or
+  more it counts per hour and the HTTP layer adds hours up into days in `ADMIN_TIME_ZONE`
+  (`views/timeline.ts`), so a day starts at local midnight. Time zones with half-hour offsets
+  are approximated to the hour. The chart is SVG drawn on the server: no JavaScript, which
+  keeps the strict Content Security Policy. Each bar has a native tooltip, axis labels are
+  thinned out so they never overlap, and a "show as a table" section repeats the numbers for
+  screen readers.
+- **Breakdowns** of the human clicks by country, city, referrer, browser, operating system,
   device and language: the 10 most common values of each, with clicks and a bar for their
   share. The seven `GROUP BY` statements go to D1 in one `batch` call. Country codes and
   language tags are named in the page language with `Intl.DisplayNames`.

@@ -9,6 +9,7 @@ import { insertLink } from '../../../../support/links';
 
 const HOUR = 3_600_000;
 const T = 1_700_000_000_000;
+const EVERYTHING = { from: 0, to: Number.MAX_SAFE_INTEGER };
 
 describe('D1ClickInsightsQuery', () => {
   let sqlite: DatabaseSync;
@@ -38,7 +39,7 @@ describe('D1ClickInsightsQuery', () => {
   });
 
   it('[ERROR] gives empty results for a link without clicks', async () => {
-    const breakdowns = await query.breakdowns(linkId, 10);
+    const breakdowns = await query.breakdowns(linkId, EVERYTHING, 10);
 
     expect(Object.values(breakdowns).every(list => list.length === 0)).toBe(
       true,
@@ -52,10 +53,8 @@ describe('D1ClickInsightsQuery', () => {
       'device',
       'language',
     ]);
-    expect(await query.hourlyClicks(linkId, { from: 0, to: T * 2 })).toEqual(
-      [],
-    );
-    expect(await query.latestClicks(linkId, 5)).toEqual([]);
+    expect(await query.clicksPerInterval(linkId, EVERYTHING, HOUR)).toEqual([]);
+    expect(await query.latestClicks(linkId, EVERYTHING, 5)).toEqual([]);
     expect(await query.clicksAfter(linkId, 0, 5)).toEqual([]);
   });
 
@@ -100,7 +99,7 @@ describe('D1ClickInsightsQuery', () => {
       { visitorId: 'bot', isBot: true, geo: { country: 'US' } },
     ]);
 
-    const breakdowns = await query.breakdowns(linkId, 10);
+    const breakdowns = await query.breakdowns(linkId, EVERYTHING, 10);
 
     expect(breakdowns.country).toEqual([
       { value: 'CL', clicks: 2, visitors: 1 },
@@ -133,12 +132,30 @@ describe('D1ClickInsightsQuery', () => {
   it('[SUCCESS] keeps only the most common values', async () => {
     await save(['a', 'b', 'b', 'c', 'c', 'c'].map(city => ({ geo: { city } })));
 
-    const breakdowns = await query.breakdowns(linkId, 2);
+    const breakdowns = await query.breakdowns(linkId, EVERYTHING, 2);
 
     expect(breakdowns.city.map(e => e.value)).toEqual(['c, ?', 'b, ?']);
   });
 
-  it('[SUCCESS] counts human clicks per hour within the range', async () => {
+  it('[SUCCESS] groups only the clicks inside the range', async () => {
+    await save([
+      { clickedAt: T - 1, geo: { country: 'AR' } },
+      { clickedAt: T, geo: { country: 'CL' } },
+      { clickedAt: T + HOUR, geo: { country: 'ES' } },
+    ]);
+
+    const breakdowns = await query.breakdowns(
+      linkId,
+      { from: T, to: T + HOUR },
+      10,
+    );
+
+    expect(breakdowns.country).toEqual([
+      { value: 'CL', clicks: 1, visitors: 0 },
+    ]);
+  });
+
+  it('[SUCCESS] counts human clicks per interval within the range', async () => {
     await save([
       { clickedAt: T - 1 },
       { clickedAt: T },
@@ -149,16 +166,18 @@ describe('D1ClickInsightsQuery', () => {
     ]);
     const hourStart = Math.floor(T / HOUR) * HOUR;
 
-    const hourly = await query.hourlyClicks(linkId, {
-      from: T,
-      to: T + 3 * HOUR,
-    });
+    const range = { from: T, to: T + 3 * HOUR };
+
+    const hourly = await query.clicksPerInterval(linkId, range, HOUR);
+    const halves = await query.clicksPerInterval(linkId, range, HOUR / 2);
 
     expect(hourly).toEqual([
-      { hour: hourStart, clicks: 1 },
-      { hour: hourStart + HOUR, clicks: 1 },
-      { hour: hourStart + 2 * HOUR, clicks: 1 },
+      { start: hourStart, clicks: 1 },
+      { start: hourStart + HOUR, clicks: 1 },
+      { start: hourStart + 2 * HOUR, clicks: 1 },
     ]);
+    expect(halves.map(h => h.start % (HOUR / 2))).toEqual([0, 0, 0]);
+    expect(halves.reduce((sum, h) => sum + h.clicks, 0)).toBe(3);
   });
 
   it('[SUCCESS] lists the latest clicks, bots included, newest first', async () => {
@@ -168,12 +187,14 @@ describe('D1ClickInsightsQuery', () => {
       { clickedAt: 3 },
     ]);
 
-    const latest = await query.latestClicks(linkId, 2);
+    const latest = await query.latestClicks(linkId, EVERYTHING, 2);
+    const early = await query.latestClicks(linkId, { from: 1, to: 3 }, 5);
 
     expect(latest.map(c => [c.clickedAt, c.isBot])).toEqual([
       [3, false],
       [2, true],
     ]);
+    expect(early.map(c => c.clickedAt)).toEqual([2, 1]);
   });
 
   it('[SUCCESS] pages through clicks after an identifier, oldest first', async () => {

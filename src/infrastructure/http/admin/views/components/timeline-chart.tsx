@@ -1,7 +1,3 @@
-import {
-  TIMELINE_PERIODS,
-  type TimelinePeriod,
-} from '../../../../../application/analytics/types/link-insights.types';
 import { formatNumber } from '../../../../i18n/formatters';
 import type { Locale, Translator } from '../../../../i18n/types/i18n.types';
 import type { TimelineBar } from '../timeline';
@@ -15,15 +11,18 @@ const PLOT = { left: 56, right: 8, top: 24, bottom: 40 };
 const GAP = 2;
 /** Radius of the bar ends away from the baseline. */
 const RADIUS = 2;
+/** Rough width of one character of an axis label, and the space kept between labels. */
+const CHAR_WIDTH = 6;
+const LABEL_GAP = 16;
+/** How much larger the labels are drawn on narrow screens, where the chart shrinks. */
+const NARROW_SCALE = 28 / 9;
 
 /** Properties of the clicks-over-time chart. */
 export interface TimelineChartProps {
-  /** Path of the link page, to switch periods. */
-  basePath: string;
-  /** The period shown. */
-  period: TimelinePeriod;
   /** The bars, oldest first. */
   bars: TimelineBar[];
+  /** Header of the table's first column, e.g. "Day". */
+  column: string;
   /** Display language. */
   locale: Locale;
   /** Translator. */
@@ -61,19 +60,14 @@ function barPath(x: number, y: number, width: number, base: number): string {
 }
 
 /**
- * Bar chart of clicks per hour or per day, drawn on the server as SVG. Each bar has a hover
- * target as tall as the plot and a native tooltip; a table with the same numbers sits below.
+ * Bar chart of clicks over time, drawn on the server as SVG. Each bar has a hover target as
+ * tall as the plot and a native tooltip; a table with the same numbers sits below. Axis labels
+ * are thinned out so they never overlap.
  *
- * @param props - Bars, period and language.
+ * @param props - Bars, column header and language.
  * @returns The chart card's content.
  */
-export function TimelineChart({
-  basePath,
-  period,
-  bars,
-  locale,
-  t,
-}: TimelineChartProps) {
+export function TimelineChart({ bars, column, locale, t }: TimelineChartProps) {
   const total = bars.reduce((sum, bar) => sum + bar.clicks, 0);
   const top = niceMax(Math.max(0, ...bars.map(bar => bar.clicks)));
   const plotWidth = WIDTH - PLOT.left - PLOT.right;
@@ -81,34 +75,33 @@ export function TimelineChart({
   const plotHeight = base - PLOT.top;
   const slot = plotWidth / Math.max(1, bars.length);
   const barWidth = Math.max(1, slot - GAP);
-  const labelEvery = period === '48h' ? 6 : 5;
+  const longestLabel = Math.max(0, ...bars.map(bar => bar.label.length));
+  const labelWidth = longestLabel * CHAR_WIDTH + LABEL_GAP;
+  const labelEvery = Math.max(1, Math.ceil(labelWidth / slot));
+  // Narrow screens keep only every few labels, so the larger text still fits.
+  const narrowEvery =
+    labelEvery * Math.ceil((labelWidth * NARROW_SCALE) / (labelEvery * slot));
+  const center = (i: number) => PLOT.left + i * slot + slot / 2;
+  const fits = (i: number, scale: number) => {
+    const half = ((labelWidth - LABEL_GAP) * scale) / 2;
+    return center(i) - half >= 0 && center(i) + half <= WIDTH;
+  };
+  const firstNarrow =
+    bars.findIndex((_, i) => i % labelEvery === 0 && fits(i, NARROW_SCALE)) %
+    narrowEvery;
+  const isMajor = (i: number) =>
+    (i - firstNarrow) % narrowEvery === 0 && fits(i, NARROW_SCALE);
   const y = (value: number) => base - (value / top) * plotHeight;
-  const column =
-    period === '48h'
-      ? t('insights.chart.column.hour')
-      : t('insights.chart.column.day');
 
   return (
     <>
-      <div class="card-header chart-header">
-        <div>
-          <h2 id="timeline-title">{t('insights.chart.title')}</h2>
-          <p class="hint">
-            {t('insights.chart.summary', {
-              count: formatNumber(locale, total),
-            })}
-          </p>
-        </div>
-        <nav class="segmented" aria-label={t('insights.period.label')}>
-          {TIMELINE_PERIODS.map(option => (
-            <a
-              href={`${basePath}?period=${option}`}
-              aria-current={option === period ? 'true' : undefined}
-            >
-              {t(`insights.period.${option}`)}
-            </a>
-          ))}
-        </nav>
+      <div class="card-header">
+        <h2 id="timeline-title">{t('insights.chart.title')}</h2>
+        <p class="hint">
+          {t('insights.chart.summary', {
+            count: formatNumber(locale, total),
+          })}
+        </p>
       </div>
       <svg
         class="chart"
@@ -116,7 +109,7 @@ export function TimelineChart({
         role="img"
         aria-labelledby="timeline-title"
       >
-        {[0, top / 2, top].map(value => (
+        {[0, top / 2, top].filter(Number.isInteger).map(value => (
           <g class="grid">
             <line
               x1={PLOT.left}
@@ -152,10 +145,10 @@ export function TimelineChart({
                   d={barPath(x, y(bar.clicks), barWidth, base)}
                 />
               ) : undefined}
-              {i % labelEvery === 0 ? (
+              {i % labelEvery === 0 && fits(i, 1) ? (
                 <text
-                  class="tick"
-                  x={x + barWidth / 2}
+                  class={isMajor(i) ? 'tick' : 'tick tick-minor'}
+                  x={center(i)}
                   y={HEIGHT - 8}
                   text-anchor="middle"
                 >

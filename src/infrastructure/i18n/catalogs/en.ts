@@ -98,31 +98,35 @@ export const en = {
   'stats.created': 'Created {date}',
   'stats.total.clicks': 'Clicks',
   'stats.total.visitors': 'Unique visitors',
-  'stats.windows.title': 'Clicks over time',
-  'stats.windows.help':
-    'Since creation counts the first hours or months of the link’s life. Most recent counts back from now. A month is 30 days and 12 months is 365 days. Bots are not counted.',
-  'stats.column.window': 'Window',
-  'stats.column.sinceCreation': 'Since creation',
-  'stats.column.last': 'Most recent',
+  'stats.total.ofAll': 'of {count} in total',
   'stats.column.clicks': 'Clicks',
-  'stats.column.visitors': 'Visitors',
-  'stats.inProgress': 'In progress',
-  'stats.inProgress.hint':
+
+  'period.label': 'Period',
+  'period.window.label': 'Window',
+  'period.anchor.label': 'Count from',
+  'period.anchor.last': 'Most recent',
+  'period.anchor.last.help': 'Counts back from now.',
+  'period.anchor.creation': 'Since creation',
+  'period.anchor.creation.help':
+    'Counts the first hours or months of the link’s life.',
+  'period.range': '{from} – {to}',
+  'period.months': 'A month is 30 days and 12 months is 365 days.',
+  'period.inProgress': 'In progress',
+  'period.inProgress.help':
     'The link is younger than this window, so the count can still grow.',
 
   'insights.chart.title': 'Clicks over time',
-  'insights.period.48h': 'Last 48 hours',
-  'insights.period.30d': 'Last 30 days',
-  'insights.period.label': 'Period',
   'insights.chart.summary':
     '{count} clicks in this period. Bots are not counted.',
   'insights.chart.bar': '{date}: {count} clicks',
   'insights.chart.table': 'Show as a table',
-  'insights.chart.column.hour': 'Hour',
+  'insights.chart.column.time': 'Time',
   'insights.chart.column.day': 'Day',
+  'insights.chart.column.week': 'Week',
+  'insights.chart.column.period': '30 days',
   'insights.breakdowns.title': 'Where the clicks come from',
   'insights.breakdowns.help':
-    'All clicks since creation, bots not counted. Each list shows the 10 most common values.',
+    'Clicks in the selected period, bots not counted. Each list shows the 10 most common values.',
   'insights.breakdowns.empty': 'No clicks yet.',
   'insights.unknown': 'Unknown',
   'insights.direct': 'Direct or hidden',
@@ -142,7 +146,8 @@ export const en = {
   'device.wearable': 'Wearable',
   'device.other': 'Other',
   'insights.latest.title': 'Latest clicks',
-  'insights.latest.help': 'The 20 most recent clicks, bots included.',
+  'insights.latest.help':
+    'The 20 most recent clicks in the selected period, bots included.',
   'insights.latest.empty': 'No clicks yet.',
   'insights.latest.column.time': 'Time',
   'insights.latest.column.location': 'Location',
@@ -153,6 +158,7 @@ export const en = {
   'insights.export': 'Download CSV',
   'insights.export.help': 'Every click with all its data, bots included.',
 
+  'window.all': 'All time',
   'window.1h': '1 hour',
   'window.2h': '2 hours',
   'window.3h': '3 hours',

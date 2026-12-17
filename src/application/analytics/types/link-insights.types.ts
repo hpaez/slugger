@@ -28,10 +28,10 @@ export interface BreakdownEntry {
 /** The most common values of each dimension, most clicks first. */
 export type Breakdowns = Record<BreakdownDimension, BreakdownEntry[]>;
 
-/** Human clicks in one clock hour. */
-export interface HourlyClicks {
-  /** Start of the hour, epoch milliseconds. */
-  hour: number;
+/** Human clicks in one interval of time. */
+export interface IntervalClicks {
+  /** Start of the interval, epoch milliseconds, a multiple of its length. */
+  start: number;
   /** Clicks in it. */
   clicks: number;
 }
@@ -42,24 +42,27 @@ export interface StoredClick extends Click {
   id: number;
 }
 
-/** Stretch of time the clicks-over-time chart covers. */
-export const TIMELINE_PERIODS = ['48h', '30d'] as const;
+/** Clicks over time, ready to be drawn as bars. */
+export interface ClickSeries {
+  /** How much time each bar covers, in milliseconds. */
+  bucketSize: number;
+  /**
+   * Length of the intervals in {@link counts}: the bucket size under a day, an hour
+   * otherwise, so days, weeks and months can follow the panel's time zone.
+   */
+  interval: number;
+  /** Human clicks per interval; intervals without clicks are left out. */
+  counts: IntervalClicks[];
+}
 
-/** `48h` charts the last two days by hour; `30d` the last 30 days by day. */
-export type TimelinePeriod = (typeof TIMELINE_PERIODS)[number];
-
-/** What the link page shows besides the window counts. */
+/** What the link page shows for a range besides its counts. */
 export interface LinkInsights {
-  /** When the report was made. */
-  generatedAt: number;
-  /** The stretch of time {@link hourly} covers. */
-  period: TimelinePeriod;
-  /** Range the hourly counts were taken from. */
+  /** The range everything was read from. */
   range: TimeRange;
-  /** Human clicks per hour; hours without clicks are left out. */
-  hourly: HourlyClicks[];
-  /** The most common values of each dimension, bots excluded. */
+  /** Clicks over time in the range. */
+  series: ClickSeries;
+  /** The most common values of each dimension in the range, bots excluded. */
   breakdowns: Breakdowns;
-  /** The latest clicks, newest first, bots included. */
+  /** The latest clicks in the range, newest first, bots included. */
   latest: StoredClick[];
 }

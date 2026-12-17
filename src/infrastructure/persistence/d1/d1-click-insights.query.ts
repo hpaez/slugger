@@ -2,7 +2,7 @@ import {
   BREAKDOWN_DIMENSIONS,
   type BreakdownDimension,
   type Breakdowns,
-  type HourlyClicks,
+  type IntervalClicks,
   type StoredClick,
 } from '../../../application/analytics/types/link-insights.types';
 import type { ClickInsightsQuery } from '../../../application/ports/click-insights.query';
@@ -12,9 +12,11 @@ import type {
   ReferrerType,
 } from '../../../domain/click/types/click.types';
 import { fromSqlBoolean } from './sql-boolean';
-import type { BreakdownRow, ClickRow, HourRow } from './types/d1-rows.types';
-
-const HOUR = 60 * 60 * 1000;
+import type {
+  BreakdownRow,
+  ClickRow,
+  IntervalRow,
+} from './types/d1-rows.types';
 
 /** SQL expression for each dimension; only these constants ever reach a statement. */
 const DIMENSION_SQL: Readonly<Record<BreakdownDimension, string>> = {
@@ -103,24 +105,31 @@ export function toStoredClick(row: ClickRow): StoredClick {
   };
 }
 
-/** Adapter: breakdowns, hourly counts and click listings from D1. */
+/** Keeps a statement to the link's clicks in a range; parameters ?2 and ?3 hold its bounds. */
+const IN_RANGE = 'link_id = ?1 AND clicked_at >= ?2 AND clicked_at < ?3';
+
+/** Adapter: breakdowns, counts over time and click listings from D1. */
 export class D1ClickInsightsQuery implements ClickInsightsQuery {
   constructor(private readonly db: D1Database) {}
 
-  async breakdowns(linkId: number, limit: number): Promise<Breakdowns> {
+  async breakdowns(
+    linkId: number,
+    range: TimeRange,
+    limit: number,
+  ): Promise<Breakdowns> {
     // One statement per dimension, sent together in a single round trip.
     const statements = BREAKDOWN_DIMENSIONS.map(dimension =>
       this.db
         .prepare(
-          `SELECT ?1 AS dimension, ${DIMENSION_SQL[dimension]} AS value,
+          `SELECT ?4 AS dimension, ${DIMENSION_SQL[dimension]} AS value,
                   COUNT(*) AS clicks, COUNT(DISTINCT visitor_id) AS visitors
              FROM clicks
-            WHERE link_id = ?2 AND is_bot = 0
+            WHERE ${IN_RANGE} AND is_bot = 0
             GROUP BY value
             ORDER BY clicks DESC, value IS NULL, value
-            LIMIT ?3`,
+            LIMIT ?5`,
         )
-        .bind(dimension, linkId, limit),
+        .bind(linkId, range.from, range.to, dimension, limit),
     );
     const results = await this.db.batch<BreakdownRow>(statements);
 
@@ -139,30 +148,37 @@ export class D1ClickInsightsQuery implements ClickInsightsQuery {
     return breakdowns;
   }
 
-  async hourlyClicks(
+  async clicksPerInterval(
     linkId: number,
     range: TimeRange,
-  ): Promise<HourlyClicks[]> {
+    interval: number,
+  ): Promise<IntervalClicks[]> {
     const { results } = await this.db
       .prepare(
-        `SELECT clicked_at / ${HOUR.toString()} AS hour, COUNT(*) AS clicks
+        `SELECT CAST(clicked_at / ?4 AS INTEGER) AS slot, COUNT(*) AS clicks
            FROM clicks
-          WHERE link_id = ?1 AND is_bot = 0
-            AND clicked_at >= ?2 AND clicked_at < ?3
-          GROUP BY hour
-          ORDER BY hour`,
+          WHERE ${IN_RANGE} AND is_bot = 0
+          GROUP BY slot
+          ORDER BY slot`,
       )
-      .bind(linkId, range.from, range.to)
-      .all<HourRow>();
-    return results.map(row => ({ hour: row.hour * HOUR, clicks: row.clicks }));
+      .bind(linkId, range.from, range.to, interval)
+      .all<IntervalRow>();
+    return results.map(row => ({
+      start: row.slot * interval,
+      clicks: row.clicks,
+    }));
   }
 
-  async latestClicks(linkId: number, limit: number): Promise<StoredClick[]> {
+  async latestClicks(
+    linkId: number,
+    range: TimeRange,
+    limit: number,
+  ): Promise<StoredClick[]> {
     const { results } = await this.db
       .prepare(
-        'SELECT * FROM clicks WHERE link_id = ?1 ORDER BY id DESC LIMIT ?2',
+        `SELECT * FROM clicks WHERE ${IN_RANGE} ORDER BY id DESC LIMIT ?4`,
       )
-      .bind(linkId, limit)
+      .bind(linkId, range.from, range.to, limit)
       .all<ClickRow>();
     return results.map(toStoredClick);
   }

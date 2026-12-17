@@ -89,6 +89,28 @@ export function formatShortDay(
 }
 
 /**
+ * Formats the day and hour of an instant, e.g. "Dec 17, 14:00".
+ *
+ * @param locale - The display locale.
+ * @param epochMs - The instant.
+ * @param timeZone - IANA time zone name.
+ * @returns The formatted day and hour.
+ */
+export function formatDayHour(
+  locale: Locale,
+  epochMs: number,
+  timeZone: string,
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone,
+  }).format(epochMs);
+}
+
+/**
  * Formats the hour of an instant, e.g. "14:00" or "2 PM".
  *
  * @param locale - The display locale.
