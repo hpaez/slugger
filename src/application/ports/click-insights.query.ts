@@ -1,32 +1,46 @@
 import type { TimeRange } from '../../domain/analytics/types/time-window.types';
 import type {
   Breakdowns,
-  HourlyClicks,
+  IntervalClicks,
   StoredClick,
 } from '../analytics/types/link-insights.types';
 
 /** Read model for the detail of a link's clicks. */
 export interface ClickInsightsQuery {
   /**
-   * Groups a link's human clicks by every dimension.
+   * Groups a link's human clicks in a range by every dimension.
    *
    * @returns At most `limit` entries per dimension, most clicks first.
    */
-  breakdowns(linkId: number, limit: number): Promise<Breakdowns>;
+  breakdowns(
+    linkId: number,
+    range: TimeRange,
+    limit: number,
+  ): Promise<Breakdowns>;
 
   /**
-   * Counts a link's human clicks per clock hour (UTC) in a range.
+   * Counts a link's human clicks in a range per interval of time, intervals starting at
+   * multiples of their length since the Unix epoch.
    *
-   * @returns One entry per hour that has clicks, oldest first.
+   * @param interval - Length of each interval, in milliseconds.
+   * @returns One entry per interval that has clicks, oldest first.
    */
-  hourlyClicks(linkId: number, range: TimeRange): Promise<HourlyClicks[]>;
+  clicksPerInterval(
+    linkId: number,
+    range: TimeRange,
+    interval: number,
+  ): Promise<IntervalClicks[]>;
 
   /**
-   * Reads a link's latest clicks, bots included.
+   * Reads a link's latest clicks in a range, bots included.
    *
    * @returns At most `limit` clicks, newest first.
    */
-  latestClicks(linkId: number, limit: number): Promise<StoredClick[]>;
+  latestClicks(
+    linkId: number,
+    range: TimeRange,
+    limit: number,
+  ): Promise<StoredClick[]>;
 
   /**
    * Reads a link's clicks stored after a given one, bots included, for exporting in pages.

@@ -53,61 +53,80 @@ function setup(counts: ClickCountQuery) {
   );
 }
 
+const ALL = { windowId: 'all', anchor: 'last' } as const;
+
 describe('GetLinkAnalyticsUseCase', () => {
   it('[ERROR] reports a missing link', async () => {
     await expect(
-      setup(new ListClickCountQuery([])).execute(99),
+      setup(new ListClickCountQuery([])).execute(99, ALL),
     ).rejects.toThrow(LinkNotFoundError);
   });
 
   it('[ERROR] reads a short answer from the query as no clicks', async () => {
     const report = await setup({
       countInRanges: () => Promise.resolve([]),
-    }).execute(7);
+    }).execute(7, ALL);
 
     expect(report.total).toEqual({ clicks: 0, visitors: 0 });
-    expect(report.windows[9]?.last).toEqual({ clicks: 0, visitors: 0 });
+    expect(report.count).toEqual({ clicks: 0, visitors: 0 });
   });
 
-  it('[SUCCESS] asks for every range in one query', async () => {
+  it('[SUCCESS] counts all time and the period in one query', async () => {
     const counts = new ListClickCountQuery([]);
 
-    await setup(counts).execute(7);
+    await setup(counts).execute(7, { windowId: '1h', anchor: 'last' });
 
-    expect(counts.calls).toHaveLength(1);
-    expect(counts.calls[0]?.linkId).toBe(7);
-    expect(counts.calls[0]?.ranges).toHaveLength(21);
-    expect(counts.calls[0]?.ranges[0]).toEqual({ from: CREATED, to: NOW + 1 });
+    expect(counts.calls).toEqual([
+      {
+        linkId: 7,
+        ranges: [
+          { from: CREATED, to: NOW + 1 },
+          { from: NOW - HOUR, to: NOW + 1 },
+        ],
+      },
+    ]);
   });
 
-  it('[SUCCESS] reports both readings of every window', async () => {
+  it('[SUCCESS] reports every click when the period is all time', async () => {
+    const counts = new ListClickCountQuery([
+      { at: CREATED, visitor: 'a' },
+      { at: NOW, visitor: 'b' },
+    ]);
+
+    const report = await setup(counts).execute(7, ALL);
+
+    expect(report).toMatchObject({
+      generatedAt: NOW,
+      period: ALL,
+      range: { from: CREATED, to: NOW + 1 },
+      progress: 'complete',
+      count: { clicks: 2, visitors: 2 },
+      total: { clicks: 2, visitors: 2 },
+    });
+    expect(report.link.id).toBe(7);
+  });
+
+  it('[SUCCESS] counts the first hours of the link apart from the total', async () => {
     const counts = new ListClickCountQuery([
       { at: CREATED, visitor: 'a' },
       { at: CREATED + HOUR - 1, visitor: 'a' },
       { at: CREATED + HOUR, visitor: 'b' },
-      { at: NOW - HOUR, visitor: 'c' },
       { at: NOW, visitor: 'c' },
     ]);
 
-    const report = await setup(counts).execute(7);
-    const byId = Object.fromEntries(report.windows.map(w => [w.window.id, w]));
+    const first = await setup(counts).execute(7, {
+      windowId: '1h',
+      anchor: 'creation',
+    });
+    const young = await setup(counts).execute(7, {
+      windowId: '6h',
+      anchor: 'creation',
+    });
 
-    expect(report.link.id).toBe(7);
-    expect(report.generatedAt).toBe(NOW);
-    expect(report.total).toEqual({ clicks: 5, visitors: 3 });
-    expect(byId['1h']?.sinceCreation).toEqual({
-      clicks: 2,
-      visitors: 1,
-      progress: 'complete',
-    });
-    expect(byId['1h']?.last).toEqual({ clicks: 2, visitors: 1 });
-    expect(byId['2h']?.sinceCreation).toMatchObject({ clicks: 3, visitors: 2 });
-    expect(byId['3h']?.sinceCreation.progress).toBe('complete');
-    expect(byId['6h']?.sinceCreation).toEqual({
-      clicks: 5,
-      visitors: 3,
-      progress: 'in-progress',
-    });
-    expect(byId['12mo']?.last).toEqual({ clicks: 5, visitors: 3 });
+    expect(first.count).toEqual({ clicks: 2, visitors: 1 });
+    expect(first.total).toEqual({ clicks: 4, visitors: 3 });
+    expect(first.progress).toBe('complete');
+    expect(young.progress).toBe('in-progress');
+    expect(young.range).toEqual({ from: CREATED, to: NOW + 1 });
   });
 });

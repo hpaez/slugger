@@ -16,8 +16,9 @@ every click with as much metadata as the request carries.
 - **Rich click metadata**: time, country, region, city, coordinates, time zone, ISP and ASN,
   referrer and UTM parameters, browser and version, operating system, device type, language,
   IP address, and bot detection.
-- **Time-window analytics**: clicks and unique visitors within 1, 2, 3, 6, 12 and 24 hours and
-  1, 3, 6 and 12 months, measured both from the link's creation and back from now.
+- **Time-window analytics**: every link page can be filtered to 1, 2, 3, 6, 12 or 24 hours or
+  1, 3, 6 or 12 months, measured from the link's creation or back from now; all time by
+  default.
 - **Admin panel**: list, create, edit, pause and delete links; protected by
   [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/).
 - **English and Spanish**, chosen from the browser's language, with light and dark themes.

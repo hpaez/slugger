@@ -6,11 +6,11 @@ import {
 } from '../../../../src/application/analytics/get-link-insights.use-case';
 import type { Breakdowns } from '../../../../src/application/analytics/types/link-insights.types';
 import type { ClickInsightsQuery } from '../../../../src/application/ports/click-insights.query';
-import { FixedClock } from '../../../support/fakes';
 
-const HOUR = 3_600_000;
-const NOW = 1_700_000_000_000 + 25 * 60 * 1000; // 25 minutes into an hour
-const CURRENT_HOUR = Math.floor(NOW / HOUR) * HOUR;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const FROM = 1_700_000_000_000;
 
 const EMPTY: Breakdowns = {
   country: [],
@@ -34,9 +34,9 @@ function recordingQuery() {
       calls.push(['breakdowns', ...args]);
       return Promise.resolve(EMPTY);
     },
-    hourlyClicks: (...args) => {
-      calls.push(['hourlyClicks', ...args]);
-      return Promise.resolve([{ hour: CURRENT_HOUR, clicks: 3 }]);
+    clicksPerInterval: (...args) => {
+      calls.push(['clicksPerInterval', ...args]);
+      return Promise.resolve([{ start: FROM, clicks: 3 }]);
     },
     latestClicks: (...args) => {
       calls.push(['latestClicks', ...args]);
@@ -53,41 +53,47 @@ describe('GetLinkInsightsUseCase', () => {
     query.breakdowns = () => Promise.reject(new Error('D1 is down'));
 
     await expect(
-      new GetLinkInsightsUseCase(query, new FixedClock(NOW)).execute(1, '48h'),
+      new GetLinkInsightsUseCase(query).execute(1, {
+        from: FROM,
+        to: FROM + HOUR,
+      }),
     ).rejects.toThrow('D1 is down');
   });
 
-  it('[SUCCESS] reads the last 48 whole hours, the current one included', async () => {
+  it('[SUCCESS] reads everything from the given range', async () => {
     const { query, calls } = recordingQuery();
+    const range = { from: FROM, to: FROM + DAY };
 
-    const insights = await new GetLinkInsightsUseCase(
-      query,
-      new FixedClock(NOW),
-    ).execute(7, '48h');
+    const insights = await new GetLinkInsightsUseCase(query).execute(7, range);
 
-    expect(insights.range).toEqual({
-      from: CURRENT_HOUR - 47 * HOUR,
-      to: CURRENT_HOUR + HOUR,
-    });
-    expect(insights).toMatchObject({
-      generatedAt: NOW,
-      period: '48h',
-      hourly: [{ hour: CURRENT_HOUR, clicks: 3 }],
+    expect(insights).toEqual({
+      range,
+      series: {
+        bucketSize: 30 * MINUTE,
+        interval: 30 * MINUTE,
+        counts: [{ start: FROM, clicks: 3 }],
+      },
       breakdowns: EMPTY,
       latest: [],
     });
-    expect(calls).toContainEqual(['breakdowns', 7, BREAKDOWN_LIMIT]);
-    expect(calls).toContainEqual(['latestClicks', 7, LATEST_CLICKS_LIMIT]);
+    expect(calls).toContainEqual(['clicksPerInterval', 7, range, 30 * MINUTE]);
+    expect(calls).toContainEqual(['breakdowns', 7, range, BREAKDOWN_LIMIT]);
+    expect(calls).toContainEqual([
+      'latestClicks',
+      7,
+      range,
+      LATEST_CLICKS_LIMIT,
+    ]);
   });
 
-  it('[SUCCESS] reads 31 days for the daily chart', async () => {
-    const { query } = recordingQuery();
+  it('[SUCCESS] counts by hour when the bars are whole days', async () => {
+    const { query, calls } = recordingQuery();
+    const range = { from: FROM, to: FROM + 30 * DAY };
 
-    const insights = await new GetLinkInsightsUseCase(
-      query,
-      new FixedClock(NOW),
-    ).execute(7, '30d');
+    const insights = await new GetLinkInsightsUseCase(query).execute(7, range);
 
-    expect(insights.range.to - insights.range.from).toBe(31 * 24 * HOUR);
+    expect(insights.series.bucketSize).toBe(DAY);
+    expect(insights.series.interval).toBe(HOUR);
+    expect(calls).toContainEqual(['clicksPerInterval', 7, range, HOUR]);
   });
 });

@@ -86,7 +86,7 @@ export function buildContainer(env: Env): Container {
       new D1ClickCountQuery(env.DB),
       clock,
     ),
-    getLinkInsights: new GetLinkInsightsUseCase(clickInsights, clock),
+    getLinkInsights: new GetLinkInsightsUseCase(clickInsights),
     exportClicks: new ExportClicksUseCase(clickInsights),
     createLink: new CreateLinkUseCase(links, new RandomSlugGenerator(), clock),
     updateLink: new UpdateLinkUseCase(links, clock),

@@ -712,20 +712,46 @@ button:hover,
   max-width: 720px;
 }
 
-.windows-table thead th[rowspan] {
-  vertical-align: bottom;
+.period-filter {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
 }
-.windows-table tbody th[scope='row'] {
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  padding: 5px 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.chip:hover {
   color: var(--text);
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-align: left;
-  text-transform: none;
+  text-decoration: none;
 }
-.windows-table thead th[scope='colgroup'] {
-  text-align: center;
-  border-bottom: 0;
+.chip[aria-current='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.period-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.period-detail .hint {
+  margin: 0;
+}
+.stat-tile .hint {
+  margin: 2px 0 0;
 }
 .badge-progress {
   margin-left: 8px;
@@ -756,13 +782,6 @@ button:hover,
   font-size: 13px;
 }
 
-.chart-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
 .chart {
   display: block;
   width: 100%;
@@ -908,28 +927,12 @@ button:hover,
   .links-table .numeric {
     text-align: left;
   }
-  .windows-table tbody th[scope='row'] {
-    display: block;
-    padding: 6px 16px 10px;
-    margin-bottom: 4px;
-    border-bottom: 1px solid var(--border);
-  }
-  .windows-table td,
-  .windows-table tbody tr:last-child td {
-    grid-template-columns: 12em minmax(0, 1fr);
-  }
-  .windows-table td:first-child {
-    display: grid;
-    padding: 6px 16px;
-    margin-bottom: 0;
-    border-bottom: 0;
-  }
-  .windows-table td:first-child::before {
-    content: attr(data-label);
-  }
   .chart text {
     /* The drawing shrinks to the screen, so its text needs larger units to stay legible. */
     font-size: 28px;
+  }
+  .chart .tick-minor {
+    display: none;
   }
   .detail-header {
     flex-direction: column;

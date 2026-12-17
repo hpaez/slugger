@@ -1,10 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Env } from '../../../../../src/config/types/env.types';
-import {
-  csvFileName,
-  parseTimelinePeriod,
-} from '../../../../../src/infrastructure/http/admin/link-management.routes';
+import { csvFileName } from '../../../../../src/infrastructure/http/admin/link-management.routes';
 import { signedInApp } from '../../../../support/access';
 import { createTestD1, migratedDatabase } from '../../../../support/d1';
 import { executionContext } from '../../../../support/http';
@@ -421,7 +418,7 @@ describe("showing a link's statistics", () => {
     expect(res.status).toBe(404);
   });
 
-  it('[SUCCESS] shows the link, its totals and every window', async () => {
+  it('[SUCCESS] shows the link and its totals of all time by default', async () => {
     const hour = 3_600_000;
     const created = Date.now() - 2 * hour;
     const id = insertLink(sqlite, {
@@ -442,13 +439,13 @@ describe("showing a link's statistics", () => {
     expect(res.status).toBe(200);
     expect(html).toContain('<title>Statistics for promo · slugger</title>');
     expect(html).toContain('Launch');
-    expect(html).toMatch(/Clicks<\/h2><p class="stat-value">3</);
+    expect(html).toMatch(/Clicks<\/h2><p class="stat-value">3<\/p><\/section>/);
     expect(html).toMatch(/Unique visitors<\/h2><p class="stat-value">2</);
     expect(html).toMatch(
-      /1 hour<\/th><td class="numeric" data-label="Since creation · Clicks">2<\/td><td class="numeric" data-label="Since creation · Visitors">1<\/td>/,
+      /href="\/admin\/links\/\d+" aria-current="true">All time/,
     );
-    expect(html).toMatch(/3 hours<span class="badge badge-progress"/);
     expect(html).toContain('12 months');
+    expect(html).not.toContain('Since creation');
     expect(html).toContain(`action="/admin/links/${id.toString()}/pause"`);
   });
 
@@ -475,23 +472,45 @@ describe("showing a link's statistics", () => {
     ).text();
 
     expect(html).toContain('Estadísticas de promo');
-    expect(html).toContain('Desde la creación');
+    expect(html).toContain('Todo el historial');
     expect(html).toContain('12 meses');
     expect(html).toContain(`action="/admin/links/${id.toString()}/resume"`);
   });
 });
 
 describe('link insights on the statistics page', () => {
-  it('[ERROR] falls back to the last 30 days for an unknown period', async () => {
-    expect(parseTimelinePeriod('7y')).toBe('30d');
-    expect(parseTimelinePeriod(undefined)).toBe('30d');
-
+  it('[ERROR] falls back to all time for an unknown period', async () => {
     const id = insertLink(sqlite, { slug: 'promo' });
     const html = await (
-      await new Session().get(`/admin/links/${id.toString()}?period=7y`)
+      await new Session().get(`/admin/links/${id.toString()}?window=7y`)
     ).text();
 
-    expect(html).toMatch(/href="[^"]*period=30d" aria-current="true"/);
+    expect(html).toMatch(/aria-current="true">All time</);
+  });
+
+  it('[SUCCESS] counts only the picked window and says when it is still running', async () => {
+    const hour = 3_600_000;
+    const created = Date.now() - 2 * hour;
+    const id = insertLink(sqlite, { slug: 'promo', createdAt: created });
+    insertVisits(sqlite, id, [
+      { at: created + 1000, visitor: 'a' },
+      { at: created + 2000, visitor: 'a' },
+      { at: created + hour + 1000, visitor: 'b' },
+    ]);
+    const page = async (query: string) =>
+      (await new Session().get(`/admin/links/${id.toString()}${query}`)).text();
+
+    const first = await page('?window=1h&anchor=creation');
+    const running = await page('?window=3h&anchor=creation');
+
+    expect(first).toMatch(
+      /Clicks<\/h2><p class="stat-value">2<\/p><p class="hint">of 3 in total/,
+    );
+    expect(first).toMatch(/Unique visitors<\/h2><p class="stat-value">1</);
+    expect(first).toMatch(/window=1h&amp;anchor=creation" aria-current="true"/);
+    expect(first).toContain('A month is 30 days');
+    expect(first).not.toContain('badge-progress');
+    expect(running).toContain('<span class="badge badge-progress"');
   });
 
   it('[SUCCESS] shows the chart, the breakdowns and the latest clicks', async () => {
@@ -506,10 +525,10 @@ describe('link insights on the statistics page', () => {
       .run(id, now - 60_000);
 
     const html = await (
-      await new Session().get(`/admin/links/${id.toString()}?period=48h`)
+      await new Session().get(`/admin/links/${id.toString()}?window=24h`)
     ).text();
 
-    expect(html).toMatch(/href="[^"]*period=48h" aria-current="true"/);
+    expect(html).toMatch(/href="[^"]*window=24h" aria-current="true"/);
     expect(html).toContain('1 clicks in this period');
     expect(html).toMatch(/<title>[^<]*: 1 clicks<\/title>/);
     expect(html).toContain('<h3>Countries</h3>');

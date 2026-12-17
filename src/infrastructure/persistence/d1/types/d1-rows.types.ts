@@ -137,9 +137,9 @@ export interface BreakdownRow {
 }
 
 /** Clicks in one hour. */
-export interface HourRow {
-  /** Hours since the epoch. */
-  hour: number;
+export interface IntervalRow {
+  /** Intervals since the epoch. */
+  slot: number;
   /** Human clicks. */
   clicks: number;
 }

@@ -1,9 +1,8 @@
+import { bucketSizeFor } from '../../domain/analytics/period';
+import { DAY, HOUR } from '../../domain/analytics/time-window';
 import type { TimeRange } from '../../domain/analytics/types/time-window.types';
 import type { ClickInsightsQuery } from '../ports/click-insights.query';
-import type { Clock } from '../ports/clock';
-import type { LinkInsights, TimelinePeriod } from './types/link-insights.types';
-
-const HOUR = 60 * 60 * 1000;
+import type { LinkInsights } from './types/link-insights.types';
 
 /** Values shown per breakdown before the rest. */
 export const BREAKDOWN_LIMIT = 10;
@@ -11,40 +10,29 @@ export const BREAKDOWN_LIMIT = 10;
 /** Clicks shown in the latest-clicks list. */
 export const LATEST_CLICKS_LIMIT = 20;
 
-/**
- * Hours each chart period reads. The daily chart reads one extra day, so the first local day
- * is whole whatever the panel's time zone.
- */
-const PERIOD_HOURS: Readonly<Record<TimelinePeriod, number>> = {
-  '48h': 48,
-  '30d': 31 * 24,
-};
-
-/** Use case: breakdowns, clicks over time and the latest clicks of one link. */
+/** Use case: clicks over time, breakdowns and the latest clicks of one link in a range. */
 export class GetLinkInsightsUseCase {
-  constructor(
-    private readonly clicks: ClickInsightsQuery,
-    private readonly clock: Clock,
-  ) {}
+  constructor(private readonly clicks: ClickInsightsQuery) {}
 
   /**
    * Builds the report. The caller has already checked that the link exists.
    *
    * @param linkId - The link.
-   * @param period - Stretch of time for the chart.
+   * @param range - The range to read, as the period the admin picked resolves to.
    */
-  async execute(linkId: number, period: TimelinePeriod): Promise<LinkInsights> {
-    const now = this.clock.now();
-    const currentHour = Math.floor(now / HOUR) * HOUR;
-    const range: TimeRange = {
-      from: currentHour - (PERIOD_HOURS[period] - 1) * HOUR,
-      to: currentHour + HOUR,
-    };
-    const [hourly, breakdowns, latest] = await Promise.all([
-      this.clicks.hourlyClicks(linkId, range),
-      this.clicks.breakdowns(linkId, BREAKDOWN_LIMIT),
-      this.clicks.latestClicks(linkId, LATEST_CLICKS_LIMIT),
+  async execute(linkId: number, range: TimeRange): Promise<LinkInsights> {
+    const bucketSize = bucketSizeFor(range.to - range.from);
+    const interval = bucketSize < DAY ? bucketSize : HOUR;
+    const [counts, breakdowns, latest] = await Promise.all([
+      this.clicks.clicksPerInterval(linkId, range, interval),
+      this.clicks.breakdowns(linkId, range, BREAKDOWN_LIMIT),
+      this.clicks.latestClicks(linkId, range, LATEST_CLICKS_LIMIT),
     ]);
-    return { generatedAt: now, period, range, hourly, breakdowns, latest };
+    return {
+      range,
+      series: { bucketSize, interval, counts },
+      breakdowns,
+      latest,
+    };
   }
 }

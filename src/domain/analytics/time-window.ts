@@ -4,8 +4,17 @@ import type {
   WindowProgress,
 } from './types/time-window.types';
 
-const HOUR = 60 * 60 * 1000;
-const DAY = 24 * HOUR;
+/** A minute, in milliseconds. */
+export const MINUTE = 60 * 1000;
+
+/** An hour, in milliseconds. */
+export const HOUR = 60 * MINUTE;
+
+/** A day, in milliseconds. */
+export const DAY = 24 * HOUR;
+
+/** A week, in milliseconds. */
+export const WEEK = 7 * DAY;
 
 /** A month in analytics: 30 days. */
 export const MONTH = 30 * DAY;

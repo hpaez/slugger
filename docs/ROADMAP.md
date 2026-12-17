@@ -9,22 +9,23 @@ how the pieces fit together.
 
 ## Delivery plan
 
-| #   | Step                                         | Status    | Pull request                                    |
-| --- | -------------------------------------------- | --------- | ----------------------------------------------- |
-| 1   | Repository foundations                       | Done      | [#1](https://github.com/hpaez/slugger/pull/1)   |
-| 2   | Docker setup for local development           | Done      | [#2](https://github.com/hpaez/slugger/pull/2)   |
-| 3   | D1 schema for links and clicks               | Done      | [#3](https://github.com/hpaez/slugger/pull/3)   |
-| 4   | Redirects and click capture                  | Done      | [#4](https://github.com/hpaez/slugger/pull/4)   |
-| 5   | Project documentation (`docs/`)              | Done      | [#5](https://github.com/hpaez/slugger/pull/5)   |
-| 6   | Project conventions and Node.js LTS          | Done      | [#6](https://github.com/hpaez/slugger/pull/6)   |
-| 7   | Hexagonal architecture                       | Done      | [#8](https://github.com/hpaez/slugger/pull/8)   |
-| 8   | Internationalization and themes              | Done      | [#9](https://github.com/hpaez/slugger/pull/9)   |
-| 9   | Admin authentication with Cloudflare Access  | Done      | [#10](https://github.com/hpaez/slugger/pull/10) |
-| 10  | Admin panel: link list                       | Done      | [#11](https://github.com/hpaez/slugger/pull/11) |
-| 11  | Admin panel: create, edit, pause and delete  | Done      | [#12](https://github.com/hpaez/slugger/pull/12) |
-| 12  | Analytics: time windows per link             | Done      | [#13](https://github.com/hpaez/slugger/pull/13) |
-| 13  | Analytics: breakdowns, charts and CSV export | Done      | [#14](https://github.com/hpaez/slugger/pull/14) |
-| 14  | Deployment guide and workflow                | In review | [#15](https://github.com/hpaez/slugger/pull/15) |
+| #   | Step                                         | Status    | Pull request                                                                                     |
+| --- | -------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------ |
+| 1   | Repository foundations                       | Done      | [#1](https://github.com/hpaez/slugger/pull/1)                                                    |
+| 2   | Docker setup for local development           | Done      | [#2](https://github.com/hpaez/slugger/pull/2)                                                    |
+| 3   | D1 schema for links and clicks               | Done      | [#3](https://github.com/hpaez/slugger/pull/3)                                                    |
+| 4   | Redirects and click capture                  | Done      | [#4](https://github.com/hpaez/slugger/pull/4)                                                    |
+| 5   | Project documentation (`docs/`)              | Done      | [#5](https://github.com/hpaez/slugger/pull/5)                                                    |
+| 6   | Project conventions and Node.js LTS          | Done      | [#6](https://github.com/hpaez/slugger/pull/6)                                                    |
+| 7   | Hexagonal architecture                       | Done      | [#8](https://github.com/hpaez/slugger/pull/8)                                                    |
+| 8   | Internationalization and themes              | Done      | [#9](https://github.com/hpaez/slugger/pull/9)                                                    |
+| 9   | Admin authentication with Cloudflare Access  | Done      | [#10](https://github.com/hpaez/slugger/pull/10)                                                  |
+| 10  | Admin panel: link list                       | Done      | [#11](https://github.com/hpaez/slugger/pull/11)                                                  |
+| 11  | Admin panel: create, edit, pause and delete  | Done      | [#12](https://github.com/hpaez/slugger/pull/12)                                                  |
+| 12  | Analytics: time windows per link             | Done      | [#13](https://github.com/hpaez/slugger/pull/13)                                                  |
+| 13  | Analytics: breakdowns, charts and CSV export | Done      | [#14](https://github.com/hpaez/slugger/pull/14)                                                  |
+| 14  | Deployment guide and workflow                | Done      | [#15](https://github.com/hpaez/slugger/pull/15), [#16](https://github.com/hpaez/slugger/pull/16) |
+| 15  | Analytics: period filters on the link page   | In review | —                                                                                                |
 
 ## Steps in detail
 
@@ -140,6 +141,15 @@ forged tokens.
 
 **Done when** the guide has been followed once to deploy to production, with the owner's
 approval.
+
+### 15. Analytics: period filters on the link page
+
+- The windows become filters above the numbers: all time by default, or one window measured
+  back from now or from the link's creation.
+- Totals, chart, breakdowns and latest clicks all follow the picked period; the chart's bars
+  fit its length.
+
+**Done when** every window can be picked on the link page and each section shows its clicks.
 
 ## Ideas for later
 
