@@ -29,6 +29,16 @@ export interface LinkSummaryRow extends LinkRow {
   recent_clicks: number;
 }
 
+/** Human clicks of one link in one day of the list's daily series. */
+export interface DailyClicksRow {
+  /** The link. */
+  link_id: number;
+  /** Days since the start of the series. */
+  day: number;
+  /** Clicks that day. */
+  clicks: number;
+}
+
 /** Counts per range: `clicks_N` and `visitors_N` for the range at index N. */
 export type RangeCountsRow = Record<string, number>;
 

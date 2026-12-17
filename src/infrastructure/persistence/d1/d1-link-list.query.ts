@@ -1,11 +1,14 @@
-import type {
-  LinkListCriteria,
-  LinkSortKey,
-  LinkSummary,
+import {
+  DAILY_CLICKS_DAYS,
+  type LinkListCriteria,
+  type LinkSortKey,
+  type LinkSummary,
 } from '../../../application/link/types/list-links.types';
 import type { LinkListQuery } from '../../../application/ports/link-list.query';
 import { toLink } from './d1-link.repository';
-import type { LinkSummaryRow } from './types/d1-rows.types';
+import type { DailyClicksRow, LinkSummaryRow } from './types/d1-rows.types';
+
+const DAY = 24 * 60 * 60 * 1000;
 
 /** SQL expression for each sort key; only these constants ever reach the statement. */
 const ORDER_BY: Readonly<Record<LinkSortKey, string>> = {
@@ -25,7 +28,7 @@ export function containsPattern(text: string): string {
   return `%${text.replace(/[\\%_]/g, char => `\\${char}`)}%`;
 }
 
-/** Adapter: the admin link list, computed by one aggregate query in D1. */
+/** Adapter: the admin link list, computed by two aggregate queries sent to D1 together. */
 export class D1LinkListQuery implements LinkListQuery {
   constructor(private readonly db: D1Database) {}
 
@@ -34,7 +37,7 @@ export class D1LinkListQuery implements LinkListQuery {
       criteria.search === undefined ? null : containsPattern(criteria.search);
     const direction = criteria.direction === 'asc' ? 'ASC' : 'DESC';
 
-    const { results } = await this.db
+    const listStatement = this.db
       .prepare(
         `SELECT l.*,
                 COUNT(c.id) AS total_clicks,
@@ -48,13 +51,36 @@ export class D1LinkListQuery implements LinkListQuery {
           GROUP BY l.id
           ORDER BY ${ORDER_BY[criteria.sort]} ${direction}, l.id DESC`,
       )
-      .bind(criteria.recentSince, pattern)
-      .all<LinkSummaryRow>();
+      .bind(criteria.recentSince, pattern);
+    // Every link's clicks per day in one pass over the recent clicks.
+    const dailyStatement = this.db
+      .prepare(
+        `SELECT link_id, CAST((clicked_at - ?1) / ?2 AS INTEGER) AS day,
+                COUNT(*) AS clicks
+           FROM clicks
+          WHERE clicked_at >= ?1 AND is_bot = 0
+          GROUP BY link_id, day`,
+      )
+      .bind(criteria.dailySince, DAY);
+    const [list, daily] = await this.db.batch([listStatement, dailyStatement]);
 
-    return results.map(row => ({
+    const series = new Map<number, number[]>();
+    for (const row of (daily?.results ?? []) as DailyClicksRow[]) {
+      if (row.day < DAILY_CLICKS_DAYS) {
+        const days =
+          series.get(row.link_id) ??
+          new Array<number>(DAILY_CLICKS_DAYS).fill(0);
+        days[row.day] = row.clicks;
+        series.set(row.link_id, days);
+      }
+    }
+
+    return ((list?.results ?? []) as LinkSummaryRow[]).map(row => ({
       link: toLink(row),
       totalClicks: row.total_clicks,
       recentClicks: row.recent_clicks,
+      dailyClicks:
+        series.get(row.id) ?? new Array<number>(DAILY_CLICKS_DAYS).fill(0),
     }));
   }
 }

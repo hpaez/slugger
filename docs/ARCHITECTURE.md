@@ -364,13 +364,19 @@ flowchart LR
 ```
 
 - **Link list** (`GET /admin`): `ListLinksUseCase` asks the `LinkListQuery` read model for
-  every link with its total clicks and clicks in the last 24 hours, bots excluded, in one
-  aggregate query (`LEFT JOIN clicks ... GROUP BY`). `?q=` searches the slug, title and
-  destination (LIKE wildcards in the text are escaped); `?sort=created|slug|clicks|recent` and
-  `?dir=asc|desc` order it, with each column's natural direction as the default. Only
-  whitelisted column names reach the SQL. Each row shows its status (active, paused or
-  expired, from `Link.statusAt`). Dates use `ADMIN_TIME_ZONE`. On narrow screens the table
-  turns into one card per link.
+  every link with its total clicks, clicks in the last 24 hours and clicks per day over the
+  last 30 days, bots excluded. D1 gets two statements in one `batch`: an aggregate query
+  (`LEFT JOIN clicks ... GROUP BY`) and one pass over the last 30 days grouped by link and
+  day. `?q=` searches the slug, title and destination (LIKE wildcards in the text are
+  escaped); `?sort=created|slug|clicks|recent` and `?dir=asc|desc` order it, with each
+  column's natural direction as the default. Only whitelisted column names reach the SQL.
+  Each row shows its status (active, paused or expired, from `Link.statusAt`), a 30-day
+  sparkline drawn on the server, a copy button and an action menu (a `<details>` element, so
+  it works without a script). `?status=` keeps one state; because a state depends on the
+  clock, the use case filters after the query and counts every state for the tabs. Above
+  the table, a summary adds up clicks in the last day and month and names the busiest link;
+  it hides while searching. Dates use `ADMIN_TIME_ZONE`. On narrow screens the table turns
+  into one card per link.
 - **Link management** (`/admin/links`, in `link-management.routes.tsx`):
 
   | Route                                 | Does                                          |
@@ -407,7 +413,8 @@ flowchart LR
 - **Language switch**: `GET /admin/locale/:locale?next=/admin/...` stores the choice in an
   `HttpOnly`, `SameSite=Lax` cookie scoped to `/admin` and redirects back. `next` must be a
   path inside the panel, which prevents open redirects.
-- **Static assets**: the stylesheet and theme script are plain files in
+- **Static assets**: the stylesheet, the theme script and `admin.js` (copy buttons and
+  closing action menus; copy buttons stay hidden until it runs) are plain files in
   `public/admin/assets/`. Wrangler's `assets` setting has Cloudflare serve them directly,
   without running the Worker; `public/_headers` gives them a one-hour cache and `nosniff`.
 - **Themes**: colors are CSS variables. The light palette is the default; the dark palette

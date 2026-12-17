@@ -9,7 +9,9 @@ import { createTestD1, migratedDatabase } from '../../../../support/d1';
 import { insertClicks, insertLink } from '../../../../support/links';
 
 const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 const NOW = 1000 * HOUR;
+const DAILY_SINCE = NOW + 1 - 30 * DAY;
 
 describe('containsPattern', () => {
   it('[SUCCESS] escapes LIKE wildcards and the escape character', () => {
@@ -32,6 +34,7 @@ describe('D1LinkListQuery', () => {
       sort: 'created',
       direction: 'desc',
       recentSince: NOW - 24 * HOUR,
+      dailySince: DAILY_SINCE,
       ...criteria,
     });
     return rows.map(row => ({
@@ -66,6 +69,20 @@ describe('D1LinkListQuery', () => {
     insertClicks(sqlite, id, [NOW - HOUR]);
 
     expect(await list()).toEqual([{ slug: 'promo', total: 1, recent: 1 }]);
+  });
+
+  it('[ERROR] leaves out clicks stamped after the series ends', async () => {
+    const id = insertLink(sqlite, { slug: 'future' });
+    insertClicks(sqlite, id, [NOW + 2 * DAY]);
+
+    const [row] = await query.list({
+      sort: 'slug',
+      direction: 'asc',
+      recentSince: NOW - DAY,
+      dailySince: DAILY_SINCE,
+    });
+
+    expect(row?.dailyClicks.reduce((a, b) => a + b, 0)).toBe(0);
   });
 
   it('[SUCCESS] counts all clicks and those in the recent window', async () => {
@@ -113,6 +130,7 @@ describe('D1LinkListQuery', () => {
       sort: 'created',
       direction: 'desc',
       recentSince: 0,
+      dailySince: 0,
     });
 
     expect(row?.link).toMatchObject({
@@ -121,6 +139,35 @@ describe('D1LinkListQuery', () => {
       expiresAt: 5,
       createdAt: 3,
     });
+  });
+
+  it("[SUCCESS] counts each link's human clicks per day, oldest first", async () => {
+    const busy = insertLink(sqlite, { slug: 'busy' });
+    const quiet = insertLink(sqlite, { slug: 'quiet' });
+    insertClicks(sqlite, busy, [
+      DAILY_SINCE - 1,
+      DAILY_SINCE,
+      DAILY_SINCE + DAY - 1,
+      NOW,
+      NOW - 1,
+    ]);
+    insertClicks(sqlite, busy, [NOW], 1);
+
+    const rows = await query.list({
+      sort: 'slug',
+      direction: 'asc',
+      recentSince: NOW - DAY,
+      dailySince: DAILY_SINCE,
+    });
+    const [busyRow, quietRow] = rows;
+
+    expect(busyRow?.link.id).toBe(busy);
+    expect(busyRow?.dailyClicks).toHaveLength(30);
+    expect(busyRow?.dailyClicks[0]).toBe(2);
+    expect(busyRow?.dailyClicks[29]).toBe(2);
+    expect(busyRow?.dailyClicks.reduce((a, b) => a + b, 0)).toBe(4);
+    expect(quietRow?.link.id).toBe(quiet);
+    expect(quietRow?.dailyClicks).toEqual(new Array(30).fill(0));
   });
 
   describe('sorting', () => {

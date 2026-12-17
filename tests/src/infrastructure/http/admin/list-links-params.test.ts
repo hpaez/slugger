@@ -8,9 +8,14 @@ import {
 describe('parseListLinksParams', () => {
   it('[ERROR] ignores unknown sort columns and directions', () => {
     expect(
-      parseListLinksParams({ sort: 'title; DROP TABLE links', dir: 'up' }),
+      parseListLinksParams({
+        sort: 'title; DROP TABLE links',
+        dir: 'up',
+        status: 'deleted',
+      }),
     ).toEqual({
       search: undefined,
+      status: undefined,
       sort: undefined,
       direction: undefined,
     });
@@ -26,11 +31,17 @@ describe('parseListLinksParams', () => {
     expect(search).toHaveLength(MAX_SEARCH_LENGTH);
   });
 
-  it('[SUCCESS] reads search, column and direction', () => {
+  it('[SUCCESS] reads search, status, column and direction', () => {
     expect(
-      parseListLinksParams({ q: 'promo', sort: 'clicks', dir: 'asc' }),
+      parseListLinksParams({
+        q: 'promo',
+        status: 'paused',
+        sort: 'clicks',
+        dir: 'asc',
+      }),
     ).toEqual({
       search: 'promo',
+      status: 'paused',
       sort: 'clicks',
       direction: 'asc',
     });
@@ -48,7 +59,12 @@ describe('linksListHref', () => {
 
   it('[SUCCESS] encodes every criterion', () => {
     expect(
-      linksListHref({ search: 'a&b c', sort: 'slug', direction: 'desc' }),
-    ).toBe('/admin?q=a%26b+c&sort=slug&dir=desc');
+      linksListHref({
+        search: 'a&b c',
+        status: 'expired',
+        sort: 'slug',
+        direction: 'desc',
+      }),
+    ).toBe('/admin?q=a%26b+c&status=expired&sort=slug&dir=desc');
   });
 });

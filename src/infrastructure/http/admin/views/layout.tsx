@@ -34,6 +34,7 @@ export function Layout({
           <title>{`${title} · ${t('app.name')}`}</title>
           <link rel="stylesheet" href="/admin/assets/styles.css" />
           <script src="/admin/assets/theme.js"></script>
+          <script src="/admin/assets/admin.js" defer></script>
         </head>
         <body>
           <a class="skip-link" href="#main">
