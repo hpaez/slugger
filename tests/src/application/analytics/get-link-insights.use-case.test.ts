@@ -42,6 +42,10 @@ function recordingQuery() {
       calls.push(['latestClicks', ...args]);
       return Promise.resolve([]);
     },
+    botClicks: (...args) => {
+      calls.push(['botClicks', ...args]);
+      return Promise.resolve(2);
+    },
     clicksAfter: () => Promise.reject(new Error('not used')),
   };
   return { query, calls };
@@ -75,7 +79,9 @@ describe('GetLinkInsightsUseCase', () => {
       },
       breakdowns: EMPTY,
       latest: [],
+      botClicks: 2,
     });
+    expect(calls).toContainEqual(['botClicks', 7, range]);
     expect(calls).toContainEqual(['clicksPerInterval', 7, range, 30 * MINUTE]);
     expect(calls).toContainEqual(['breakdowns', 7, range, BREAKDOWN_LIMIT]);
     expect(calls).toContainEqual([

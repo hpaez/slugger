@@ -181,3 +181,60 @@ export function languageName(locale: Locale, tag: string): string {
     return tag;
   }
 }
+
+/** Code point offset from an ASCII capital letter to its regional indicator symbol. */
+const REGIONAL_INDICATOR_OFFSET = 0x1f1e6 - 'A'.charCodeAt(0);
+
+/**
+ * Draws a country's flag from its ISO code with regional indicator symbols, e.g. "CL" as 🇨🇱.
+ *
+ * @param code - ISO 3166-1 alpha-2 code.
+ * @returns The flag, or an empty string when the code is not two letters.
+ */
+export function countryFlag(code: string): string {
+  if (!/^[A-Za-z]{2}$/.test(code)) {
+    return '';
+  }
+  return String.fromCodePoint(
+    ...[...code.toUpperCase()].map(
+      letter => letter.charCodeAt(0) + REGIONAL_INDICATOR_OFFSET,
+    ),
+  );
+}
+
+/** Units for relative times, largest first, with their length in seconds. */
+const RELATIVE_UNITS: readonly (readonly [
+  Intl.RelativeTimeFormatUnit,
+  number,
+])[] = [
+  ['year', 365 * 24 * 3600],
+  ['month', 30 * 24 * 3600],
+  ['day', 24 * 3600],
+  ['hour', 3600],
+  ['minute', 60],
+];
+
+/**
+ * Says how long ago an instant was, e.g. "5 min ago" or "hace 2 h".
+ *
+ * @param locale - The display locale.
+ * @param epochMs - The instant.
+ * @param now - Current time.
+ * @returns The relative time; "now" for anything under a minute.
+ */
+export function formatTimeAgo(
+  locale: Locale,
+  epochMs: number,
+  now: number,
+): string {
+  const seconds = Math.max(0, Math.round((now - epochMs) / 1000));
+  const format = new Intl.RelativeTimeFormat(locale, {
+    numeric: 'auto',
+    style: 'short',
+  });
+  const unit = RELATIVE_UNITS.find(([, size]) => seconds >= size);
+  if (!unit) {
+    return format.format(0, 'second');
+  }
+  return format.format(-Math.floor(seconds / unit[1]), unit[0]);
+}

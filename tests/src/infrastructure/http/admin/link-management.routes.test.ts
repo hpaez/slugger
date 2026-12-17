@@ -442,8 +442,10 @@ describe("showing a link's statistics", () => {
     expect(html).toMatch(/Clicks<\/h2><p class="stat-value">3<\/p><\/section>/);
     expect(html).toMatch(/Unique visitors<\/h2><p class="stat-value">2</);
     expect(html).toMatch(
-      /href="\/admin\/links\/\d+" aria-current="true">All time/,
+      /href="\/admin\/links\/\d+" aria-current="true" title="All time">All time/,
     );
+    expect(html).toMatch(/Bot clicks<\/h2><p class="stat-value">1</);
+    expect(html).toMatch(/Top country<\/h2>/);
     expect(html).toContain('12 months');
     expect(html).not.toContain('Since creation');
     expect(html).toContain(`action="/admin/links/${id.toString()}/pause"`);
@@ -485,7 +487,7 @@ describe('link insights on the statistics page', () => {
       await new Session().get(`/admin/links/${id.toString()}?window=7y`)
     ).text();
 
-    expect(html).toMatch(/aria-current="true">All time</);
+    expect(html).toMatch(/aria-current="true" title="All time">All time</);
   });
 
   it('[SUCCESS] counts only the picked window and says when it is still running', async () => {
@@ -531,8 +533,15 @@ describe('link insights on the statistics page', () => {
     expect(html).toMatch(/href="[^"]*window=24h" aria-current="true"/);
     expect(html).toContain('1 clicks in this period');
     expect(html).toMatch(/<title>[^<]*: 1 clicks<\/title>/);
+    expect(html).toMatch(
+      /<g class="tip" aria-hidden="true"><rect [^>]*><\/rect><text [^>]*>[^<]*: 1 clicks<\/text>/,
+    );
     expect(html).toContain('<h3>Countries</h3>');
-    expect(html).toMatch(/Chile<\/span><span class="breakdown-value">1</);
+    expect(html).toMatch(
+      /<input class="tab-radio" type="radio" name="breakdown" id="breakdown-city" checked/,
+    );
+    expect(html).toContain('<label class="tab" for="breakdown-device">');
+    expect(html).toMatch(/Chile<\/span><span class="barlist-value">1</);
     expect(html).toContain('Santiago, Chile');
     expect(html).toContain('Mobile');
     expect(html).toContain('<span class="mono">198.51.100.1</span>');

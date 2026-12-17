@@ -326,15 +326,20 @@ flowchart LR
   more it counts per hour and the HTTP layer adds hours up into days in `ADMIN_TIME_ZONE`
   (`views/timeline.ts`), so a day starts at local midnight. Time zones with half-hour offsets
   are approximated to the hour. The chart is SVG drawn on the server: no JavaScript, which
-  keeps the strict Content Security Policy. Each bar has a native tooltip, axis labels are
+  keeps the strict Content Security Policy. Hovering a bar shows its tooltip, drawn in SVG
+  above the plot and revealed with CSS (bars also keep a native `<title>`), axis labels are
   thinned out so they never overlap, and a "show as a table" section repeats the numbers for
   screen readers.
 - **Breakdowns** of the human clicks by country, city, referrer, browser, operating system,
   device and language: the 10 most common values of each, with clicks and a bar for their
   share. The seven `GROUP BY` statements go to D1 in one `batch` call. Country codes and
-  language tags are named in the page language with `Intl.DisplayNames`.
-- **Latest clicks**: the 20 most recent, bots included and marked, with location, source,
-  browser and device, and the IP address.
+  language tags are named in the page language with `Intl.DisplayNames`, with a flag built
+  from regional indicator symbols. Countries get their own card; the other dimensions share
+  one card whose tabs are radio buttons styled with CSS, so switching needs no JavaScript.
+- **Key figures**: clicks, unique visitors, the top country with its share, and the bot
+  clicks (one `COUNT` with `is_bot = 1`), which every other figure leaves out.
+- **Latest clicks**: the 20 most recent, bots included and marked, with how long ago they
+  happened (exact time on hover), location, source, browser and device, and the IP address.
 - **CSV export** (`GET /admin/links/:id/clicks.csv`): every click with every column, bots
   included, oldest first. `ExportClicksUseCase` reads pages of 500 clicks by identifier
   (keyset pagination) and the response streams them, so memory stays flat however many

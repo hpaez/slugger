@@ -6,7 +6,7 @@ import type { TimelineBar } from '../timeline';
 const WIDTH = 720;
 const HEIGHT = 220;
 /** Room for the axis labels. */
-const PLOT = { left: 56, right: 8, top: 24, bottom: 40 };
+const PLOT = { left: 56, right: 8, top: 30, bottom: 40 };
 /** Space between bars, as the dataviz guidance asks. */
 const GAP = 2;
 /** Radius of the bar ends away from the baseline. */
@@ -14,6 +14,10 @@ const RADIUS = 2;
 /** Rough width of one character of an axis label, and the space kept between labels. */
 const CHAR_WIDTH = 6;
 const LABEL_GAP = 16;
+/** Rough width of one character of a tooltip, its padding and its height. */
+const TIP_CHAR_WIDTH = 5.6;
+const TIP_PADDING = 8;
+const TIP_HEIGHT = 18;
 /** How much larger the labels are drawn on narrow screens, where the chart shrinks. */
 const NARROW_SCALE = 28 / 9;
 
@@ -89,6 +93,29 @@ export function TimelineChart({ bars, column, locale, t }: TimelineChartProps) {
   const firstNarrow =
     bars.findIndex((_, i) => i % labelEvery === 0 && fits(i, NARROW_SCALE)) %
     narrowEvery;
+  // The tooltip sits in the band above the plot, where no bar reaches, so no bar covers it.
+  const tooltip = (i: number, text: string) => {
+    const width = text.length * TIP_CHAR_WIDTH + 2 * TIP_PADDING;
+    const left = Math.min(Math.max(0, center(i) - width / 2), WIDTH - width);
+    return (
+      <g class="tip" aria-hidden="true">
+        <rect
+          x={left.toFixed(2)}
+          y={(PLOT.top - TIP_HEIGHT - 3).toFixed(2)}
+          width={width.toFixed(2)}
+          height={TIP_HEIGHT}
+          rx="5"
+        />
+        <text
+          x={(left + width / 2).toFixed(2)}
+          y={(PLOT.top - 9).toFixed(2)}
+          text-anchor="middle"
+        >
+          {text}
+        </text>
+      </g>
+    );
+  };
   const isMajor = (i: number) =>
     (i - firstNarrow) % narrowEvery === 0 && fits(i, NARROW_SCALE);
   const y = (value: number) => base - (value / top) * plotHeight;
@@ -124,14 +151,13 @@ export function TimelineChart({ bars, column, locale, t }: TimelineChartProps) {
         ))}
         {bars.map((bar, i) => {
           const x = PLOT.left + i * slot + GAP / 2;
+          const text = t('insights.chart.bar', {
+            date: bar.title,
+            count: formatNumber(locale, bar.clicks),
+          });
           return (
             <g class="bucket">
-              <title>
-                {t('insights.chart.bar', {
-                  date: bar.title,
-                  count: formatNumber(locale, bar.clicks),
-                })}
-              </title>
+              <title>{text}</title>
               <rect
                 class="hit"
                 x={x - GAP / 2}
@@ -145,6 +171,7 @@ export function TimelineChart({ bars, column, locale, t }: TimelineChartProps) {
                   d={barPath(x, y(bar.clicks), barWidth, base)}
                 />
               ) : undefined}
+              {tooltip(i, text)}
               {i % labelEvery === 0 && fits(i, 1) ? (
                 <text
                   class={isMajor(i) ? 'tick' : 'tick tick-minor'}

@@ -65,4 +65,6 @@ export interface LinkInsights {
   breakdowns: Breakdowns;
   /** The latest clicks in the range, newest first, bots included. */
   latest: StoredClick[];
+  /** Clicks in the range that came from bots. */
+  botClicks: number;
 }

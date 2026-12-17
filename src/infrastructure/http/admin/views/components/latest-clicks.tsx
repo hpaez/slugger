@@ -1,5 +1,9 @@
 import type { StoredClick } from '../../../../../application/analytics/types/link-insights.types';
-import { formatDateTime } from '../../../../i18n/formatters';
+import {
+  countryFlag,
+  formatDateTime,
+  formatTimeAgo,
+} from '../../../../i18n/formatters';
 import type { Locale, Translator } from '../../../../i18n/types/i18n.types';
 import { breakdownLabel } from '../breakdown-label';
 
@@ -11,6 +15,8 @@ export interface LatestClicksProps {
   locale: Locale;
   /** IANA time zone of the panel. */
   timeZone: string;
+  /** Current time, to say how long ago each click was. */
+  now: number;
   /** Translator. */
   t: Translator;
 }
@@ -36,6 +42,7 @@ export function LatestClicks({
   clicks,
   locale,
   timeZone,
+  now,
   t,
 }: LatestClicksProps) {
   if (clicks.length === 0) {
@@ -69,17 +76,27 @@ export function LatestClicks({
               ? `${client.browserName} ${client.browserVersion}`
               : client.browserName;
           return (
-            <tr>
+            <tr class={click.isBot ? 'is-bot' : undefined}>
               <td class="nowrap" data-label={t('insights.latest.column.time')}>
-                <time datetime={new Date(click.clickedAt).toISOString()}>
-                  {formatDateTime(locale, click.clickedAt, timeZone)}
+                <time
+                  datetime={new Date(click.clickedAt).toISOString()}
+                  title={formatDateTime(locale, click.clickedAt, timeZone)}
+                >
+                  {formatTimeAgo(locale, click.clickedAt, now)}
                 </time>
                 {click.isBot ? (
                   <span class="badge badge-bot">{t('insights.bot')}</span>
                 ) : undefined}
               </td>
               <td data-label={t('insights.latest.column.location')}>
-                {[geo.city, country].filter(Boolean).join(', ') || unknown}
+                <span>
+                  {geo.country === undefined ? undefined : (
+                    <span class="flag" aria-hidden="true">
+                      {countryFlag(geo.country)}
+                    </span>
+                  )}
+                  {[geo.city, country].filter(Boolean).join(', ') || unknown}
+                </span>
               </td>
               <td data-label={t('insights.latest.column.source')}>
                 {source.referrerHost ?? t('insights.direct')}

@@ -1,18 +1,19 @@
-import {
-  BREAKDOWN_DIMENSIONS,
-  type LinkInsights,
-} from '../../../../../application/analytics/types/link-insights.types';
+import type { LinkInsights } from '../../../../../application/analytics/types/link-insights.types';
 import type { LinkAnalytics } from '../../../../../application/analytics/types/link-analytics.types';
 import { ALL_TIME } from '../../../../../domain/analytics/period';
 import { DAY, WEEK } from '../../../../../domain/analytics/time-window';
 import type { MessageKey } from '../../../../i18n/types/i18n.types';
 import {
+  countryFlag,
   formatDate,
   formatDateTime,
   formatNumber,
+  formatPercent,
 } from '../../../../i18n/formatters';
 import type { PageProps } from '../../types/admin.types';
-import { BreakdownCard } from '../components/breakdown-card';
+import { breakdownLabel } from '../breakdown-label';
+import { BreakdownsSection } from '../components/breakdowns';
+import { CopyButton } from '../components/copy-button';
 import { CsrfField } from '../components/csrf-field';
 import { LatestClicks } from '../components/latest-clicks';
 import { PeriodFilter } from '../components/period-filter';
@@ -75,6 +76,7 @@ export function LinkStatsPage({
             {t('stats.total.ofAll', { count: formatNumber(locale, value) })}
           </p>
         );
+  const topCountry = insights.breakdowns.country[0];
   const slug = link.slug.value;
   const destination = link.destinationUrl.value;
   const status = link.statusAt(generatedAt);
@@ -94,7 +96,8 @@ export function LinkStatsPage({
             >
               <span class="short-host">{shortHost}/</span>
               {slug}
-            </a>{' '}
+            </a>
+            <CopyButton text={`https://${shortHost}/${slug}`} t={t} />{' '}
             <span class={`badge badge-${status}`}>
               {t(`links.status.${status}`)}
             </span>
@@ -167,6 +170,36 @@ export function LinkStatsPage({
           <p class="stat-value">{formatNumber(locale, count.visitors)}</p>
           {ofTotal?.(total.visitors)}
         </section>
+        <section class="card stat-tile">
+          <h2>{t('stats.topCountry')}</h2>
+          {topCountry ? (
+            <>
+              <p class="stat-value stat-text">
+                {topCountry.value === undefined ? undefined : (
+                  <span class="flag" aria-hidden="true">
+                    {countryFlag(topCountry.value)}
+                  </span>
+                )}
+                {breakdownLabel('country', topCountry.value, locale, t)}
+              </p>
+              <p class="hint">
+                {t('insights.share', {
+                  share: formatPercent(
+                    locale,
+                    count.clicks > 0 ? topCountry.clicks / count.clicks : 0,
+                  ),
+                })}
+              </p>
+            </>
+          ) : (
+            <p class="stat-value stat-none">{t('links.summary.none')}</p>
+          )}
+        </section>
+        <section class="card stat-tile">
+          <h2>{t('stats.bots')}</h2>
+          <p class="stat-value">{formatNumber(locale, insights.botClicks)}</p>
+          <p class="hint">{t('stats.bots.help')}</p>
+        </section>
       </div>
 
       <section class="card">
@@ -183,17 +216,12 @@ export function LinkStatsPage({
           <h2>{t('insights.breakdowns.title')}</h2>
           <p class="hint">{t('insights.breakdowns.help')}</p>
         </div>
-        <div class="breakdowns">
-          {BREAKDOWN_DIMENSIONS.map(dimension => (
-            <BreakdownCard
-              dimension={dimension}
-              entries={insights.breakdowns[dimension]}
-              totalClicks={count.clicks}
-              locale={locale}
-              t={t}
-            />
-          ))}
-        </div>
+        <BreakdownsSection
+          breakdowns={insights.breakdowns}
+          totalClicks={count.clicks}
+          locale={locale}
+          t={t}
+        />
       </section>
 
       <section class="card table-wrap section">
@@ -205,6 +233,7 @@ export function LinkStatsPage({
           clicks={insights.latest}
           locale={locale}
           timeZone={timeZone}
+          now={generatedAt}
           t={t}
         />
       </section>

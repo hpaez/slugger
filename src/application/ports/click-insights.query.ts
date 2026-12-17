@@ -32,6 +32,13 @@ export interface ClickInsightsQuery {
   ): Promise<IntervalClicks[]>;
 
   /**
+   * Counts the clicks in a range that came from bots, which every other figure leaves out.
+   *
+   * @returns The number of bot clicks.
+   */
+  botClicks(linkId: number, range: TimeRange): Promise<number>;
+
+  /**
    * Reads a link's latest clicks in a range, bots included.
    *
    * @returns At most `limit` clicks, newest first.

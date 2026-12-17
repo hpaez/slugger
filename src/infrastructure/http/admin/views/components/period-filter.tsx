@@ -25,6 +25,9 @@ export interface PeriodFilterProps extends ResolvedPeriod {
   t: Translator;
 }
 
+/** Windows that start a new group in the bar: hours after all time, months after hours. */
+const GROUP_STARTS: ReadonlySet<string> = new Set(['1h', '1mo']);
+
 /**
  * Row of links that pick the period the whole link page reports on: every click of all time
  * or one window, counted back from now or forward from the link's creation.
@@ -43,48 +46,55 @@ export function PeriodFilter({
 }: PeriodFilterProps) {
   const isWindow = period.windowId !== ALL_TIME;
   return (
-    <section class="card period-filter" aria-label={t('period.label')}>
-      <nav class="chips" aria-label={t('period.window.label')}>
+    <section class="period-bar" aria-label={t('period.label')}>
+      <nav
+        class="segmented period-windows"
+        aria-label={t('period.window.label')}
+      >
         {PERIOD_WINDOW_IDS.map(windowId => (
           <a
-            class="chip"
+            class={GROUP_STARTS.has(windowId) ? 'group-start' : undefined}
             href={periodHref(basePath, { ...period, windowId })}
             aria-current={windowId === period.windowId ? 'true' : undefined}
+            title={t(`window.${windowId}`)}
           >
-            {t(`window.${windowId}`)}
+            {t(`window.short.${windowId}`)}
           </a>
         ))}
       </nav>
-      <div class="period-detail">
-        {isWindow ? (
-          <nav class="segmented" aria-label={t('period.anchor.label')}>
-            {WINDOW_ANCHORS.map(anchor => (
-              <a
-                href={periodHref(basePath, { ...period, anchor })}
-                aria-current={anchor === period.anchor ? 'true' : undefined}
-                title={t(`period.anchor.${anchor}.help`)}
-              >
-                {t(`period.anchor.${anchor}`)}
-              </a>
-            ))}
-          </nav>
-        ) : undefined}
-        <p class="hint">
-          {t('period.range', {
-            from: formatDateTime(locale, range.from, timeZone),
-            to: formatDateTime(locale, range.to - 1, timeZone),
-          })}
-          {isWindow ? ` · ${t('period.months')}` : undefined}
-          {progress === 'in-progress' ? (
-            <span
-              class="badge badge-progress"
-              title={t('period.inProgress.help')}
+      {isWindow ? (
+        <nav class="segmented" aria-label={t('period.anchor.label')}>
+          {WINDOW_ANCHORS.map(anchor => (
+            <a
+              href={periodHref(basePath, { ...period, anchor })}
+              aria-current={anchor === period.anchor ? 'true' : undefined}
+              title={t(`period.anchor.${anchor}.help`)}
             >
-              {t('period.inProgress')}
-            </span>
-          ) : undefined}
-        </p>
-      </div>
+              {t(`period.anchor.${anchor}`)}
+            </a>
+          ))}
+        </nav>
+      ) : undefined}
+      <p class="period-range">
+        {t('period.range', {
+          from: formatDateTime(locale, range.from, timeZone),
+          to: formatDateTime(locale, range.to - 1, timeZone),
+        })}
+        {isWindow ? (
+          <span class="period-note" title={t('period.months')}>
+            {' '}
+            · {t('period.months')}
+          </span>
+        ) : undefined}
+        {progress === 'in-progress' ? (
+          <span
+            class="badge badge-progress"
+            title={t('period.inProgress.help')}
+          >
+            {t('period.inProgress')}
+          </span>
+        ) : undefined}
+      </p>
     </section>
   );
 }
