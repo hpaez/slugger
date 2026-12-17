@@ -169,6 +169,16 @@ export class D1ClickInsightsQuery implements ClickInsightsQuery {
     }));
   }
 
+  async botClicks(linkId: number, range: TimeRange): Promise<number> {
+    const row = await this.db
+      .prepare(
+        `SELECT COUNT(*) AS clicks FROM clicks WHERE ${IN_RANGE} AND is_bot = 1`,
+      )
+      .bind(linkId, range.from, range.to)
+      .first<{ clicks: number }>();
+    return row?.clicks ?? 0;
+  }
+
   async latestClicks(
     linkId: number,
     range: TimeRange,

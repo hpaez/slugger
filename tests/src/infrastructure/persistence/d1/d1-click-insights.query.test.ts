@@ -56,6 +56,7 @@ describe('D1ClickInsightsQuery', () => {
     expect(await query.clicksPerInterval(linkId, EVERYTHING, HOUR)).toEqual([]);
     expect(await query.latestClicks(linkId, EVERYTHING, 5)).toEqual([]);
     expect(await query.clicksAfter(linkId, 0, 5)).toEqual([]);
+    expect(await query.botClicks(linkId, EVERYTHING)).toBe(0);
   });
 
   it('[SUCCESS] reads back every field of a stored click', async () => {
@@ -195,6 +196,18 @@ describe('D1ClickInsightsQuery', () => {
       [2, true],
     ]);
     expect(early.map(c => c.clickedAt)).toEqual([2, 1]);
+  });
+
+  it('[SUCCESS] counts only the bot clicks inside the range', async () => {
+    await save([
+      { clickedAt: 1, isBot: true },
+      { clickedAt: 2, isBot: true },
+      { clickedAt: 3 },
+      { clickedAt: 4, isBot: true },
+    ]);
+
+    expect(await query.botClicks(linkId, EVERYTHING)).toBe(3);
+    expect(await query.botClicks(linkId, { from: 2, to: 4 })).toBe(1);
   });
 
   it('[SUCCESS] pages through clicks after an identifier, oldest first', async () => {

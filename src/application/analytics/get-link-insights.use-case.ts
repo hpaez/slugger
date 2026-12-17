@@ -23,16 +23,18 @@ export class GetLinkInsightsUseCase {
   async execute(linkId: number, range: TimeRange): Promise<LinkInsights> {
     const bucketSize = bucketSizeFor(range.to - range.from);
     const interval = bucketSize < DAY ? bucketSize : HOUR;
-    const [counts, breakdowns, latest] = await Promise.all([
+    const [counts, breakdowns, latest, botClicks] = await Promise.all([
       this.clicks.clicksPerInterval(linkId, range, interval),
       this.clicks.breakdowns(linkId, range, BREAKDOWN_LIMIT),
       this.clicks.latestClicks(linkId, range, LATEST_CLICKS_LIMIT),
+      this.clicks.botClicks(linkId, range),
     ]);
     return {
       range,
       series: { bucketSize, interval, counts },
       breakdowns,
       latest,
+      botClicks,
     };
   }
 }

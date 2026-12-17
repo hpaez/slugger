@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  countryFlag,
   countryName,
   formatHour,
   formatPercent,
@@ -8,6 +9,7 @@ import {
   formatDate,
   formatDateTime,
   formatNumber,
+  formatTimeAgo,
   resolveTimeZone,
 } from '../../../../src/infrastructure/i18n/formatters';
 
@@ -75,5 +77,35 @@ describe('display names', () => {
   it('[SUCCESS] names countries and languages in the display language', () => {
     expect(countryName('es', 'US')).toBe('Estados Unidos');
     expect(languageName('es', 'en-US')).toBe('inglés estadounidense');
+  });
+});
+
+describe('countryFlag', () => {
+  it('[ERROR] gives nothing for a code that is not two letters', () => {
+    expect(countryFlag('')).toBe('');
+    expect(countryFlag('T1')).toBe('');
+    expect(countryFlag('CHL')).toBe('');
+  });
+
+  it('[SUCCESS] turns a country code into its flag', () => {
+    expect(countryFlag('CL')).toBe('🇨🇱');
+    expect(countryFlag('es')).toBe('🇪🇸');
+  });
+});
+
+describe('formatTimeAgo', () => {
+  it('[ERROR] says now for an instant in the future', () => {
+    expect(formatTimeAgo('en', INSTANT + 60_000, INSTANT)).toBe('now');
+  });
+
+  it('[SUCCESS] uses the largest whole unit', () => {
+    const ago = (ms: number, locale: 'en' | 'es' = 'en') =>
+      formatTimeAgo(locale, INSTANT - ms, INSTANT);
+
+    expect(ago(30_000)).toBe('now');
+    expect(ago(5 * 60_000)).toBe('5 min. ago');
+    expect(ago(2 * 3_600_000, 'es')).toBe('hace 2 h');
+    expect(ago(3 * 86_400_000)).toBe('3 days ago');
+    expect(ago(400 * 86_400_000)).toBe('last yr.');
   });
 });
