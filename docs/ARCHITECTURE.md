@@ -106,8 +106,10 @@ functions so it can be tested without a database.
 
 ```
 .
-├── .github/workflows/
-│   └── ci.yml              # Type-check, format check and tests on every pull request
+├── .github/
+│   ├── actions/            # Shared CI steps (install dependencies)
+│   ├── workflows/          # Quality checks and security scans
+│   └── dependabot.yml      # Automated dependency updates
 ├── docs/
 │   ├── ARCHITECTURE.md     # This document
 │   └── ROADMAP.md          # Delivery plan and status
@@ -124,15 +126,19 @@ functions so it can be tested without a database.
 │   ├── links/
 │   │   └── repository.ts   # Link queries
 │   └── index.ts            # Worker entry point and routes
-├── test/
-│   ├── helpers/d1.ts       # D1 test adapter on node:sqlite
-│   └── *.test.ts           # Unit and route tests
+├── tests/
+│   ├── migrations/         # Schema tests
+│   ├── src/                # Mirrors src/, one test file per source file
+│   ├── support/d1.ts       # D1 test adapter on node:sqlite
+│   ├── conventions.test.ts # Enforces the test title conventions
+│   └── vitest.config.mts   # Test and coverage configuration
 ├── .dev.vars.example       # Local secrets template
 ├── compose.yaml            # Local development environment
 ├── Dockerfile              # Development image
+├── eslint.config.mjs       # Lint rules
+├── mise.toml               # Tool versions and tasks
 ├── package.json
 ├── tsconfig.json
-├── vitest.config.ts
 └── wrangler.jsonc          # Worker and D1 configuration
 ```
 
@@ -256,14 +262,23 @@ account is needed to develop.
 
 ## Testing
 
-- **Vitest** runs everything under `test/`.
+- **Vitest** runs everything under `tests/`, which mirrors the source tree (`tests/src/...`,
+  `tests/migrations/...`), with shared helpers in `tests/support/`. Test titles start with
+  `[ERROR]` or `[SUCCESS]`, errors first, enforced by `tests/conventions.test.ts`.
+- **Coverage** must stay at or above 90% (statements, branches, functions, lines).
 - **Pure functions** (user-agent parsing, referrer classification, capture) have unit tests.
 - **Routes** are tested through `app.request()` with a D1 adapter backed by `node:sqlite`
-  (`test/helpers/d1.ts`). It applies the real migrations to an in-memory database, so the SQL
+  (`tests/support/d1.ts`). It applies the real migrations to an in-memory database, so the SQL
   under test is the SQL that runs in production.
-- **CI** runs `npm run typecheck`, `npm run format:check` and `npm test` on every pull request.
-  The repository uses SHA-256 object IDs, which `actions/checkout` does not support, so the
-  workflow fetches the commit with plain `git`.
+- **CI** (`.github/workflows/quality-checks.yml`) runs lint, format check and type-check; the
+  tests with coverage; and a dry-run build plus a production dependency audit, on every pull
+  request. `security.yml` scans the whole history for secrets (gitleaks) and lints and audits
+  the workflows (actionlint, zizmor). Dependabot keeps npm packages, actions, the Docker base
+  image and CI tools up to date.
+- The repository uses SHA-256 object IDs, which `actions/checkout` does not support, so the
+  workflows fetch the commit with plain `git`.
+- **Node.js** follows the current active LTS (26), pinned in `.node-version`, `mise.toml`, the
+  Dockerfile and CI.
 
 ## Security and privacy
 

@@ -1,0 +1,4 @@
+title = "slugger"
+
+[extend]
+useDefault = true
