@@ -8,6 +8,7 @@ current code and marks parts that are planned but not built yet; see the
 ## Contents
 
 - [Overview](#overview)
+- [Layers](#layers)
 - [Request flow](#request-flow)
 - [Components](#components)
 - [Project structure](#project-structure)
@@ -19,18 +20,22 @@ current code and marks parts that are planned but not built yet; see the
 - [Local development](#local-development)
 - [Testing](#testing)
 - [Security and privacy](#security-and-privacy)
+- [Design patterns](#design-patterns)
 - [Design decisions](#design-decisions)
 
 ## Overview
 
 slugger is a single [Cloudflare Worker](https://developers.cloudflare.com/workers/) written in
-TypeScript with the [Hono](https://hono.dev/) framework. It serves two kinds of traffic on the
-same domain:
+TypeScript, organized as a **hexagonal architecture** (ports and adapters) following clean
+architecture's dependency rule: business rules sit in the center and know nothing about HTTP,
+Hono, D1 or Cloudflare; everything technical plugs in from the outside through interfaces.
+
+It serves two kinds of traffic on the same domain:
 
 - **Public redirects**: `https://hpaez.link/<slug>` answers with a redirect to the link's
   destination and records the click.
 - **Admin panel** _(planned)_: `https://hpaez.link/admin` lists and manages links and shows
-  their analytics. It sits behind
+  their analytics, behind
   [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/).
 
 All state lives in one [D1](https://developers.cloudflare.com/d1/) database (SQLite). There are
@@ -38,18 +43,48 @@ no other servers, queues or caches.
 
 ```mermaid
 flowchart LR
-    visitor([Visitor]) -->|GET /slug| edge
-    admin([Admin]) -->|/admin| access[Cloudflare Access]
-    access --> edge
+    visitor([Visitor]) -->|GET /slug| http
 
-    subgraph cloudflare[Cloudflare]
-        edge[Worker: slugger]
-        db[(D1: links, clicks)]
-        edge <--> db
+    subgraph infrastructure[Infrastructure: adapters]
+        http[HTTP adapter: Hono routes]
+        d1[D1 repositories]
+        ua[ua-parser-js adapter]
+        hash[SHA-256 visitor IDs]
+        clock[System clock]
     end
 
-    edge -->|302 Location| visitor
+    subgraph application[Application: use cases]
+        resolve[ResolveRedirect]
+        record[RecordClick]
+    end
+
+    subgraph domain[Domain]
+        entities[Link, Slug, DestinationUrl, Click, rules, repository ports]
+    end
+
+    http --> resolve
+    http --> record
+    resolve --> entities
+    record --> entities
+    d1 -. implements ports of .-> entities
+    ua -. implements ports of .-> application
+    hash -. implements ports of .-> application
+    clock -. implements ports of .-> application
+    d1 <--> db[(D1)]
 ```
+
+## Layers
+
+| Layer          | Folder                | Contains                                                                 | May import from     |
+| -------------- | --------------------- | ------------------------------------------------------------------------ | ------------------- |
+| Domain         | `src/domain/`         | Entities, value objects, domain rules, domain errors, repository ports   | Domain only         |
+| Application    | `src/application/`    | Use cases and the ports for technical services (clock, parsers, hashing) | Domain, application |
+| Infrastructure | `src/infrastructure/` | Adapters: HTTP (Hono), D1 repositories, ua-parser-js, Web Crypto, clock  | Every layer         |
+| Configuration  | `src/config/`         | Composition root that wires adapters into use cases; `Env` bindings type | Every layer         |
+
+The rule points inward: domain and application never import infrastructure, Hono,
+`ua-parser-js`, Cloudflare or Node APIs. `tests/architecture.test.ts` reads every import in
+`src/` and fails when a file breaks it.
 
 ## Request flow
 
@@ -58,89 +93,106 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant V as Visitor
-    participant W as Worker
-    participant D as D1
+    participant R as redirect.routes (HTTP adapter)
+    participant U1 as ResolveRedirectUseCase
+    participant U2 as RecordClickUseCase
+    participant D as D1 repositories
 
-    V->>W: GET /promo?utm_source=instagram
-    W->>D: SELECT link WHERE slug = 'promo' AND active AND not expired
-    alt link found
-        D-->>W: link
-        W-->>V: 302 Location: destination (no-store)
-        Note over W: after the response, via waitUntil
-        W->>W: captureClick(request)
-        W->>D: INSERT INTO clicks (...)
-    else not found, paused or expired
-        W-->>V: 404 Not found
+    V->>R: GET /promo?utm_source=instagram
+    R->>U1: execute("promo")
+    U1->>D: findBySlug(Slug "promo")
+    alt active and not expired
+        D-->>U1: Link
+        U1-->>R: found, link, resolvedAt
+        R-->>V: 302 Location: destination (no-store)
+        Note over R,U2: after the response, via waitUntil
+        R->>U2: execute(linkId, request context)
+        U2->>D: save(Click)
+    else invalid, unknown, paused or expired
+        U1-->>R: not found
+        R-->>V: 404 Not found
     end
 ```
 
-1. Hono routes `GET /:slug` to the redirect handler. Fixed routes such as `/healthz` are
-   registered first, so they never collide with slugs.
-2. `findRedirectTarget` returns the link only if it is active and not expired. The `slug`
-   column uses `COLLATE NOCASE`, so `/Promo` and `/promo` are the same link.
+1. `createApp` builds a container per request from the Worker bindings (composition root) and
+   routes `GET /:slug` to `redirect.routes.ts`. Fixed routes such as `/healthz` are registered
+   first, so they never collide with slugs.
+2. `ResolveRedirectUseCase` parses the slug (`Slug.parse`: invalid or reserved slugs resolve to
+   "not found"), loads the link through the `LinkRepository` port and asks the entity
+   `link.canRedirectAt(now)`. Unknown, paused and expired links all answer the same 404.
 3. The visitor gets a `302` with `Cache-Control: private, no-store, max-age=0` and
    `X-Robots-Tag: noindex`.
-4. The click is built and written inside `ctx.waitUntil`, after the response has been sent.
-   A failed write is logged and never affects the visitor.
+4. Inside `ctx.waitUntil`, after the response: `toClickRequestContext` translates the Workers
+   `Request` (headers, URL, `request.cf`) into plain data, and `RecordClickUseCase` builds and
+   saves the `Click`. A failure is logged and never affects the visitor.
 
 ## Components
 
-| Component         | Location                   | Responsibility                                                   |
-| ----------------- | -------------------------- | ---------------------------------------------------------------- |
-| Entry point       | `src/index.ts`             | Hono app, `Env` bindings, routes, 404 handler                    |
-| Link repository   | `src/links/repository.ts`  | Link queries                                                     |
-| Click capture     | `src/clicks/capture.ts`    | Builds a click record from the request                           |
-| User agent        | `src/clicks/user-agent.ts` | Browser, OS and device parsing; in-app browser and bot detection |
-| Referrer          | `src/clicks/referrer.ts`   | Referrer host and traffic type (direct, social, search, email)   |
-| Click repository  | `src/clicks/repository.ts` | Click inserts with a fixed column list                           |
-| Models            | `src/db/models.ts`         | TypeScript row types that mirror the migrations                  |
-| Migrations        | `migrations/*.sql`         | Database schema, applied in order by Wrangler                    |
-| Admin _(planned)_ | `src/admin/`               | Panel pages, link management, analytics views                    |
-| i18n _(planned)_  | `src/i18n/`                | English and Spanish catalogs, language negotiation               |
-
-Handlers stay thin: they read the request, call a repository or a pure function, and shape
-the response. Logic that can be pure (parsing, classification, time windows) lives in plain
-functions so it can be tested without a database.
+| Component                                        | Location                                        | Role                                                                  |
+| ------------------------------------------------ | ----------------------------------------------- | --------------------------------------------------------------------- |
+| `Slug`                                           | `domain/link/slug.ts`                           | Value object: format rules, reserved words, case-insensitive equality |
+| `DestinationUrl`                                 | `domain/link/destination-url.ts`                | Value object: absolute http(s) URLs only                              |
+| `Link`                                           | `domain/link/link.ts`                           | Entity: redirect rules (`canRedirectAt`, `isExpiredAt`)               |
+| `Click`                                          | `domain/click/types/click.types.ts`             | A visit with geo, network, source, client and privacy groups          |
+| Referrer classifier                              | `domain/click/referrer-classifier.ts`           | Referrer host and traffic type (direct, social, search, email, other) |
+| Client detection                                 | `domain/click/client-detection.ts`              | Bot detection, in-app browsers, preferred language                    |
+| `LinkRepository`, `ClickRepository`              | `domain/*/*.repository.ts`                      | Ports: storage                                                        |
+| `Clock`, `UserAgentParser`, `VisitorIdGenerator` | `application/ports/`                            | Ports: technical services                                             |
+| `ResolveRedirectUseCase`                         | `application/link/resolve-redirect.use-case.ts` | Finds where a slug redirects right now                                |
+| `RecordClickUseCase`                             | `application/click/record-click.use-case.ts`    | Builds a click from request data and stores it                        |
+| D1 repositories                                  | `infrastructure/persistence/d1/`                | Adapters: SQL and row mapping                                         |
+| `UaParserJsUserAgentParser`                      | `infrastructure/user-agent/`                    | Adapter: ua-parser-js 1.x                                             |
+| `Sha256VisitorIdGenerator`                       | `infrastructure/crypto/`                        | Adapter: salted SHA-256 with Web Crypto                               |
+| `SystemClock`                                    | `infrastructure/clock/`                         | Adapter: wall clock                                                   |
+| HTTP adapter                                     | `infrastructure/http/`                          | Hono app, routes, `Request` to `ClickRequestContext` translation      |
+| Composition root                                 | `config/container.ts`                           | Chooses the adapter for each port                                     |
+| Admin _(planned)_                                | `infrastructure/http/admin/`                    | Panel routes, pages, theme and i18n                                   |
 
 ## Project structure
 
 ```
 .
 ├── .github/
-│   ├── actions/            # Shared CI steps (install dependencies)
-│   ├── workflows/          # Quality checks and security scans
-│   └── dependabot.yml      # Automated dependency updates
+│   ├── actions/                      # Shared CI steps (install dependencies)
+│   ├── workflows/                    # Quality checks and security scans
+│   └── dependabot.yml                # Automated dependency updates
 ├── docs/
-│   ├── ARCHITECTURE.md     # This document
-│   └── ROADMAP.md          # Delivery plan and status
-├── migrations/
-│   └── 0001_create_links_and_clicks.sql
+│   ├── ARCHITECTURE.md               # This document
+│   └── ROADMAP.md                    # Delivery plan and status
+├── migrations/                       # D1 schema, applied in order
 ├── src/
-│   ├── clicks/
-│   │   ├── capture.ts      # Request → click record
-│   │   ├── referrer.ts     # Referrer classification
-│   │   ├── repository.ts   # Click persistence
-│   │   └── user-agent.ts   # User-agent parsing and bot detection
-│   ├── db/
-│   │   └── models.ts       # Row types
-│   ├── links/
-│   │   └── repository.ts   # Link queries
-│   └── index.ts            # Worker entry point and routes
+│   ├── domain/                       # Business rules; no framework or runtime imports
+│   │   ├── shared/errors.ts          # DomainError and its subclasses
+│   │   ├── link/                     # Slug, DestinationUrl, Link, LinkRepository port
+│   │   └── click/                    # Click types, referrer and client rules, ClickRepository port
+│   ├── application/                  # Use cases; depends on the domain only
+│   │   ├── ports/                    # Clock, UserAgentParser, VisitorIdGenerator
+│   │   ├── link/                     # ResolveRedirectUseCase
+│   │   └── click/                    # RecordClickUseCase and its input types
+│   ├── infrastructure/               # Adapters to the outside world
+│   │   ├── http/                     # Hono app, routes, request translation
+│   │   ├── persistence/d1/           # D1 repositories and row types
+│   │   ├── user-agent/               # ua-parser-js adapter
+│   │   ├── crypto/                   # Visitor ID hashing
+│   │   └── clock/                    # System clock
+│   ├── config/                       # Composition root and Env type
+│   └── index.ts                      # Worker entry point
 ├── tests/
-│   ├── migrations/         # Schema tests
-│   ├── src/                # Mirrors src/, one test file per source file
-│   ├── support/d1.ts       # D1 test adapter on node:sqlite
-│   ├── conventions.test.ts # Enforces the test title conventions
-│   └── vitest.config.mts   # Test and coverage configuration
-├── .dev.vars.example       # Local secrets template
-├── compose.yaml            # Local development environment
-├── Dockerfile              # Development image
-├── eslint.config.mjs       # Lint rules
-├── mise.toml               # Tool versions and tasks
-├── package.json
-├── tsconfig.json
-└── wrangler.jsonc          # Worker and D1 configuration
+│   ├── src/                          # Mirrors src/, one test file per source file
+│   ├── migrations/                   # Schema tests
+│   ├── support/                      # D1 adapter on node:sqlite, in-memory fakes, fixtures
+│   ├── architecture.test.ts          # Enforces the dependency rule between layers
+│   ├── conventions.test.ts           # Enforces the test title conventions
+│   └── vitest.config.mts             # Test and coverage configuration
+├── compose.yaml, Dockerfile          # Local development environment
+├── eslint.config.mjs, .prettierrc    # Code style
+├── mise.toml, .node-version          # Tool versions and tasks
+└── wrangler.jsonc                    # Worker and D1 configuration
 ```
+
+Naming: files are kebab-case and say what they hold with a suffix (`*.use-case.ts`,
+`*.repository.ts`, `*.types.ts`); shared types live in a `types/` folder next to the code that
+owns them.
 
 ## Data model
 
@@ -187,7 +239,8 @@ The full column list, with a comment per column, is in
 
 ## Click capture
 
-`captureClick` turns a request into a `NewClick` using three sources:
+`toClickRequestContext` (HTTP adapter) reads the request, and `RecordClickUseCase` turns it
+into a `Click`. Each field comes from one of these sources (column names as stored in D1):
 
 | Source                  | Fields                                                                                                                                                                                         |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -262,14 +315,19 @@ account is needed to develop.
 
 ## Testing
 
-- **Vitest** runs everything under `tests/`, which mirrors the source tree (`tests/src/...`,
-  `tests/migrations/...`), with shared helpers in `tests/support/`. Test titles start with
-  `[ERROR]` or `[SUCCESS]`, errors first, enforced by `tests/conventions.test.ts`.
+- **Vitest** runs everything under `tests/`, which mirrors the source tree, with shared helpers
+  in `tests/support/`. Test titles start with `[ERROR]` or `[SUCCESS]`, errors first, enforced
+  by `tests/conventions.test.ts`.
+- **Each layer is tested at its own level**:
+  - domain: plain unit tests of value objects, entities and rules;
+  - application: use cases with in-memory repositories and a fixed clock
+    (`tests/support/fakes.ts`), no database;
+  - infrastructure: D1 repositories against real SQL through a small D1 adapter on
+    `node:sqlite` that applies the real migrations (`tests/support/d1.ts`), and routes through
+    `app.request()`, including a failing click write.
+- **Architecture**: `tests/architecture.test.ts` fails if an inner layer imports an outer one
+  or a framework.
 - **Coverage** must stay at or above 90% (statements, branches, functions, lines).
-- **Pure functions** (user-agent parsing, referrer classification, capture) have unit tests.
-- **Routes** are tested through `app.request()` with a D1 adapter backed by `node:sqlite`
-  (`tests/support/d1.ts`). It applies the real migrations to an in-memory database, so the SQL
-  under test is the SQL that runs in production.
 - **CI** (`.github/workflows/quality-checks.yml`) runs lint, format check and type-check; the
   tests with coverage; and a dry-run build plus a production dependency audit, on every pull
   request. `security.yml` scans the whole history for secrets (gitleaks) and lints and audits
@@ -291,6 +349,21 @@ account is needed to develop.
 - **Personal data**: clicks store the visitor's raw IP address and approximate location. Treat
   the database as personal data under laws such as the GDPR: restrict access to the admin
   panel, and do not paste real visitor data into issues or logs.
+
+## Design patterns
+
+| Pattern                                | Where                                                                      | Why                                                     |
+| -------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Ports and adapters                     | Ports in `domain/` and `application/ports/`, adapters in `infrastructure/` | Swap D1, the parser or the clock without touching rules |
+| Use case (application service)         | `*.use-case.ts`                                                            | One class per user intention, with an `execute` method  |
+| Value object                           | `Slug`, `DestinationUrl`                                                   | Invalid values cannot exist once created                |
+| Entity                                 | `Link`                                                                     | Keeps its own rules (`canRedirectAt`)                   |
+| Repository                             | `LinkRepository`, `ClickRepository`                                        | Storage behind a collection-like interface              |
+| Data mapper                            | `toLink`, `toColumns` in the D1 adapters                                   | Rows and domain objects evolve independently            |
+| Composition root, dependency injection | `config/container.ts`, `createApp(containerFactory)`                       | One place decides the wiring; tests inject their own    |
+| Strategy                               | Ordered rules in `referrer-classifier.ts`                                  | Add a traffic type by adding a rule                     |
+| Factory method                         | `Slug.create`, `Slug.parse`, `Link.fromProps`                              | Validated construction with intention-revealing names   |
+| Tagged result                          | `RedirectResolution` (`found: true` or `false`)                            | Expected outcomes are values, not exceptions            |
 
 ## Design decisions
 

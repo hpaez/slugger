@@ -1,0 +1,10 @@
+import type { RecordClickUseCase } from '../../application/click/record-click.use-case';
+import type { ResolveRedirectUseCase } from '../../application/link/resolve-redirect.use-case';
+
+/** The use cases the delivery adapters can call, already wired to their adapters. */
+export interface Container {
+  /** Finds where a slug redirects. */
+  resolveRedirect: ResolveRedirectUseCase;
+  /** Stores a click. */
+  recordClick: RecordClickUseCase;
+}

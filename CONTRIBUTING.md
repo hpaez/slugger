@@ -45,8 +45,8 @@ the conventions the code follows, and how to get a change merged.
 
 ## Tests
 
-- Tests live in `tests/`, mirroring the source tree: `src/clicks/capture.ts` is tested by
-  `tests/src/clicks/capture.test.ts`. Shared helpers go in `tests/support/`.
+- Tests live in `tests/`, mirroring the source tree: `src/domain/link/slug.ts` is tested by
+  `tests/src/domain/link/slug.test.ts`. Shared helpers go in `tests/support/`.
 - Every test title starts with `[ERROR]` (rejected input, missing data, failure paths) or
   `[SUCCESS]`, and in each group the `[ERROR]` tests come first.
   `tests/conventions.test.ts` enforces both rules.
