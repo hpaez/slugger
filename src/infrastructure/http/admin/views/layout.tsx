@@ -1,16 +1,26 @@
 import { LOCALES } from '../../../i18n/locale-negotiation';
 import type { LayoutProps } from '../types/admin.types';
 
+/** Cloudflare Access endpoint that ends the session for every application of the team. */
+export const SIGN_OUT_PATH = '/cdn-cgi/access/logout';
+
 /** Version shown in the footer. */
 export const APP_VERSION = '0.1.0';
 
 /**
  * Shared admin page shell: header with navigation, theme and language controls, and footer.
  *
- * @param props - Page language, translator, title, current path and content.
+ * @param props - Signed-in admin, page language, translator, title, current path and content.
  * @returns The full HTML document.
  */
-export function Layout({ locale, t, title, path, children }: LayoutProps) {
+export function Layout({
+  admin,
+  locale,
+  t,
+  title,
+  path,
+  children,
+}: LayoutProps) {
   return (
     <html lang={locale}>
       <head>
@@ -79,8 +89,13 @@ export function Layout({ locale, t, title, path, children }: LayoutProps) {
         </main>
         <footer class="footer">
           <div class="container">
-            <span>{t('app.tagline')}</span>
-            <span>{t('footer.version', { version: APP_VERSION })}</span>
+            <span class="account">
+              {t('auth.signedInAs', { email: admin.email })}
+              <a href={SIGN_OUT_PATH}>{t('auth.signOut')}</a>
+            </span>
+            <span class="version">
+              {t('footer.version', { version: APP_VERSION })}
+            </span>
           </div>
         </footer>
       </body>

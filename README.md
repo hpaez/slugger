@@ -51,7 +51,9 @@ The site is served at <http://localhost:8787>. The container:
 
 - runs `wrangler dev` with the source mounted, so edits on your machine reload the Worker;
 - keeps the local D1 database in the `wrangler-state` volume, so data survives restarts;
-- reads local secrets from `.dev.vars` if the file exists.
+- reads local settings from `.dev.vars` if the file exists. Copy `.dev.vars.example` to
+  `.dev.vars` first: it turns admin sign-in off for local development, otherwise `/admin`
+  answers `403`.
 
 Useful commands:
 

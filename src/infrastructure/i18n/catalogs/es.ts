@@ -3,7 +3,6 @@ import type { Messages } from '../types/i18n.types';
 /** Spanish messages. */
 export const es: Messages = {
   'app.name': 'slugger',
-  'app.tagline': 'Enlaces cortos y analítica de clics',
 
   'nav.label': 'Navegación principal',
   'nav.links': 'Enlaces',
@@ -22,6 +21,9 @@ export const es: Messages = {
   'links.empty.title': 'Aún no hay enlaces',
   'links.empty.body':
     'Los enlaces cortos que crees aparecerán aquí con su cantidad de clics.',
+
+  'auth.signedInAs': 'Sesión iniciada como {email}',
+  'auth.signOut': 'Cerrar sesión',
 
   'footer.version': 'Versión {version}',
 };

@@ -1,3 +1,4 @@
+import type { AuthenticateAdminUseCase } from '../../application/admin/authenticate-admin.use-case';
 import type { RecordClickUseCase } from '../../application/click/record-click.use-case';
 import type { ResolveRedirectUseCase } from '../../application/link/resolve-redirect.use-case';
 
@@ -7,4 +8,6 @@ export interface Container {
   resolveRedirect: ResolveRedirectUseCase;
   /** Stores a click. */
   recordClick: RecordClickUseCase;
+  /** Checks who is signed in to the admin panel. */
+  authenticateAdmin: AuthenticateAdminUseCase;
 }

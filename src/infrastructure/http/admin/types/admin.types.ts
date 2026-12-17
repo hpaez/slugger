@@ -1,13 +1,16 @@
 import type { Child } from 'hono/jsx';
+import type { AdminIdentity } from '../../../../application/admin/types/admin-identity.types';
 import type { Locale, Translator } from '../../../i18n/types/i18n.types';
 import type { AppEnv } from '../../types/http.types';
 
-/** Hono environment of the admin panel: the app's plus the request's language. */
+/** Hono environment of the admin panel: the app's plus the signed-in admin and language. */
 export interface AdminEnv {
   /** Worker bindings. */
   Bindings: AppEnv['Bindings'];
   /** Values set by middleware for the handlers. */
   Variables: AppEnv['Variables'] & {
+    /** Who is signed in, as verified by the access middleware. */
+    admin: AdminIdentity;
     /** Language the page renders in. */
     locale: Locale;
     /** Translator bound to {@link locale}. */
@@ -21,6 +24,8 @@ export interface LayoutProps {
   locale: Locale;
   /** Translator bound to the page's language. */
   t: Translator;
+  /** Who is signed in. */
+  admin: AdminIdentity;
   /** Page title, shown before the app name in the browser tab. */
   title: string;
   /** Current path: marks the active navigation item and is the return target of the language switch. */

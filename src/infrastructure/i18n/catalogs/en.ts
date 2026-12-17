@@ -4,7 +4,6 @@
  */
 export const en = {
   'app.name': 'slugger',
-  'app.tagline': 'Short links and click analytics',
 
   'nav.label': 'Main navigation',
   'nav.links': 'Links',
@@ -23,6 +22,9 @@ export const en = {
   'links.empty.title': 'No links yet',
   'links.empty.body':
     'Short links you create will appear here with their click counts.',
+
+  'auth.signedInAs': 'Signed in as {email}',
+  'auth.signOut': 'Sign out',
 
   'footer.version': 'Version {version}',
 } as const;
