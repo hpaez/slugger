@@ -13,8 +13,9 @@ RUN npm ci
 
 COPY . .
 
-# Wrangler must listen on all interfaces to be reachable from the host.
 ENV WRANGLER_SEND_METRICS=false
 EXPOSE 8787
 
-CMD ["npx", "wrangler", "dev", "--ip", "0.0.0.0", "--port", "8787", "--persist-to", "/app/.wrangler/state"]
+# Apply pending D1 migrations to the local database, then serve on all
+# interfaces so the Worker is reachable from the host.
+CMD ["sh", "-c", "npm run db:migrate:local && npx wrangler dev --ip 0.0.0.0 --port 8787"]
