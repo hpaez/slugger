@@ -12,6 +12,25 @@ export function formatNumber(locale: Locale, value: number): string {
 }
 
 /**
+ * Formats an instant as a medium date, without the time.
+ *
+ * @param locale - The display locale.
+ * @param epochMs - The instant, in milliseconds since the Unix epoch.
+ * @param timeZone - IANA time zone name; UTC by default.
+ * @returns The formatted date.
+ */
+export function formatDate(
+  locale: Locale,
+  epochMs: number,
+  timeZone = 'UTC',
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeZone,
+  }).format(epochMs);
+}
+
+/**
  * Formats an instant as a medium date and short time in the given time zone.
  *
  * @param locale - The display locale.

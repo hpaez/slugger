@@ -3,9 +3,14 @@ import type {
   LinkSortKey,
   ListLinksResult,
 } from '../../../../../application/link/types/list-links.types';
-import { formatDateTime, formatNumber } from '../../../../i18n/formatters';
+import {
+  formatDate,
+  formatDateTime,
+  formatNumber,
+} from '../../../../i18n/formatters';
 import type { MessageKey, Translator } from '../../../../i18n/types/i18n.types';
 import { linksListHref } from '../../list-links-params';
+import { CsrfField } from '../components/csrf-field';
 import type { LinksPageProps } from '../../types/admin.types';
 
 /** A sortable column header. */
@@ -29,7 +34,7 @@ interface SortHeaderProps {
 }
 
 /** Properties of a link row. */
-interface LinkRowProps extends Omit<LinksPageProps, 'result'> {
+interface LinkRowProps extends Omit<LinksPageProps, 'result' | 'notice'> {
   /** The link and its counts. */
   item: LinkListItem;
 }
@@ -82,16 +87,30 @@ function SortHeader({ column, criteria, t }: SortHeaderProps) {
  * @param props - The row, page settings and translator.
  * @returns The row.
  */
-function LinkRow({ item, shortHost, locale, t, timeZone }: LinkRowProps) {
+function LinkRow({
+  item,
+  shortHost,
+  locale,
+  t,
+  timeZone,
+  csrfToken,
+}: LinkRowProps) {
   const { link } = item;
+  const id = link.id.toString();
   const slug = link.slug.toString();
   const destination = link.destinationUrl.toString();
   const expiresAt = link.expiresAt;
   return (
     <tr>
       <td data-label={t('links.column.link')}>
-        <a class="short-link" href={`/${slug}`} target="_blank" rel="noopener">
-          <span class="short-host">{shortHost}/</span>
+        <a
+          class="short-link"
+          href={`/${slug}`}
+          target="_blank"
+          rel="noopener"
+          title={`${shortHost}/${slug}`}
+        >
+          <span class="short-host">/</span>
           {slug}
         </a>
         {link.title ? <div class="cell-note">{link.title}</div> : undefined}
@@ -119,8 +138,11 @@ function LinkRow({ item, shortHost, locale, t, timeZone }: LinkRowProps) {
         </div>
       </td>
       <td class="nowrap" data-label={t('links.column.created')}>
-        <time datetime={new Date(link.createdAt).toISOString()}>
-          {formatDateTime(locale, link.createdAt, timeZone)}
+        <time
+          datetime={new Date(link.createdAt).toISOString()}
+          title={formatDateTime(locale, link.createdAt, timeZone)}
+        >
+          {formatDate(locale, link.createdAt, timeZone)}
         </time>
       </td>
       <td class="numeric" data-label={t('links.column.clicks')}>
@@ -128,6 +150,23 @@ function LinkRow({ item, shortHost, locale, t, timeZone }: LinkRowProps) {
       </td>
       <td class="numeric" data-label={t('links.column.recent')}>
         {formatNumber(locale, item.recentClicks)}
+      </td>
+      <td class="actions" data-label={t('links.column.actions')}>
+        <div class="row-actions">
+          <a href={`/admin/links/${id}/edit`}>{t('links.action.edit')}</a>
+          <form
+            method="post"
+            action={`/admin/links/${id}/${link.isActive ? 'pause' : 'resume'}`}
+          >
+            <CsrfField token={csrfToken} />
+            <button type="submit" class="link-button">
+              {t(link.isActive ? 'links.action.pause' : 'links.action.resume')}
+            </button>
+          </form>
+          <a class="danger" href={`/admin/links/${id}/delete`}>
+            {t('links.action.delete')}
+          </a>
+        </div>
       </td>
     </tr>
   );
@@ -148,16 +187,28 @@ const SORTABLE: Readonly<Record<LinkSortKey, SortableColumn>> = {
  * @returns The page content.
  */
 export function LinksPage(props: LinksPageProps) {
-  const { result, locale, t } = props;
+  const { result, locale, t, notice } = props;
   const { items, criteria } = result;
   const search = criteria.search;
+  const banner = notice ? (
+    <p class="notice" role="status">
+      {t(`notice.${notice.kind}`, { slug: notice.slug })}
+    </p>
+  ) : undefined;
+  const newLink = (
+    <a class="button" href="/admin/links/new">
+      {t('links.new')}
+    </a>
+  );
 
   if (items.length === 0 && search === undefined) {
     return (
       <>
         <div class="page-header">
           <h1>{t('links.title')}</h1>
+          {newLink}
         </div>
+        {banner}
         <section class="card empty-state">
           <h2>{t('links.empty.title')}</h2>
           <p>{t('links.empty.body')}</p>
@@ -169,11 +220,15 @@ export function LinksPage(props: LinksPageProps) {
   return (
     <>
       <div class="page-header">
-        <h1>{t('links.title')}</h1>
-        <span class="muted">
-          {t('links.count', { count: formatNumber(locale, items.length) })}
-        </span>
+        <h1>
+          {t('links.title')}{' '}
+          <span class="muted">
+            {t('links.count', { count: formatNumber(locale, items.length) })}
+          </span>
+        </h1>
+        {newLink}
       </div>
+      {banner}
       <form class="toolbar" method="get" action="/admin" role="search">
         <label class="visually-hidden" for="link-search">
           {t('links.search.label')}
@@ -234,6 +289,11 @@ export function LinksPage(props: LinksPageProps) {
                   criteria={criteria}
                   t={t}
                 />
+                <th scope="col">
+                  <span class="visually-hidden">
+                    {t('links.column.actions')}
+                  </span>
+                </th>
               </tr>
             </thead>
             <tbody>

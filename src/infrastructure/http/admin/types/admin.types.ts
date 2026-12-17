@@ -3,6 +3,7 @@ import type { AdminIdentity } from '../../../../application/admin/types/admin-id
 import type { Locale, Translator } from '../../../i18n/types/i18n.types';
 import type { ListLinksResult } from '../../../../application/link/types/list-links.types';
 import type { AppEnv } from '../../types/http.types';
+import type { Notice } from '../link-form';
 
 /** Hono environment of the admin panel: the app's plus the signed-in admin and language. */
 export interface AdminEnv {
@@ -16,6 +17,8 @@ export interface AdminEnv {
     locale: Locale;
     /** Translator bound to {@link locale}. */
     t: Translator;
+    /** Token that this request's forms must send back. */
+    csrfToken: string;
   };
 }
 
@@ -51,4 +54,13 @@ export interface LinksPageProps extends PageProps {
   shortHost: string;
   /** Rows and the criteria applied. */
   result: ListLinksResult;
+  /** The request's CSRF token, for the pause and resume buttons. */
+  csrfToken: string;
+  /** Confirmation of what just happened, if anything. */
+  notice?: {
+    /** What happened. */
+    kind: Notice;
+    /** Slug of the link it happened to. */
+    slug: string;
+  };
 }

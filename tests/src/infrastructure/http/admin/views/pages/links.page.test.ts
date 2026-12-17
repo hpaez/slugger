@@ -38,6 +38,12 @@ describe('links page', () => {
     sqlite = migratedDatabase();
   });
 
+  it('[ERROR] ignores an unknown notice', async () => {
+    const html = await page('notice=hacked&slug=x');
+
+    expect(html).not.toContain('class="notice"');
+  });
+
   it('[ERROR] shows the empty state when there are no links', async () => {
     const html = await page();
 
@@ -89,7 +95,7 @@ describe('links page', () => {
 
     expect(html).toContain('3 total');
     expect(html).toContain(
-      '<a class="short-link" href="/promo" target="_blank" rel="noopener"><span class="short-host">hpaez.link/</span>promo</a>',
+      '<a class="short-link" href="/promo" target="_blank" rel="noopener" title="hpaez.link/promo"><span class="short-host">/</span>promo</a>',
     );
     expect(html).toContain('<div class="cell-note">Launch</div>');
     expect(html).toContain('href="https://example.com/promo"');
@@ -129,5 +135,25 @@ describe('links page', () => {
     expect(html).toContain('href="/admin?q=pro&amp;sort=slug"');
     expect(html).toMatch(/aria-sort="descending"[^>]*>\s*<a[^>]*sort=clicks/);
     expect(html).toContain('<input type="hidden" name="sort" value="clicks"/>');
+  });
+
+  it('[SUCCESS] offers to edit, pause or resume, and delete each link', async () => {
+    const active = insertLink(sqlite, { slug: 'promo' });
+    const paused = insertLink(sqlite, { slug: 'paused', isActive: 0 });
+
+    const html = await page();
+
+    expect(html).toContain('href="/admin/links/new"');
+    expect(html).toContain(`href="/admin/links/${active.toString()}/edit"`);
+    expect(html).toContain(`action="/admin/links/${active.toString()}/pause"`);
+    expect(html).toContain(`action="/admin/links/${paused.toString()}/resume"`);
+    expect(html).toContain(`href="/admin/links/${active.toString()}/delete"`);
+    expect(html).toMatch(/name="_csrf" value="[0-9a-f]{64}"/);
+  });
+
+  it('[SUCCESS] announces what just happened', async () => {
+    const html = await page('notice=paused&slug=promo');
+
+    expect(html).toContain('<p class="notice" role="status">Paused promo.');
   });
 });

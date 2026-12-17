@@ -41,6 +41,57 @@ export const en = {
   'links.expires': 'Expires {date}',
   'links.expired': 'Expired {date}',
 
+  'links.new': 'New link',
+  'links.column.actions': 'Actions',
+  'links.action.edit': 'Edit',
+  'links.action.pause': 'Pause',
+  'links.action.resume': 'Resume',
+  'links.action.delete': 'Delete',
+
+  'notice.created': 'Created {slug}.',
+  'notice.updated': 'Saved {slug}.',
+  'notice.paused': 'Paused {slug}. It answers “not found” until you resume it.',
+  'notice.resumed': 'Resumed {slug}.',
+  'notice.deleted': 'Deleted {slug} and its clicks.',
+
+  'form.create.title': 'New link',
+  'form.edit.title': 'Edit {slug}',
+  'form.errors': 'Please fix the fields marked below.',
+  'form.slug.label': 'Slug',
+  'form.slug.hint':
+    'Letters, digits, - and _. Leave it blank for a random one.',
+  'form.slug.fixed':
+    'The slug cannot change, so links you already shared keep working.',
+  'form.destination.label': 'Destination URL',
+  'form.destination.hint':
+    'Where visitors go. It must start with http:// or https://.',
+  'form.title.label': 'Title',
+  'form.title.hint': 'Optional. Only shown in this panel.',
+  'form.expiresAt.label': 'Expires',
+  'form.expiresAt.hint':
+    'Optional. After this time the link answers “not found”. Time zone: {timeZone}.',
+  'form.optional': 'optional',
+  'form.submit.create': 'Create link',
+  'form.submit.save': 'Save changes',
+  'form.cancel': 'Cancel',
+
+  'error.invalid-slug':
+    'Use 1 to 64 letters, digits, - or _, starting with a letter or digit. admin, api, assets and healthz are reserved.',
+  'error.slug-taken': 'Another link already uses this slug.',
+  'error.invalid-destination-url':
+    'Enter a full URL that starts with http:// or https://, up to 2,048 characters.',
+  'error.invalid-title': 'Keep the title to 120 characters or fewer.',
+  'error.invalid-expiry': 'Pick a date and time in the future.',
+
+  'delete.title': 'Delete {slug}?',
+  'delete.body':
+    'The link stops working and all its clicks are deleted. This cannot be undone. To stop it for a while, pause it instead.',
+  'delete.confirm': 'Delete permanently',
+
+  'notFound.title': 'Link not found',
+  'notFound.body': 'It may have been deleted.',
+  'notFound.back': 'Back to links',
+
   'auth.signedInAs': 'Signed in as {email}',
   'auth.signOut': 'Sign out',
 

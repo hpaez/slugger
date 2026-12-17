@@ -1,6 +1,11 @@
 import { AuthenticateAdminUseCase } from '../application/admin/authenticate-admin.use-case';
 import type { AccessTokenVerifier } from '../application/ports/access-token-verifier';
 import { RecordClickUseCase } from '../application/click/record-click.use-case';
+import { CreateLinkUseCase } from '../application/link/create-link.use-case';
+import { DeleteLinkUseCase } from '../application/link/delete-link.use-case';
+import { GetLinkUseCase } from '../application/link/get-link.use-case';
+import { SetLinkActiveUseCase } from '../application/link/set-link-active.use-case';
+import { UpdateLinkUseCase } from '../application/link/update-link.use-case';
 import { ListLinksUseCase } from '../application/link/list-links.use-case';
 import { ResolveRedirectUseCase } from '../application/link/resolve-redirect.use-case';
 import {
@@ -11,6 +16,7 @@ import { DevelopmentAccessTokenVerifier } from '../infrastructure/auth/developme
 import { JoseAccessTokenVerifier } from '../infrastructure/auth/jose-access-token.verifier';
 import { RejectingAccessTokenVerifier } from '../infrastructure/auth/rejecting-access-token.verifier';
 import { SystemClock } from '../infrastructure/clock/system-clock';
+import { RandomSlugGenerator } from '../infrastructure/crypto/random-slug.generator';
 import { Sha256VisitorIdGenerator } from '../infrastructure/crypto/sha256-visitor-id.generator';
 import { D1ClickRepository } from '../infrastructure/persistence/d1/d1-click.repository';
 import { D1LinkListQuery } from '../infrastructure/persistence/d1/d1-link-list.query';
@@ -56,11 +62,9 @@ function accessTokenVerifier(env: Env): AccessTokenVerifier {
  */
 export function buildContainer(env: Env): Container {
   const clock = new SystemClock();
+  const links = new D1LinkRepository(env.DB);
   return {
-    resolveRedirect: new ResolveRedirectUseCase(
-      new D1LinkRepository(env.DB),
-      clock,
-    ),
+    resolveRedirect: new ResolveRedirectUseCase(links, clock),
     recordClick: new RecordClickUseCase(
       new D1ClickRepository(env.DB),
       new UaParserJsUserAgentParser(),
@@ -70,6 +74,11 @@ export function buildContainer(env: Env): Container {
       clock,
     ),
     listLinks: new ListLinksUseCase(new D1LinkListQuery(env.DB), clock),
+    getLink: new GetLinkUseCase(links),
+    createLink: new CreateLinkUseCase(links, new RandomSlugGenerator(), clock),
+    updateLink: new UpdateLinkUseCase(links, clock),
+    setLinkActive: new SetLinkActiveUseCase(links, clock),
+    deleteLink: new DeleteLinkUseCase(links),
     authenticateAdmin: new AuthenticateAdminUseCase(accessTokenVerifier(env)),
   };
 }

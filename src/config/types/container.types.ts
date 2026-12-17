@@ -1,5 +1,10 @@
 import type { AuthenticateAdminUseCase } from '../../application/admin/authenticate-admin.use-case';
 import type { RecordClickUseCase } from '../../application/click/record-click.use-case';
+import type { CreateLinkUseCase } from '../../application/link/create-link.use-case';
+import type { DeleteLinkUseCase } from '../../application/link/delete-link.use-case';
+import type { GetLinkUseCase } from '../../application/link/get-link.use-case';
+import type { SetLinkActiveUseCase } from '../../application/link/set-link-active.use-case';
+import type { UpdateLinkUseCase } from '../../application/link/update-link.use-case';
 import type { ListLinksUseCase } from '../../application/link/list-links.use-case';
 import type { ResolveRedirectUseCase } from '../../application/link/resolve-redirect.use-case';
 
@@ -11,6 +16,16 @@ export interface Container {
   recordClick: RecordClickUseCase;
   /** Lists links with their click counts for the admin panel. */
   listLinks: ListLinksUseCase;
+  /** Loads one link. */
+  getLink: GetLinkUseCase;
+  /** Creates a link. */
+  createLink: CreateLinkUseCase;
+  /** Changes a link's destination, title or expiry. */
+  updateLink: UpdateLinkUseCase;
+  /** Pauses or resumes a link. */
+  setLinkActive: SetLinkActiveUseCase;
+  /** Deletes a link and its clicks. */
+  deleteLink: DeleteLinkUseCase;
   /** Checks who is signed in to the admin panel. */
   authenticateAdmin: AuthenticateAdminUseCase;
 }
