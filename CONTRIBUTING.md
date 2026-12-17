@@ -1,0 +1,59 @@
+# Contributing to slugger
+
+Thanks for your interest in improving slugger. This guide explains how to set up the project,
+the conventions the code follows, and how to get a change merged.
+
+## Ground rules
+
+- **English everywhere in the codebase**: identifiers, file names, comments, commit messages,
+  pull requests and documentation. User-facing text in the admin panel is translated through the
+  i18n catalogs instead of being hard-coded.
+- **Small pull requests**: one focused change per pull request. A reviewer should be able to read
+  it in one sitting.
+- **Tests with every behavior change**: new logic ships with tests, and bug fixes ship with a test
+  that fails without the fix.
+- **No secrets in the repository**: use `.dev.vars` locally (ignored by git) and
+  `wrangler secret put` in production.
+
+## Development setup
+
+1. Fork the repository and clone your fork.
+2. Install dependencies: `npm install` (Node.js 22 or later).
+3. Start the Worker locally: `npm run dev`.
+4. Before pushing, run the same checks as CI: `npm run check`.
+
+## Branches and commits
+
+- Branch from `main` with a descriptive name, for example `feat/link-list` or `fix/redirect-cache`.
+- Write commit messages in the imperative mood, with a short subject line (about 72 characters at
+  most), for example `Add click capture to the redirect handler`.
+- Prefixes such as `feat:`, `fix:`, `docs:`, `test:` and `chore:` are encouraged but not required.
+
+## Code style
+
+- TypeScript in strict mode; avoid `any`.
+- Formatting is handled by Prettier (`npm run format`). Do not hand-format.
+- Prefer small, pure functions for logic (parsing, analytics windows) so they are easy to test,
+  and keep Worker handlers thin.
+- Document exported functions and types with short JSDoc comments that explain _why_, not _what_.
+
+## Pull requests
+
+1. Make sure `npm run check` passes locally.
+2. Describe what the change does and why, and how you tested it.
+3. Link the related issue, if there is one.
+4. Keep the pull request up to date with `main`; a maintainer will review and merge it.
+
+## Reporting bugs and requesting features
+
+Open an issue with:
+
+- What you expected to happen and what happened instead.
+- Steps to reproduce, including the request URL and any relevant headers.
+- Your environment (local development or deployed, browser, operating system).
+
+Do not include real visitor data, IP addresses or secrets in issues.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
