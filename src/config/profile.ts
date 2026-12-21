@@ -12,13 +12,15 @@ export const PROFILE: Profile = {
     es: 'Software Engineer Backend en MACH · Chile',
   },
   bio: {
-    en: 'I work on backend services at MACH, and on my own projects I build products end to end: TypeScript and Rust backends, native Android and iOS apps, Windows desktop apps and services on the cloud. I care about clean architecture, tests and open source.',
-    es: 'Trabajo en servicios backend en MACH, y en mis proyectos construyo productos de punta a punta: backends en TypeScript y Rust, apps nativas para Android e iOS, apps de escritorio para Windows y servicios en la nube. Me importan la arquitectura limpia, las pruebas y el código abierto.',
+    en: 'I build backend services for MACH, and in my side projects I build products end to end: TypeScript and Rust backends, native Android and iOS apps, hybrid apps in React Native, Windows desktop apps, React frontends and cloud services on AWS, Cloudflare and VPS. I care about clean architecture, clean code, design patterns, unit tests and open source.',
+    es: 'Trabajo desarrollando servicios backend para MACH, y en mis proyectos en paralelo construyo productos de punta a punta: backends en TypeScript y Rust, apps nativas para Android e iOS, apps híbridas en React Native, apps de escritorio para Windows, frontends en React y servicios cloud en AWS, Cloudflare y VPS. Me importan la clean architecture, el clean code, los design patterns, los unit tests y el open source.',
   },
   skills: [
     'TypeScript',
     'Node.js',
     'Rust',
+    'React',
+    'React Native',
     'Kotlin',
     'Swift',
     'Python',
