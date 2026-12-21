@@ -36,7 +36,7 @@ export const PROFILE: Profile = {
     },
     {
       title: { en: 'Frontend', es: 'Frontend' },
-      skills: ['React', 'Next.js', 'Astro', 'Vite', 'Tailwind CSS'],
+      skills: ['React', 'Next.js', 'Svelte', 'Astro', 'Vite', 'Tailwind CSS'],
     },
     {
       title: { en: 'Mobile and desktop', es: 'Mobile y desktop' },
