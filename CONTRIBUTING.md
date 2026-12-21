@@ -64,12 +64,26 @@ the conventions the code follows, and how to get a change merged.
 - Coverage must stay at or above 90% for statements, branches, functions and lines
   (`npm run test:coverage`).
 
+## Versions
+
+Every pull request that changes the app ships a new version, which the admin panel shows in
+its footer. `package.json` is the only place it is written:
+
+1. Raise it with `npm version patch|minor|major --no-git-tag-version`, which also updates
+   `package-lock.json`: **patch** for fixes and small changes, **minor** for new features,
+   **major** for changes that break existing links, data or configuration.
+2. Add a line for it at the top of [CHANGELOG.md](CHANGELOG.md).
+
+The **Quality Checks** workflow fails when a pull request leaves the version as it is on
+`main`. Pull requests that only change Markdown files need no new version.
+
 ## Pull requests
 
 1. Make sure `npm run check` passes locally.
-2. Describe what the change does and why, and how you tested it.
-3. Link the related issue, if there is one.
-4. Keep the pull request up to date with `main`; a maintainer will review and merge it.
+2. Raise the version and update the changelog (see [Versions](#versions)).
+3. Describe what the change does and why, and how you tested it.
+4. Link the related issue, if there is one.
+5. Keep the pull request up to date with `main`; a maintainer will review and merge it.
 
 ## Reporting bugs and requesting features
 

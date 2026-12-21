@@ -1,0 +1,23 @@
+# Changelog
+
+Every pull request that changes the app raises the version in `package.json` and adds a line
+here. The admin panel shows the version in its footer. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-21
+
+First stable version, live on hpaez.link.
+
+### Added
+
+- Short links on a custom domain that redirect with HTTP 302, with pause and expiry.
+- One row per click with location, network, source, UTM parameters, browser, operating
+  system, device, language, IP address and bot detection.
+- Admin panel behind Cloudflare Access: list, search, create, edit, pause and delete links,
+  with summary figures, status tabs and a 30-day sparkline per link.
+- Statistics page per link with period filters (1 hour to 12 months, back from now or from
+  creation), key figures, a chart with tooltips, breakdowns, the latest clicks and a CSV
+  export.
+- English and Spanish, light and dark themes.
+- Docker development environment, and GitHub Actions for checks, security scans and deploys.

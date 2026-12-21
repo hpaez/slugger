@@ -53,6 +53,31 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run typecheck
 
+      # Every pull request that changes the app ships a new version (CONTRIBUTING.md,
+      # "Versions"). Pull requests that only touch Markdown skip this workflow.
+      - name: Check the version was raised
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch --quiet --depth 1 "https://github.com/${REPOSITORY}.git" "$BASE_SHA"
+          base="$(git show "${BASE_SHA}:package.json" | jq -r .version)"
+          head="$(jq -r .version package.json)"
+          lock="$(jq -r .version package-lock.json)"
+          if [ "$lock" != "$head" ]; then
+            echo "::error file=package-lock.json::Version ${lock} does not match package.json (${head}). Use npm version to change it."
+            exit 1
+          fi
+          newest="$(printf '%s\n%s\n' "$base" "$head" | sort -V | tail -n 1)"
+          if [ "$head" = "$base" ] || [ "$newest" != "$head" ]; then
+            echo "::error file=package.json::Raise the version above ${base} (now ${head}): npm version patch|minor|major --no-git-tag-version"
+            exit 1
+          fi
+          echo "Version ${base} -> ${head}"
+
   tests:
     name: Tests
     runs-on: ubuntu-latest

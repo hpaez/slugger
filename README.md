@@ -8,7 +8,7 @@ Short links on your own domain, an admin panel to manage them and a page of stat
 every link, all on Cloudflare's free tier.
 
 [Architecture](docs/ARCHITECTURE.md) · [Deployment guide](docs/DEPLOYMENT.md) ·
-[Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 [![Quality Checks](https://github.com/hpaez/slugger/actions/workflows/quality-checks.yml/badge.svg)](https://github.com/hpaez/slugger/actions/workflows/quality-checks.yml)
 [![Security](https://github.com/hpaez/slugger/actions/workflows/security.yml/badge.svg)](https://github.com/hpaez/slugger/actions/workflows/security.yml)

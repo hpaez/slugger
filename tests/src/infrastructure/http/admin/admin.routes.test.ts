@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Env } from '../../../../../src/config/types/env.types';
+import { APP_VERSION } from '../../../../../src/config/app-version';
 import { signedInApp } from '../../../../support/access';
 import { createTestD1, migratedDatabase } from '../../../../support/d1';
 import { executionContext } from '../../../../support/http';
@@ -46,7 +47,7 @@ describe('GET /admin', () => {
 
     expect(html).toContain('<html lang="es">');
     expect(html).toContain('Aún no hay enlaces');
-    expect(html).toContain('Versión 0.1.0');
+    expect(html).toContain(`Versión ${APP_VERSION}`);
   });
 
   it('[SUCCESS] lets the language cookie override the browser', async () => {
