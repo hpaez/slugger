@@ -5,6 +5,13 @@ here. The admin panel shows the version in its footer. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-21
+
+### Changed
+
+- The app is named "Slugger", with a capital S, in the admin panel, the browser tab and the
+  personal page.
+
 ## [1.3.0] - 2026-12-21
 
 ### Added

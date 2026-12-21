@@ -224,7 +224,7 @@ describe('creating a link', () => {
     const html = await res.text();
 
     expect(res.status).toBe(200);
-    expect(html).toContain('<title>New link · slugger</title>');
+    expect(html).toContain('<title>New link · Slugger</title>');
     expect(html).toMatch(/name="_csrf" value="[0-9a-f]{64}"/);
     expect(html).toContain('action="/admin/links"');
   });
@@ -318,7 +318,7 @@ describe('editing a link', () => {
       await new Session().get(`/admin/links/${id.toString()}/edit`)
     ).text();
 
-    expect(html).toContain('<title>Edit promo · slugger</title>');
+    expect(html).toContain('<title>Edit promo · Slugger</title>');
     expect(html).toContain('value="2099-01-01T09:00"');
     expect(html).toContain('readonly');
   });
@@ -437,7 +437,7 @@ describe("showing a link's statistics", () => {
     const html = await res.text();
 
     expect(res.status).toBe(200);
-    expect(html).toContain('<title>Statistics for promo · slugger</title>');
+    expect(html).toContain('<title>Statistics for promo · Slugger</title>');
     expect(html).toContain('Launch');
     expect(html).toMatch(/Clicks<\/h2><p class="stat-value">3<\/p><\/section>/);
     expect(html).toMatch(/Unique visitors<\/h2><p class="stat-value">2</);
