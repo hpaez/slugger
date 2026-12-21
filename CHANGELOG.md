@@ -5,6 +5,14 @@ here. The admin panel shows the version in its footer. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.3] - 2026-12-21
+
+### Changed
+
+- Personal page: new bio in Hugo's words, with technical terms kept in English.
+- Personal page: "What I work with" is grouped into languages, backend, frontend, mobile and
+  desktop, databases, and cloud and DevOps, drawn from his own and Setinfo's projects.
+
 ## [1.3.2] - 2026-12-21
 
 ### Changed
