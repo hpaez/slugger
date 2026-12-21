@@ -452,12 +452,14 @@ flowchart LR
 ## Personal page
 
 `GET /` renders the owner's page (name, headline, bio, skills, links and featured projects)
-from `PROFILE` in `src/config/profile.ts`, in English or Spanish by `Accept-Language`. Every
+from `PROFILE` in `src/config/profile.ts`. It is in Spanish at `/` and in English at
+`/?lang=en` (an ES/EN switch in the footer links the two; the browser's language is not used),
+so each language has its own URL to share and cache, with `canonical` and `hreflang` links. Every
 link points at a short link on the same host (`/github`, `/nolva`), so the destinations live
 in the database and each visit is recorded and shows in the panel like any other click; the
 slugs have to be created in the panel. The page runs no scripts: its policy is
 `default-src 'none'` plus same-origin styles and images, the theme follows
-`prefers-color-scheme`, and the response is cacheable for five minutes, varying by language.
+`prefers-color-scheme`, and the response is cacheable for five minutes.
 The stylesheet is `public/assets/home.css`; `assets` is a reserved slug, and the icons at the
 root (`/favicon.svg`, `/favicon.ico`, `/apple-touch-icon.png`) contain a dot, which slugs
 cannot.
