@@ -1,6 +1,6 @@
 # Deployment
 
-How to put slugger in production on Cloudflare: a D1 database, the Worker on its own domain,
+How to put Slugger in production on Cloudflare: a D1 database, the Worker on its own domain,
 and the admin panel behind Cloudflare Access. Everything here fits in Cloudflare's free plans.
 
 The guide uses `hpaez.link` as the domain; replace it with yours.
