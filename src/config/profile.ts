@@ -31,7 +31,7 @@ export const PROFILE: Profile = {
   links: [
     { slug: 'github', label: 'GitHub', icon: 'github' },
     { slug: 'linkedin', label: 'LinkedIn', icon: 'linkedin' },
-    { slug: 'twitter', label: 'X', icon: 'x' },
+    { slug: 'twitter', label: 'X / Twitter', icon: 'x' },
     { slug: 'instagram', label: 'Instagram', icon: 'instagram' },
     { slug: 'facebook', label: 'Facebook', icon: 'facebook' },
   ],
@@ -46,7 +46,7 @@ export const PROFILE: Profile = {
     },
     {
       slug: 'masterplagas',
-      name: 'Master Plagas',
+      name: 'MasterPlagas',
       description: {
         en: 'Website and admin panel for a pest control company, with service pages and quote requests. Built with Setinfo.',
         es: 'Sitio web y panel de administración para una empresa de control de plagas, con servicios y solicitudes de presupuesto. Hecho con Setinfo.',

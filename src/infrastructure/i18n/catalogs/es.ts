@@ -7,6 +7,7 @@ export const es: Messages = {
   'home.skills': 'Con qué trabajo',
   'home.links': 'Enlaces',
   'home.projects': 'Proyectos',
+  'home.language': 'Idioma',
   'home.builtWith': 'Enlaces cortos con {app}',
 
   'nav.label': 'Navegación principal',
