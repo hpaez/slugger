@@ -5,6 +5,14 @@ here. The admin panel shows the version in its footer. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.2] - 2026-12-21
+
+### Changed
+
+- `package.json` allows the install scripts of `esbuild` and `workerd` (the `allowScripts`
+  field of npm 12), so `npm ci` runs them and no longer warns that they were blocked. Every
+  other dependency's install scripts stay blocked.
+
 ## [1.3.1] - 2026-12-21
 
 ### Changed
