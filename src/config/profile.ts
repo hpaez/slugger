@@ -12,8 +12,8 @@ export const PROFILE: Profile = {
     es: 'Software Engineer Backend en MACH · Chile',
   },
   bio: {
-    en: 'I build backend services for MACH, and in my side projects I build products end to end: TypeScript and Rust backends, native Android and iOS apps, hybrid apps in React Native, Windows desktop apps, web apps with React and Svelte, and cloud services on AWS, Cloudflare and VPS. I care about clean architecture, clean code, design patterns, unit tests and open source.',
-    es: 'Trabajo desarrollando servicios backend para MACH, y en mis proyectos en paralelo construyo productos de punta a punta: backends en TypeScript y Rust, apps nativas para Android e iOS, apps híbridas en React Native, apps de escritorio para Windows, aplicaciones web con React y Svelte, y servicios cloud en AWS, Cloudflare y VPS. Me importan la clean architecture, el clean code, los design patterns, los unit tests y el open source.',
+    en: 'I build backend services for MACH, and in my side projects I build products end to end: TypeScript and Rust backends, native Android and iOS apps, hybrid apps in React Native, Windows desktop apps, web apps with React and Astro, and cloud services on AWS, Cloudflare and VPS. I care about clean architecture, clean code, design patterns, unit tests and open source.',
+    es: 'Trabajo desarrollando servicios backend para MACH, y en mis proyectos en paralelo construyo productos de punta a punta: backends en TypeScript y Rust, apps nativas para Android e iOS, apps híbridas en React Native, apps de escritorio para Windows, aplicaciones web con React y Astro, y servicios cloud en AWS, Cloudflare y VPS. Me importan la clean architecture, el clean code, los design patterns, los unit tests y el open source.',
   },
   skills: [
     {
