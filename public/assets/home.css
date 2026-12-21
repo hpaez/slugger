@@ -133,6 +133,29 @@ h2 {
   text-transform: uppercase;
 }
 
+.skill-groups {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.skill-group {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.skill-group dt {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.skill-group dd {
+  margin: 0;
+}
+
 .skills {
   display: flex;
   flex-wrap: wrap;
@@ -280,6 +303,11 @@ h2 {
 @media (max-width: 480px) {
   .page {
     padding-top: 40px;
+  }
+
+  .skill-group {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 
   .link .link-url {

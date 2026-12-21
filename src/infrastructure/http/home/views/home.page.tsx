@@ -83,11 +83,20 @@ export function HomePage({
 
             <section aria-labelledby="skills">
               <h2 id="skills">{t('home.skills')}</h2>
-              <ul class="skills">
-                {profile.skills.map(skill => (
-                  <li>{skill}</li>
+              <dl class="skill-groups">
+                {profile.skills.map(group => (
+                  <div class="skill-group">
+                    <dt>{group.title[locale]}</dt>
+                    <dd>
+                      <ul class="skills">
+                        {group.skills.map(skill => (
+                          <li>{skill}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
             </section>
 
             <section aria-labelledby="links">

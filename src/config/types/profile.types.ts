@@ -30,6 +30,14 @@ export interface ProfileProject {
   description: LocalizedText;
 }
 
+/** A group of technologies, such as languages or cloud services. */
+export interface SkillGroup {
+  /** Name of the group. */
+  title: LocalizedText;
+  /** Technologies in the group. */
+  skills: readonly string[];
+}
+
 /** The site owner, shown on the personal page at the root of the domain. */
 export interface Profile {
   /** Full name. */
@@ -40,8 +48,8 @@ export interface Profile {
   headline: LocalizedText;
   /** A few sentences about the owner's work. */
   bio: LocalizedText;
-  /** Technologies the owner works with. */
-  skills: readonly string[];
+  /** Technologies the owner works with, grouped. */
+  skills: readonly SkillGroup[];
   /** Main links (profiles, contact). */
   links: readonly ProfileLink[];
   /** Featured projects. */

@@ -22,12 +22,19 @@ describe('PROFILE', () => {
     const texts = [
       PROFILE.headline,
       PROFILE.bio,
+      ...PROFILE.skills.map(group => group.title),
       ...PROFILE.projects.map(project => project.description),
     ];
 
     for (const text of texts) {
       expect(text.en.trim()).not.toBe('');
       expect(text.es.trim()).not.toBe('');
+    }
+  });
+
+  it('[SUCCESS] every skill group lists at least one skill', () => {
+    for (const group of PROFILE.skills) {
+      expect(group.skills.length, group.title.en).toBeGreaterThan(0);
     }
   });
 
