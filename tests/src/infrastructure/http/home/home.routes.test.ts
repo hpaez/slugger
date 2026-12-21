@@ -19,11 +19,12 @@ const PUBLIC_DIR = join(
  * Requests the personal page.
  *
  * @param headers - Request headers, such as the browser's languages.
+ * @param query - Query string, e.g. `?lang=en`.
  * @returns The response.
  */
-function getHome(headers: Record<string, string> = {}) {
+function getHome(headers: Record<string, string> = {}, query = '') {
   return createApp().request(
-    'https://hpaez.link/',
+    `https://hpaez.link/${query}`,
     { headers },
     { DB: createTestD1() },
   );
@@ -53,25 +54,48 @@ describe('GET /', () => {
     }
   });
 
-  it('[SUCCESS] shows the profile in English by default', async () => {
-    const res = await getHome();
+  it.each(['', '?lang=fr', '?lang=EN'])(
+    '[ERROR] falls back to Spanish for "%s"',
+    async query => {
+      const html = await (await getHome({}, query)).text();
+
+      expect(html).toContain('<html lang="es">');
+      expect(html).toContain(PROFILE.headline.es);
+    },
+  );
+
+  it('[SUCCESS] shows the profile in Spanish by default, whatever the browser asks', async () => {
+    const res = await getHome({ 'Accept-Language': 'en-US,en;q=0.9' });
     const html = await res.text();
 
     expect(res.status).toBe(200);
-    expect(html).toContain('<html lang="en">');
-    expect(html).toContain(PROFILE.name);
-    expect(html).toContain(PROFILE.headline.en);
-    expect(html).toContain('Projects');
-  });
-
-  it('[SUCCESS] follows the browser language', async () => {
-    const html = await (
-      await getHome({ 'Accept-Language': 'es-CL,es;q=0.9,en;q=0.8' })
-    ).text();
-
     expect(html).toContain('<html lang="es">');
+    expect(html).toContain(PROFILE.name);
     expect(html).toContain(PROFILE.headline.es);
     expect(html).toContain('Proyectos');
+  });
+
+  it('[SUCCESS] shows English with ?lang=en', async () => {
+    const html = await (await getHome({}, '?lang=en')).text();
+
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain(PROFILE.headline.en);
+    expect(html).toContain('Projects');
+    expect(html).toContain(
+      '<link rel="canonical" href="https://hpaez.link/?lang=en"/>',
+    );
+  });
+
+  it('[SUCCESS] the footer switch lists ES first, links both and marks the current one', async () => {
+    const html = await (await getHome()).text();
+
+    expect(html).toMatch(
+      /<a href="\/" hreflang="es" lang="es" aria-current="true">ES<\/a>/,
+    );
+    expect(html).toMatch(
+      /<a href="\/\?lang=en" hreflang="en" lang="en">EN<\/a>/,
+    );
+    expect(html.indexOf('>ES</a>')).toBeLessThan(html.indexOf('>EN</a>'));
   });
 
   it('[SUCCESS] links every entry through a short link on this host', async () => {
@@ -83,10 +107,10 @@ describe('GET /', () => {
     }
   });
 
-  it('[SUCCESS] can be cached briefly and varies by language', async () => {
+  it('[SUCCESS] can be cached briefly, one URL per language', async () => {
     const res = await getHome();
 
     expect(res.headers.get('cache-control')).toBe('public, max-age=300');
-    expect(res.headers.get('vary')).toContain('Accept-Language');
+    expect(res.headers.get('vary') ?? '').not.toContain('Accept-Language');
   });
 });

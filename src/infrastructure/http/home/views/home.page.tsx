@@ -1,5 +1,6 @@
 import { raw } from 'hono/html';
 import type { Profile } from '../../../../config/types/profile.types';
+import { LOCALES } from '../../../i18n/locale-negotiation';
 import type { Locale, Translator } from '../../../i18n/types/i18n.types';
 import { ArrowIcon, Icon } from './icons';
 
@@ -9,6 +10,8 @@ export interface HomePageProps {
   profile: Profile;
   /** Language of the page. */
   locale: Locale;
+  /** Language served at `/`; the others add `?lang=`. */
+  defaultLocale: Locale;
   /** Translator bound to that language. */
   t: Translator;
   /** Host of this site, e.g. `hpaez.link`, shown in every short link. */
@@ -22,7 +25,19 @@ export interface HomePageProps {
  * @param props - See {@link HomePageProps}.
  * @returns The full HTML document.
  */
-export function HomePage({ profile, locale, t, host }: HomePageProps) {
+export function HomePage({
+  profile,
+  locale,
+  defaultLocale,
+  t,
+  host,
+}: HomePageProps) {
+  const locales = [
+    defaultLocale,
+    ...LOCALES.filter(code => code !== defaultLocale),
+  ];
+  const pathFor = (code: Locale) =>
+    code === defaultLocale ? '/' : `/?lang=${code}`;
   const headline = profile.headline[locale];
   const bio = profile.bio[locale];
   return (
@@ -38,7 +53,18 @@ export function HomePage({ profile, locale, t, host }: HomePageProps) {
           <meta property="og:type" content="profile" />
           <meta property="og:title" content={profile.name} />
           <meta property="og:description" content={bio} />
-          <meta property="og:url" content={`https://${host}/`} />
+          <meta
+            property="og:url"
+            content={`https://${host}${pathFor(locale)}`}
+          />
+          <link rel="canonical" href={`https://${host}${pathFor(locale)}`} />
+          {LOCALES.map(code => (
+            <link
+              rel="alternate"
+              hreflang={code}
+              href={`https://${host}${pathFor(code)}`}
+            />
+          ))}
           <link rel="icon" href="/favicon.ico" sizes="48x48" />
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -103,6 +129,18 @@ export function HomePage({ profile, locale, t, host }: HomePageProps) {
           <footer class="footer">
             <img src="/favicon.svg" alt="" width="20" height="20" />
             <span>{t('home.builtWith', { app: t('app.name') })}</span>
+            <nav class="language" aria-label={t('home.language')}>
+              {locales.map(code => (
+                <a
+                  href={pathFor(code)}
+                  hreflang={code}
+                  lang={code}
+                  aria-current={code === locale ? 'true' : undefined}
+                >
+                  {code.toUpperCase()}
+                </a>
+              ))}
+            </nav>
           </footer>
         </body>
       </html>

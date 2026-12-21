@@ -249,6 +249,30 @@ h2 {
   font-size: 13px;
 }
 
+.language {
+  display: flex;
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border-strong);
+  gap: 2px;
+}
+
+.language a {
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+.language a:hover {
+  color: var(--text);
+}
+
+.language a[aria-current='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .footer img {
   border-radius: 5px;
 }
