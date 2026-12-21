@@ -2,7 +2,7 @@ import type { Messages } from '../types/i18n.types';
 
 /** Spanish messages. */
 export const es: Messages = {
-  'app.name': 'slugger',
+  'app.name': 'Slugger',
 
   'home.skills': 'Con qué trabajo',
   'home.links': 'Enlaces',

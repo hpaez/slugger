@@ -1,6 +1,6 @@
 # Architecture
 
-This document explains how slugger is built: the moving parts, how a request flows through
+This document explains how Slugger is built: the moving parts, how a request flows through
 them, how data is stored, and why the main design decisions were made. It describes the
 current code and marks parts that are planned but not built yet; see the
 [roadmap](ROADMAP.md) for their status.
@@ -26,7 +26,7 @@ current code and marks parts that are planned but not built yet; see the
 
 ## Overview
 
-slugger is a single [Cloudflare Worker](https://developers.cloudflare.com/workers/) written in
+Slugger is a single [Cloudflare Worker](https://developers.cloudflare.com/workers/) written in
 TypeScript, organized as a **hexagonal architecture** (ports and adapters) following clean
 architecture's dependency rule: business rules sit in the center and know nothing about HTTP,
 Hono, D1 or Cloudflare; everything technical plugs in from the outside through interfaces.

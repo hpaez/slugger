@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔗 slugger
+# 🔗 Slugger
 
 **A self-hosted URL shortener with click analytics, in English and Spanish**
 
