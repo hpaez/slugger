@@ -5,6 +5,17 @@ here. The admin panel shows the version in its footer. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-21
+
+### Added
+
+- Personal page: Spanish by default, with an ES/EN switch in the footer; English lives at
+  `/?lang=en`.
+
+### Changed
+
+- Personal page: MasterPlagas is written as one word, and the X link reads "X / Twitter".
+
 ## [1.2.1] - 2026-12-21
 
 ### Changed
