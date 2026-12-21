@@ -4,6 +4,11 @@ import type { Messages } from '../types/i18n.types';
 export const es: Messages = {
   'app.name': 'slugger',
 
+  'home.skills': 'Con qué trabajo',
+  'home.links': 'Enlaces',
+  'home.projects': 'Proyectos',
+  'home.builtWith': 'Enlaces cortos con {app}',
+
   'nav.label': 'Navegación principal',
   'nav.links': 'Enlaces',
   'nav.skipToContent': 'Saltar al contenido',

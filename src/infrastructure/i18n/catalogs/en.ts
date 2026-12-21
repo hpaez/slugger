@@ -5,6 +5,11 @@
 export const en = {
   'app.name': 'slugger',
 
+  'home.skills': 'What I work with',
+  'home.links': 'Links',
+  'home.projects': 'Projects',
+  'home.builtWith': 'Short links by {app}',
+
   'nav.label': 'Main navigation',
   'nav.links': 'Links',
   'nav.skipToContent': 'Skip to content',
