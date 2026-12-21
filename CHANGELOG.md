@@ -5,6 +5,13 @@ here. The admin panel shows the version in its footer. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-21
+
+### Added
+
+- Logo: two chain links, used as the favicon, the Apple touch icon and the admin panel's
+  brand mark.
+
 ## [1.0.0] - 2026-12-21
 
 First stable version, live on hpaez.link.

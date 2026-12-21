@@ -30,6 +30,9 @@ export function Layout({
           <meta name="robots" content="noindex, nofollow" />
           <meta name="color-scheme" content="light dark" />
           <title>{`${title} · ${t('app.name')}`}</title>
+          <link rel="icon" href="/favicon.ico" sizes="48x48" />
+          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           <link rel="stylesheet" href="/admin/assets/styles.css" />
           <script src="/admin/assets/theme.js"></script>
           <script src="/admin/assets/admin.js" defer></script>
@@ -41,9 +44,13 @@ export function Layout({
           <header class="topbar">
             <div class="topbar-inner">
               <a class="brand" href="/admin">
-                <span class="brand-mark" aria-hidden="true">
-                  /s
-                </span>
+                <img
+                  class="brand-mark"
+                  src="/favicon.svg"
+                  alt=""
+                  width="28"
+                  height="28"
+                />
                 <span class="brand-name">{t('app.name')}</span>
               </a>
               <nav class="nav" aria-label={t('nav.label')}>
