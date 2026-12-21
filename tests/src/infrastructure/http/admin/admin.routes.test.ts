@@ -36,7 +36,7 @@ describe('GET /admin', () => {
     expect(res.headers.get('content-type')).toContain('text/html');
     expect(html).toMatch(/^<!DOCTYPE html><html lang="en">/);
     expect(html).toContain('No links yet');
-    expect(html).toContain('<title>Links · slugger</title>');
+    expect(html).toContain('<title>Links · Slugger</title>');
     expect(html).toContain('Signed in as developer@localhost');
     expect(html).toContain('href="/cdn-cgi/access/logout"');
   });

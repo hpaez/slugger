@@ -3,7 +3,7 @@
  * the same keys, which the `Messages` type enforces. Placeholders use `{name}`.
  */
 export const en = {
-  'app.name': 'slugger',
+  'app.name': 'Slugger',
 
   'home.skills': 'What I work with',
   'home.links': 'Links',
