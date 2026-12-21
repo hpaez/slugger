@@ -37,35 +37,19 @@ export const PROFILE: Profile = {
   ],
   projects: [
     {
-      slug: 'quiltro-bot',
-      name: 'Quiltro',
-      description: {
-        en: 'Multipurpose Discord bot in TypeScript: music, Valorant and CS2 stats and Chilean utilities, in English and Spanish.',
-        es: 'Bot de Discord multipropósito en TypeScript: música, estadísticas de Valorant y CS2 y utilidades chilenas, en español e inglés.',
-      },
-    },
-    {
-      slug: 'nolva',
-      name: 'Nolva',
-      description: {
-        en: 'Document scanner for Android and iOS, with a shared Rust core: page detection, filters and PDF and Word export.',
-        es: 'Escáner de documentos para Android e iOS con un núcleo compartido en Rust: detección de páginas, filtros y exportación a PDF y Word.',
-      },
-    },
-    {
-      slug: 'sorteos',
-      name: 'Sorteos by BS97',
-      description: {
-        en: 'Windows desktop app in Rust that runs fair giveaways in Twitch chat.',
-        es: 'App de escritorio para Windows, en Rust, que hace sorteos justos en el chat de Twitch.',
-      },
-    },
-    {
       slug: 'ok-ship',
-      name: 'Ok Ship',
+      name: 'Ok-Ship',
       description: {
         en: 'Website for a naval engineering and maritime consulting firm, with a client portal where shipowners keep their fleet documents in folders. Built with Setinfo.',
         es: 'Sitio web de una consultora de ingeniería naval y gestión marítima, con un portal donde cada cliente consulta los documentos de su flota. Hecho con Setinfo.',
+      },
+    },
+    {
+      slug: 'masterplagas',
+      name: 'Master Plagas',
+      description: {
+        en: 'Website and admin panel for a pest control company, with service pages and quote requests. Built with Setinfo.',
+        es: 'Sitio web y panel de administración para una empresa de control de plagas, con servicios y solicitudes de presupuesto. Hecho con Setinfo.',
       },
     },
     {
@@ -77,11 +61,27 @@ export const PROFILE: Profile = {
       },
     },
     {
-      slug: 'masterplagas',
-      name: 'Master Plagas',
+      slug: 'quiltro-bot',
+      name: 'Quiltro',
       description: {
-        en: 'Website and admin panel for a pest control company, with service pages and quote requests. Built with Setinfo.',
-        es: 'Sitio web y panel de administración para una empresa de control de plagas, con servicios y solicitudes de presupuesto. Hecho con Setinfo.',
+        en: 'Multipurpose Discord bot in TypeScript: music, Valorant and CS2 stats and Chilean utilities, in English and Spanish.',
+        es: 'Bot de Discord multipropósito en TypeScript: música, estadísticas de Valorant y CS2 y utilidades chilenas, en español e inglés.',
+      },
+    },
+    {
+      slug: 'sorteos',
+      name: 'Sorteos by BS97',
+      description: {
+        en: 'Windows desktop app in Rust that runs fair giveaways in Twitch chat.',
+        es: 'App de escritorio para Windows, en Rust, que hace sorteos justos en el chat de Twitch.',
+      },
+    },
+    {
+      slug: 'nolva',
+      name: 'Nolva',
+      description: {
+        en: 'Document scanner for Android and iOS, with a shared Rust core: page detection, filters and PDF and Word export.',
+        es: 'Escáner de documentos para Android e iOS con un núcleo compartido en Rust: detección de páginas, filtros y exportación a PDF y Word.',
       },
     },
   ],

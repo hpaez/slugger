@@ -5,12 +5,19 @@ here. The admin panel shows the version in its footer. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [1.2.1] - 2026-12-21
+## [1.2.2] - 2026-12-21
 
 ### Changed
 
 - The app is named "Slugger", with a capital S, in the admin panel, the browser tab and the
   personal page.
+
+## [1.2.1] - 2026-12-21
+
+### Changed
+
+- Personal page: the Ok-Ship project is spelled with its hyphen, and the projects are
+  listed as Ok-Ship, Master Plagas, Tololo, Quiltro, Sorteos by BS97 and Nolva.
 
 ## [1.2.0] - 2026-12-21
 
