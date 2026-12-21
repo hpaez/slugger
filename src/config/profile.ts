@@ -1,0 +1,88 @@
+import type { Profile } from './types/profile.types';
+
+/**
+ * The site owner's personal page, served at `/`. Links go through short links on this site
+ * (create each slug in the admin panel), so the page's clicks show up in the analytics.
+ */
+export const PROFILE: Profile = {
+  name: 'Hugo Páez',
+  initials: 'HP',
+  headline: {
+    en: 'Backend Software Engineer at MACH · Chile',
+    es: 'Software Engineer Backend en MACH · Chile',
+  },
+  bio: {
+    en: 'I work on backend services at MACH, and on my own projects I build products end to end: TypeScript and Rust backends, native Android and iOS apps, Windows desktop apps and services on the cloud. I care about clean architecture, tests and open source.',
+    es: 'Trabajo en servicios backend en MACH, y en mis proyectos construyo productos de punta a punta: backends en TypeScript y Rust, apps nativas para Android e iOS, apps de escritorio para Windows y servicios en la nube. Me importan la arquitectura limpia, las pruebas y el código abierto.',
+  },
+  skills: [
+    'TypeScript',
+    'Node.js',
+    'Rust',
+    'Kotlin',
+    'Swift',
+    'Python',
+    'Go',
+    'PHP',
+    'Java',
+    'Cloudflare Workers',
+    'AWS',
+  ],
+  links: [
+    { slug: 'github', label: 'GitHub', icon: 'github' },
+    { slug: 'linkedin', label: 'LinkedIn', icon: 'linkedin' },
+    { slug: 'twitter', label: 'X', icon: 'x' },
+    { slug: 'instagram', label: 'Instagram', icon: 'instagram' },
+    { slug: 'facebook', label: 'Facebook', icon: 'facebook' },
+  ],
+  projects: [
+    {
+      slug: 'quiltro-bot',
+      name: 'Quiltro',
+      description: {
+        en: 'Multipurpose Discord bot in TypeScript: music, Valorant and CS2 stats and Chilean utilities, in English and Spanish.',
+        es: 'Bot de Discord multipropósito en TypeScript: música, estadísticas de Valorant y CS2 y utilidades chilenas, en español e inglés.',
+      },
+    },
+    {
+      slug: 'nolva',
+      name: 'Nolva',
+      description: {
+        en: 'Document scanner for Android and iOS, with a shared Rust core: page detection, filters and PDF and Word export.',
+        es: 'Escáner de documentos para Android e iOS con un núcleo compartido en Rust: detección de páginas, filtros y exportación a PDF y Word.',
+      },
+    },
+    {
+      slug: 'sorteos',
+      name: 'Sorteos by BS97',
+      description: {
+        en: 'Windows desktop app in Rust that runs fair giveaways in Twitch chat.',
+        es: 'App de escritorio para Windows, en Rust, que hace sorteos justos en el chat de Twitch.',
+      },
+    },
+    {
+      slug: 'ok-ship',
+      name: 'Ok Ship',
+      description: {
+        en: 'Website for a naval engineering and maritime consulting firm, with a client portal where shipowners keep their fleet documents in folders. Built with Setinfo.',
+        es: 'Sitio web de una consultora de ingeniería naval y gestión marítima, con un portal donde cada cliente consulta los documentos de su flota. Hecho con Setinfo.',
+      },
+    },
+    {
+      slug: 'tololo',
+      name: 'Tololo',
+      description: {
+        en: 'Website for a restaurant group with three venues, with menus, opening hours and bookings. Built with Setinfo.',
+        es: 'Sitio web de un grupo de restaurantes con tres locales, con cartas, horarios y reservas. Hecho con Setinfo.',
+      },
+    },
+    {
+      slug: 'masterplagas',
+      name: 'Master Plagas',
+      description: {
+        en: 'Website and admin panel for a pest control company, with service pages and quote requests. Built with Setinfo.',
+        es: 'Sitio web y panel de administración para una empresa de control de plagas, con servicios y solicitudes de presupuesto. Hecho con Setinfo.',
+      },
+    },
+  ],
+};

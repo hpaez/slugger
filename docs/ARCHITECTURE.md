@@ -16,6 +16,7 @@ current code and marks parts that are planned but not built yet; see the
 - [Click capture](#click-capture)
 - [Analytics](#analytics)
 - [Admin panel](#admin-panel)
+- [Personal page](#personal-page)
 - [Configuration](#configuration)
 - [Local development](#local-development)
 - [Testing](#testing)
@@ -128,32 +129,33 @@ sequenceDiagram
 
 ## Components
 
-| Component                                        | Location                                        | Role                                                                  |
-| ------------------------------------------------ | ----------------------------------------------- | --------------------------------------------------------------------- |
-| `Slug`                                           | `domain/link/slug.ts`                           | Value object: format rules, reserved words, case-insensitive equality |
-| `DestinationUrl`                                 | `domain/link/destination-url.ts`                | Value object: absolute http(s) URLs only                              |
-| `Link`                                           | `domain/link/link.ts`                           | Entity: redirect rules (`canRedirectAt`, `isExpiredAt`, `statusAt`)   |
-| `Click`                                          | `domain/click/types/click.types.ts`             | A visit with geo, network, source, client and privacy groups          |
-| Referrer classifier                              | `domain/click/referrer-classifier.ts`           | Referrer host and traffic type (direct, social, search, email, other) |
-| Client detection                                 | `domain/click/client-detection.ts`              | Bot detection, in-app browsers, preferred language                    |
-| `LinkRepository`, `ClickRepository`              | `domain/*/*.repository.ts`                      | Ports: storage                                                        |
-| `Clock`, `UserAgentParser`, `VisitorIdGenerator` | `application/ports/`                            | Ports: technical services                                             |
-| `ResolveRedirectUseCase`                         | `application/link/resolve-redirect.use-case.ts` | Finds where a slug redirects right now                                |
-| `RecordClickUseCase`                             | `application/click/record-click.use-case.ts`    | Builds a click from request data and stores it                        |
-| `ListLinksUseCase`, `LinkListQuery`              | `application/link/`, `application/ports/`       | Admin list: defaults, status, and the read-model port it queries      |
-| Link management use cases                        | `application/link/`                             | Get, create, update, pause or resume, and delete a link               |
-| Time windows and periods                         | `domain/analytics/`                             | The ten windows, the period picked on the link page and its range     |
-| `GetLinkAnalyticsUseCase`, `ClickCountQuery`     | `application/analytics/`, `application/ports/`  | A link's clicks in a period, through the count read-model port        |
-| `SlugGenerator`, `RandomSlugGenerator`           | `application/ports/`, `infrastructure/crypto/`  | Port and adapter: random 7-character slugs without look-alikes        |
-| `AuthenticateAdminUseCase`                       | `application/admin/`                            | Who is signed in, through the `AccessTokenVerifier` port              |
-| D1 repositories and queries                      | `infrastructure/persistence/d1/`                | Adapters: SQL and row mapping                                         |
-| Access token verifiers                           | `infrastructure/auth/`                          | Adapters: jose JWT checks, plus fail-closed and local-only variants   |
-| `UaParserJsUserAgentParser`                      | `infrastructure/user-agent/`                    | Adapter: ua-parser-js 1.x                                             |
-| `Sha256VisitorIdGenerator`                       | `infrastructure/crypto/`                        | Adapter: salted SHA-256 with Web Crypto                               |
-| `SystemClock`                                    | `infrastructure/clock/`                         | Adapter: wall clock                                                   |
-| HTTP adapter                                     | `infrastructure/http/`                          | Hono app, routes, `Request` to `ClickRequestContext` translation      |
-| Composition root                                 | `config/container.ts`                           | Chooses the adapter for each port                                     |
-| Admin panel                                      | `infrastructure/http/admin/`, `i18n/`           | Panel routes, middleware, JSX pages and translations                  |
+| Component                                        | Location                                         | Role                                                                  |
+| ------------------------------------------------ | ------------------------------------------------ | --------------------------------------------------------------------- |
+| `Slug`                                           | `domain/link/slug.ts`                            | Value object: format rules, reserved words, case-insensitive equality |
+| `DestinationUrl`                                 | `domain/link/destination-url.ts`                 | Value object: absolute http(s) URLs only                              |
+| `Link`                                           | `domain/link/link.ts`                            | Entity: redirect rules (`canRedirectAt`, `isExpiredAt`, `statusAt`)   |
+| `Click`                                          | `domain/click/types/click.types.ts`              | A visit with geo, network, source, client and privacy groups          |
+| Referrer classifier                              | `domain/click/referrer-classifier.ts`            | Referrer host and traffic type (direct, social, search, email, other) |
+| Client detection                                 | `domain/click/client-detection.ts`               | Bot detection, in-app browsers, preferred language                    |
+| `LinkRepository`, `ClickRepository`              | `domain/*/*.repository.ts`                       | Ports: storage                                                        |
+| `Clock`, `UserAgentParser`, `VisitorIdGenerator` | `application/ports/`                             | Ports: technical services                                             |
+| `ResolveRedirectUseCase`                         | `application/link/resolve-redirect.use-case.ts`  | Finds where a slug redirects right now                                |
+| `RecordClickUseCase`                             | `application/click/record-click.use-case.ts`     | Builds a click from request data and stores it                        |
+| `ListLinksUseCase`, `LinkListQuery`              | `application/link/`, `application/ports/`        | Admin list: defaults, status, and the read-model port it queries      |
+| Link management use cases                        | `application/link/`                              | Get, create, update, pause or resume, and delete a link               |
+| Time windows and periods                         | `domain/analytics/`                              | The ten windows, the period picked on the link page and its range     |
+| `GetLinkAnalyticsUseCase`, `ClickCountQuery`     | `application/analytics/`, `application/ports/`   | A link's clicks in a period, through the count read-model port        |
+| `SlugGenerator`, `RandomSlugGenerator`           | `application/ports/`, `infrastructure/crypto/`   | Port and adapter: random 7-character slugs without look-alikes        |
+| `AuthenticateAdminUseCase`                       | `application/admin/`                             | Who is signed in, through the `AccessTokenVerifier` port              |
+| D1 repositories and queries                      | `infrastructure/persistence/d1/`                 | Adapters: SQL and row mapping                                         |
+| Access token verifiers                           | `infrastructure/auth/`                           | Adapters: jose JWT checks, plus fail-closed and local-only variants   |
+| `UaParserJsUserAgentParser`                      | `infrastructure/user-agent/`                     | Adapter: ua-parser-js 1.x                                             |
+| `Sha256VisitorIdGenerator`                       | `infrastructure/crypto/`                         | Adapter: salted SHA-256 with Web Crypto                               |
+| `SystemClock`                                    | `infrastructure/clock/`                          | Adapter: wall clock                                                   |
+| HTTP adapter                                     | `infrastructure/http/`                           | Hono app, routes, `Request` to `ClickRequestContext` translation      |
+| Composition root                                 | `config/container.ts`                            | Chooses the adapter for each port                                     |
+| Admin panel                                      | `infrastructure/http/admin/`, `i18n/`            | Panel routes, middleware, JSX pages and translations                  |
+| Personal page                                    | `infrastructure/http/home/`, `config/profile.ts` | The owner's links page at `/`, from the profile in the config         |
 
 ## Project structure
 
@@ -181,13 +183,14 @@ sequenceDiagram
 │   │   └── click/                    # RecordClickUseCase and its input types
 │   ├── infrastructure/               # Adapters to the outside world
 │   │   ├── http/                     # Hono app, routes, request translation
-│   │   │   └── admin/                # Panel routes, middleware and JSX views
+│   │   │   ├── admin/                # Panel routes, middleware and JSX views
+│   │   │   └── home/                 # Personal page at / and its JSX view
 │   │   ├── i18n/                     # Message catalogs, language negotiation, dates and time zones
 │   │   ├── persistence/d1/           # D1 repositories and row types
 │   │   ├── user-agent/               # ua-parser-js adapter
 │   │   ├── crypto/                   # Visitor ID hashing, random slugs
 │   │   └── clock/                    # System clock
-│   ├── config/                       # Composition root and Env type
+│   ├── config/                       # Composition root, Env type and the owner's profile
 │   └── index.ts                      # Worker entry point
 ├── tests/
 │   ├── src/                          # Mirrors src/, one test file per source file
@@ -445,6 +448,19 @@ flowchart LR
   the panel rather than opening it. `ADMIN_AUTH=disabled` skips sign-in for local
   development, and the middleware honors it only for `localhost`, `127.0.0.1` and `[::1]`.
   The signed-in email and a sign-out link (`/cdn-cgi/access/logout`) are shown in the footer.
+
+## Personal page
+
+`GET /` renders the owner's page (name, headline, bio, skills, links and featured projects)
+from `PROFILE` in `src/config/profile.ts`, in English or Spanish by `Accept-Language`. Every
+link points at a short link on the same host (`/github`, `/nolva`), so the destinations live
+in the database and each visit is recorded and shows in the panel like any other click; the
+slugs have to be created in the panel. The page runs no scripts: its policy is
+`default-src 'none'` plus same-origin styles and images, the theme follows
+`prefers-color-scheme`, and the response is cacheable for five minutes, varying by language.
+The stylesheet is `public/assets/home.css`; `assets` is a reserved slug, and the icons at the
+root (`/favicon.svg`, `/favicon.ico`, `/apple-touch-icon.png`) contain a dot, which slugs
+cannot.
 
 ## Configuration
 

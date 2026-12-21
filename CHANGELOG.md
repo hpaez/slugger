@@ -5,6 +5,14 @@ here. The admin panel shows the version in its footer. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-21
+
+### Added
+
+- Personal page at the root of the domain: name, headline, bio, skills, links and featured
+  projects, in English or Spanish, with every link going through a short link so visits are
+  counted.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added

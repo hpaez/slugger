@@ -42,6 +42,9 @@ every link, all on Cloudflare's free tier.
 - 📈 **Statistics page**: clicks and unique visitors, clicks over time, top countries, cities,
   referrers, browsers, operating systems, devices and languages, the latest clicks, and a CSV
   export of every click.
+- 🙋 **Personal page**: the domain's root (`https://hpaez.link/`) is a links page about the
+  owner, set in `src/config/profile.ts`. Its links are short links too, so every visit is
+  counted.
 - 🗂️ **Admin panel**: list, search, create, edit, pause and delete links, with a 30-day
   sparkline per link and copy buttons.
 - 🔐 **Signed in with [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/)**:
