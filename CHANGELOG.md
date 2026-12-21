@@ -11,7 +11,7 @@ here. The admin panel shows the version in its footer. The format follows
 
 - Personal page: new bio in Hugo's words, with technical terms kept in English.
 - Personal page: "What I work with" is grouped into languages, backend, frontend, mobile and
-  desktop, data, and cloud and DevOps, drawn from his own and Setinfo's projects.
+  desktop, databases, and cloud and DevOps, drawn from his own and Setinfo's projects.
 
 ## [1.3.2] - 2026-12-21
 

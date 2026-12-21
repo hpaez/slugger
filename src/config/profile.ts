@@ -32,26 +32,11 @@ export const PROFILE: Profile = {
     },
     {
       title: { en: 'Backend', es: 'Backend' },
-      skills: [
-        'Node.js',
-        'Hono',
-        'FastAPI',
-        'CodeIgniter',
-        'Laravel / Lumen',
-        'REST APIs',
-        'Microservices',
-      ],
+      skills: ['Node.js', 'Hono', 'FastAPI', 'CodeIgniter', 'Laravel / Lumen'],
     },
     {
       title: { en: 'Frontend', es: 'Frontend' },
-      skills: [
-        'React',
-        'Next.js',
-        'Astro',
-        'Vite',
-        'Tailwind CSS',
-        'shadcn/ui',
-      ],
+      skills: ['React', 'Next.js', 'Astro', 'Vite', 'Tailwind CSS'],
     },
     {
       title: { en: 'Mobile and desktop', es: 'Mobile y desktop' },
@@ -65,19 +50,12 @@ export const PROFILE: Profile = {
       ],
     },
     {
-      title: { en: 'Data', es: 'Datos' },
-      skills: ['MySQL / MariaDB', 'SQLite', 'Cloudflare D1'],
+      title: { en: 'Databases', es: 'Bases de datos' },
+      skills: ['MySQL / MariaDB', 'MongoDB', 'SQLite', 'Cloudflare D1'],
     },
     {
       title: { en: 'Cloud and DevOps', es: 'Cloud y DevOps' },
-      skills: [
-        'AWS Lambda',
-        'API Gateway',
-        'Cloudflare Workers',
-        'VPS',
-        'Docker',
-        'GitHub Actions',
-      ],
+      skills: ['AWS', 'Cloudflare Workers', 'VPS', 'Docker', 'GitHub Actions'],
     },
   ],
   links: [
