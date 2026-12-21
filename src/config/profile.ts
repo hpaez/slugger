@@ -62,7 +62,7 @@ export const PROFILE: Profile = {
     },
     {
       slug: 'ok-ship',
-      name: 'Ok Ship',
+      name: 'Ok-Ship',
       description: {
         en: 'Website for a naval engineering and maritime consulting firm, with a client portal where shipowners keep their fleet documents in folders. Built with Setinfo.',
         es: 'Sitio web de una consultora de ingeniería naval y gestión marítima, con un portal donde cada cliente consulta los documentos de su flota. Hecho con Setinfo.',

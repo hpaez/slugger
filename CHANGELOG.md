@@ -5,6 +5,12 @@ here. The admin panel shows the version in its footer. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-21
+
+### Changed
+
+- Personal page: the Ok-Ship project is spelled with its hyphen.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
