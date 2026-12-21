@@ -20,7 +20,9 @@ the conventions the code follows, and how to get a change merged.
 1. Fork the repository and clone your fork.
 2. Use the Node.js active LTS pinned in `.node-version` (26). With [mise](https://mise.jdx.dev/),
    `mise install` sets it up.
-3. Install dependencies: `npm ci`.
+3. Install dependencies: `npm ci`. npm blocks the install scripts of every dependency except
+   those listed under `allowScripts` in `package.json` (today `esbuild` and `workerd`). If a new
+   dependency needs one, review the script and approve it with `npm install-scripts approve <pkg>`.
 4. Start the Worker locally: `npm run dev` (or `docker compose up --build`).
 5. Before pushing, run the same checks as CI: `npm run check` (or `mise run check`).
 

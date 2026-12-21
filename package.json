@@ -1,6 +1,6 @@
 {
   "name": "slugger",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Self-hosted URL shortener with an admin panel and per-link click analytics, built on Cloudflare Workers and D1.",
   "scripts": {
     "dev": "npm run db:migrate:local && wrangler dev",
@@ -54,5 +54,9 @@
   "type": "module",
   "engines": {
     "node": ">=26"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "workerd": true
   }
 }
