@@ -12,6 +12,17 @@ here. The admin panel shows the version in its footer. The format follows
 - The app is named "Slugger", with a capital S, in the admin panel, the browser tab and the
   personal page.
 
+## [1.3.0] - 2026-12-21
+
+### Added
+
+- Personal page: Spanish by default, with an ES/EN switch in the footer; English lives at
+  `/?lang=en`.
+
+### Changed
+
+- Personal page: MasterPlagas is written as one word, and the X link reads "X / Twitter".
+
 ## [1.2.1] - 2026-12-21
 
 ### Changed
