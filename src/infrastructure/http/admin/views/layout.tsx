@@ -1,12 +1,10 @@
 import { raw } from 'hono/html';
+import { APP_VERSION } from '../../../../config/app-version';
 import { LOCALES } from '../../../i18n/locale-negotiation';
 import type { LayoutProps } from '../types/admin.types';
 
 /** Cloudflare Access endpoint that ends the session for every application of the team. */
 export const SIGN_OUT_PATH = '/cdn-cgi/access/logout';
-
-/** Version shown in the footer. */
-export const APP_VERSION = '0.1.0';
 
 /**
  * Shared admin page shell: header with navigation, theme and language controls, and footer.

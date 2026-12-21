@@ -9,7 +9,7 @@ const ALLOWED: Record<string, readonly string[]> = {
   domain: ['domain'],
   application: ['domain', 'application'],
   infrastructure: ['domain', 'application', 'infrastructure', 'config'],
-  config: ['domain', 'application', 'infrastructure', 'config'],
+  config: ['domain', 'application', 'infrastructure', 'config', 'package.json'],
 };
 
 /** Packages that tie code to a runtime or vendor, forbidden in the inner layers. */
@@ -44,6 +44,10 @@ function layerOf(file: string, specifier: string): string {
   const target = relative(SRC_DIR, join(SRC_DIR, file, '..', specifier))
     .split('\\')
     .join('/');
+  // The project manifest sits outside src/; only the composition root reads it, for the version.
+  if (target === '../package.json') {
+    return 'package.json';
+  }
   return target.split('/')[0] ?? '';
 }
 
