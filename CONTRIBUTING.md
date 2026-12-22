@@ -77,7 +77,8 @@ its footer. `package.json` is the only place it is written:
 2. Add a line for it at the top of [CHANGELOG.md](CHANGELOG.md).
 
 The **Quality Checks** workflow fails when a pull request leaves the version as it is on
-`main`. Pull requests that only change Markdown files need no new version.
+`main`. Pull requests that only change Markdown files need no new version, and those of
+Dependabot get theirs from the **Dependabot version** workflow.
 
 ## Pull requests
 

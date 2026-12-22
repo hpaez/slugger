@@ -5,6 +5,12 @@ here. The admin panel shows the version in its footer. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.5] - 2026-12-22
+
+### Changed
+
+- Dependabot pull requests raise the version and add their changelog entry by themselves.
+
 ## [1.3.4] - 2026-12-22
 
 ### Changed
