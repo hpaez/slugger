@@ -163,6 +163,7 @@ sequenceDiagram
 .
 ├── .github/
 │   ├── actions/                      # Shared CI steps (install dependencies)
+│   ├── scripts/                      # Scripts the workflows run
 │   ├── workflows/                    # Quality checks and security scans
 │   └── dependabot.yml                # Automated dependency updates
 ├── docs/
@@ -517,7 +518,8 @@ at any time: it replaces only the sample links.
   tests with coverage; and a dry-run build plus a production dependency audit, on every pull
   request. `security.yml` scans the whole history for secrets (gitleaks) and lints and audits
   the workflows (actionlint, zizmor). Dependabot keeps npm packages, actions, the Docker base
-  image and CI tools up to date.
+  image and CI tools up to date, and `dependabot-version.yml` adds the version and the
+  changelog entry to its pull requests.
 - The repository uses SHA-256 object IDs, which `actions/checkout` does not support, so the
   workflows fetch the commit with plain `git`.
 - **Node.js** follows the current active LTS (26), pinned in `.node-version`, `mise.toml`, the

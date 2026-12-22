@@ -1,0 +1,88 @@
+name: Dependabot version
+
+# Every pull request must raise the version (CONTRIBUTING.md, "Versions"), which Dependabot
+# cannot do. This adds the version and the changelog entry to its pull requests.
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: dependabot-version-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  raise:
+    name: Raise the version
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # Commit to the branch of the pull request.
+      actions: write # Start the checks on that commit.
+      pull-requests: read # Read what Dependabot updated from its commit message.
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout does not
+      # support, so the commit is fetched with plain git. The token is passed as a
+      # one-off header and never stored in the git config.
+      - name: Checkout Repository
+        run: |
+          git init --quiet --object-format=sha256 .
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch --quiet --depth 1 "https://github.com/${REPOSITORY}.git" "$BASE_SHA" "$HEAD_SHA"
+          git checkout --quiet --detach "$HEAD_SHA"
+
+      - name: Raise the version and update the changelog
+        id: raise
+        run: |
+          base="$(git show "${BASE_SHA}:package.json" | jq -r .version)"
+          head="$(jq -r .version package.json)"
+          newest="$(printf '%s\n%s\n' "$base" "$head" | sort -V | tail -n 1)"
+          if [ "$head" != "$base" ] && [ "$newest" = "$head" ]; then
+            echo "The version is already raised: ${base} -> ${head}"
+            exit 0
+          fi
+          gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}/commits?per_page=100" \
+            --jq '.[] | select(.author.login == "dependabot[bot]") | .commit.message' >"$RUNNER_TEMP/message"
+          .github/scripts/raise-dependency-version.sh "$base" "$RUNNER_TEMP/message"
+          echo "version=$(jq -r .version package.json)" >>"$GITHUB_OUTPUT"
+
+      # Committed through the API so that GitHub signs the commit: main requires signatures.
+      # "[dependabot skip]" lets Dependabot overwrite the commit when it rebases its branch;
+      # this workflow then runs again and adds it back.
+      - name: Commit to the pull request
+        if: ${{ steps.raise.outputs.version != '' }}
+        env:
+          VERSION: ${{ steps.raise.outputs.version }}
+        run: |
+          tree="$(jq -n \
+            --arg base "$(git rev-parse "${HEAD_SHA}^{tree}")" \
+            --rawfile package package.json \
+            --rawfile lock package-lock.json \
+            --rawfile changelog CHANGELOG.md \
+            '{base_tree: $base, tree: [
+              {path: "package.json", content: $package},
+              {path: "package-lock.json", content: $lock},
+              {path: "CHANGELOG.md", content: $changelog}
+            ] | map(. + {mode: "100644", type: "blob"})}' |
+            gh api "repos/${REPOSITORY}/git/trees" --input - --jq .sha)"
+          commit="$(gh api "repos/${REPOSITORY}/git/commits" \
+            -f message="Raise the version to ${VERSION} [dependabot skip]" \
+            -f tree="$tree" -f "parents[]=${HEAD_SHA}" --jq .sha)"
+          gh api -X PATCH "repos/${REPOSITORY}/git/refs/heads/${HEAD_REF}" -f sha="$commit" --silent
+
+      # Commits made with the workflow token do not start the pull request checks by
+      # themselves; starting them by hand does, and they count for the same commit.
+      - name: Start the checks
+        if: ${{ steps.raise.outputs.version != '' }}
+        run: |
+          gh workflow run quality-checks.yml --repo "$REPOSITORY" --ref "$HEAD_REF"
+          gh workflow run security.yml --repo "$REPOSITORY" --ref "$HEAD_REF"
