@@ -5,6 +5,13 @@ here. The admin panel shows the version in its footer. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.4] - 2026-12-22
+
+### Changed
+
+- Development dependencies: `wrangler` 4.176.0, `eslint-plugin-jsdoc` 65.8.6 and
+  `@cloudflare/workers-types` 5.20261217.1.
+
 ## [1.3.3] - 2026-12-21
 
 ### Changed
