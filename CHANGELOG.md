@@ -18,7 +18,6 @@ follow [Semantic Versioning](https://semver.org/).
 
 - Slugger is published every Friday at noon in Chile, or by hand, instead of on every merge.
 - Changes reach `main` through lanes, and pull requests no longer run GitHub Actions.
-- Dependabot updates go to the `lane/dependencies` branch.
 
 ## [1.3.5] - 2026-12-22
 

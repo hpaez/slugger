@@ -1,9 +1,7 @@
 version: 2
-# Updates go to a permanent lane, not to main (CONTRIBUTING.md, "Dependency updates").
 updates:
   - package-ecosystem: npm
     directory: /
-    target-branch: lane/dependencies
     schedule:
       interval: weekly
       day: monday
@@ -23,7 +21,6 @@ updates:
 
   - package-ecosystem: github-actions
     directories: ['/', '/.github/actions/*']
-    target-branch: lane/dependencies
     schedule:
       interval: monthly
       time: '08:00'
@@ -34,7 +31,6 @@ updates:
 
   - package-ecosystem: pip
     directory: /.github
-    target-branch: lane/dependencies
     schedule:
       interval: monthly
       time: '08:00'
@@ -42,7 +38,6 @@ updates:
 
   - package-ecosystem: docker
     directory: /
-    target-branch: lane/dependencies
     schedule:
       interval: monthly
       time: '08:00'
