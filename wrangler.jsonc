@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "slugger",
-      // Production database, created by the Provision workflow. Local development uses a
+      // Production database (docs/DEPLOYMENT.md, step 2). Local development uses a
       // SQLite file under .wrangler/state instead.
       "database_id": "b2b63763-e8cc-487e-b908-7c55c4c9b30c",
       "migrations_dir": "migrations",

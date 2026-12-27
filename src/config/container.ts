@@ -27,6 +27,7 @@ import { D1ClickRepository } from '../infrastructure/persistence/d1/d1-click.rep
 import { D1LinkListQuery } from '../infrastructure/persistence/d1/d1-link-list.query';
 import { D1LinkRepository } from '../infrastructure/persistence/d1/d1-link.repository';
 import { UaParserJsUserAgentParser } from '../infrastructure/user-agent/ua-parser-js.user-agent-parser';
+import { enabledFeatures } from './feature-flags';
 import type { Container } from './types/container.types';
 import type { Env } from './types/env.types';
 
@@ -93,5 +94,6 @@ export function buildContainer(env: Env): Container {
     setLinkActive: new SetLinkActiveUseCase(links, clock),
     deleteLink: new DeleteLinkUseCase(links),
     authenticateAdmin: new AuthenticateAdminUseCase(accessTokenVerifier(env)),
+    features: enabledFeatures(env),
   };
 }

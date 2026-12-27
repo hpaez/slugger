@@ -10,6 +10,7 @@ import type { SetLinkActiveUseCase } from '../../application/link/set-link-activ
 import type { UpdateLinkUseCase } from '../../application/link/update-link.use-case';
 import type { ListLinksUseCase } from '../../application/link/list-links.use-case';
 import type { ResolveRedirectUseCase } from '../../application/link/resolve-redirect.use-case';
+import type { FeatureFlag } from '../feature-flags';
 
 /** The use cases the delivery adapters can call, already wired to their adapters. */
 export interface Container {
@@ -37,4 +38,6 @@ export interface Container {
   deleteLink: DeleteLinkUseCase;
   /** Checks who is signed in to the admin panel. */
   authenticateAdmin: AuthenticateAdminUseCase;
+  /** Unfinished features that are turned on; none by default. */
+  features: ReadonlySet<FeatureFlag>;
 }

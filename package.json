@@ -1,23 +1,29 @@
 {
   "name": "slugger",
-  "version": "1.3.5",
+  "version": "1.4.0",
   "description": "Self-hosted URL shortener with an admin panel and per-link click analytics, built on Cloudflare Workers and D1.",
   "scripts": {
+    "prepare": "husky",
     "dev": "npm run db:migrate:local && wrangler dev",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:seed:local": "wrangler d1 execute DB --local --file seeds/development.sql",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "deploy": "npm run db:migrate:remote && wrangler deploy",
     "build": "wrangler deploy --dry-run --outdir dist",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
-    "lint": "eslint src tests",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p scripts",
+    "lint": "eslint src tests scripts",
     "prettify": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run --config tests/vitest.config.mts",
     "test:watch": "vitest --config tests/vitest.config.mts",
     "test:coverage": "vitest run --coverage --config tests/vitest.config.mts",
-    "audit:prod": "npm audit --omit=dev --audit-level=high",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:coverage"
+    "audit:prod": "npm audit --omit=dev --audit-level=moderate",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:coverage",
+    "check:push": "npm run typecheck && npm run lint && npm run test:coverage && npm run audit:prod",
+    "release:plan": "node scripts/release-plan.ts"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
   },
   "repository": {
     "type": "git",
@@ -44,6 +50,8 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsdoc": "^65.8.6",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
