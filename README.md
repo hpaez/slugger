@@ -67,7 +67,7 @@ every link, all on Cloudflare's free tier.
 | **Clients**  | [ua-parser-js](https://github.com/faisalman/ua-parser-js) for browser, OS and device  |
 | **Tests**    | [Vitest](https://vitest.dev) with 90% coverage minimums, D1 tested on `node:sqlite`   |
 | **Tooling**  | Wrangler, ESLint, Prettier, [mise](https://mise.jdx.dev), Docker, Dependabot          |
-| **Delivery** | Git hooks on every push, and a weekly GitHub Actions release to Cloudflare            |
+| **Delivery** | Git hooks on every push, and an on-demand GitHub Actions release to Cloudflare        |
 
 ## 🚀 Getting started
 
@@ -138,12 +138,11 @@ The [deployment guide](docs/DEPLOYMENT.md) covers it step by step: create the D1
 point your domain at the Worker, put the panel behind Cloudflare Access and deploy, by hand
 or from GitHub Actions.
 
-**Deploy** is the only GitHub Actions workflow: it runs every Friday at noon in Chile, or by hand
-with an optional rehearsal. If `main` changed since the last release, it runs every check, applies
-the migrations, deploys, and publishes a GitHub release with the notes of
-[CHANGELOG.md](CHANGELOG.md). Pull requests and merges run nothing on GitHub: git hooks check the
-code before it is pushed. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-change-reaches-production)
-explains the whole flow.
+**Deploy** is the only GitHub Actions workflow: it runs on demand, with an optional rehearsal.
+If `main` changed since the last release, it runs every check, applies the migrations, deploys,
+and publishes a GitHub release with the notes of [CHANGELOG.md](CHANGELOG.md). Pull requests and
+merges run nothing on GitHub: git hooks check the code before it is pushed.
+[CONTRIBUTING.md](CONTRIBUTING.md#how-a-change-reaches-production) explains the whole flow.
 
 The Deploy workflow uses the `production` environment, with the `CLOUDFLARE_API_TOKEN` and
 `CLOUDFLARE_ACCOUNT_ID` secrets and the `ADMIN_TIME_ZONE`, `ACCESS_TEAM_DOMAIN` and
@@ -176,7 +175,7 @@ To change the schema, create the next migration with
 
 ```
 slugger/
-├── .github/workflows/    # Deploy, the weekly release train
+├── .github/workflows/    # Deploy, the on-demand release
 ├── docs/                 # Architecture, deployment guide and roadmap
 ├── migrations/           # D1 schema, one numbered SQL file per change
 ├── public/               # Static assets: admin CSS and JS, security headers

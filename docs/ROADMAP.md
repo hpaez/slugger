@@ -27,7 +27,7 @@ how the pieces fit together.
 | 14  | Deployment guide and workflow                | Done      | [#15](https://github.com/hpaez/slugger/pull/15), [#16](https://github.com/hpaez/slugger/pull/16)                                                  |
 | 15  | Analytics: period filters on the link page   | Done      | [#17](https://github.com/hpaez/slugger/pull/17)                                                                                                   |
 | 16  | Admin panel redesign                         | Done      | [#19](https://github.com/hpaez/slugger/pull/19), [#20](https://github.com/hpaez/slugger/pull/20), [#21](https://github.com/hpaez/slugger/pull/21) |
-| 17  | Release train                                | In review |                                                                                                                                                   |
+| 17  | Releases on demand                           | In review |                                                                                                                                                   |
 
 ## Steps in detail
 
@@ -165,13 +165,13 @@ Follows an approved interactive prototype, in three pull requests:
 
 **Done when** every admin page follows the new design in both themes and on phones.
 
-### 17. Release train
+### 17. Releases on demand
 
 - Git hooks check the code before it is pushed; pull requests and merges run no GitHub Actions.
 - Changes reach `main` through `lane/<topic>` branches, with unfinished work behind feature flags.
-- One workflow publishes on Fridays, or by hand, with a rehearsal mode and a GitHub release.
+- One workflow publishes on demand, with a rehearsal mode and a GitHub release.
 
-**Done when** the first Friday run publishes a release whose notes match the changelog.
+**Done when** the first run publishes a release whose notes match the changelog.
 
 ## Ideas for later
 

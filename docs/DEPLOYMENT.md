@@ -144,13 +144,12 @@ AUD tag belongs to this application.
 
 ## 7. Deploy from GitHub Actions (optional)
 
-The **Deploy** workflow (`.github/workflows/deploy.yml`) publishes every Friday at 12:07 in Chile
-when `main` changed since the last release, or whenever you run it by hand. It refuses the
-placeholder database ID, runs every check, applies pending migrations, deploys, then sets the
-Worker secrets: it generates `VISITOR_ID_SALT` once on the first deploy, and copies
-`ADMIN_TIME_ZONE`, `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` from the environment's variables when
-they are set. Last, it creates the GitHub release.
-[CONTRIBUTING.md](../CONTRIBUTING.md#release-train) describes each step.
+The **Deploy** workflow (`.github/workflows/deploy.yml`) publishes when you run it, if `main`
+changed since the last release. It refuses the placeholder database ID, runs every check,
+applies pending migrations, deploys, then sets the Worker secrets: it generates
+`VISITOR_ID_SALT` once on the first deploy, and copies `ADMIN_TIME_ZONE`, `ACCESS_TEAM_DOMAIN`
+and `ACCESS_AUD` from the environment's variables when they are set. Last, it creates the GitHub
+release. [CONTRIBUTING.md](../CONTRIBUTING.md#releases) describes each step.
 
 To use it, with the database (step 2) and the domain (step 3) already in `wrangler.jsonc`:
 
