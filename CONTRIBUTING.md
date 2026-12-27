@@ -66,7 +66,8 @@ to reach `main` unfinished goes behind a [feature flag](#feature-flags).
 **Deploy** (`.github/workflows/deploy.yml`) is the only workflow. It runs every Friday at 12:07
 in Chile (`America/Santiago`, daylight saving included), and:
 
-1. Compares `main` with the last release tag. With no changes, or only Markdown ones, it ends.
+1. Compares `main` with the last release tag. With no changes, or only documentation and dependency
+   ones without a new version, it ends.
 2. Runs every check: types, ESLint, Prettier, tests with coverage, `npm audit`, build, gitleaks,
    actionlint and zizmor.
 3. Applies the D1 migrations and deploys the Worker.
@@ -103,11 +104,11 @@ code that is already live.
 
 ### Dependency updates
 
-Dependabot opens its pull requests against `lane/dependencies`, a permanent lane, because its
-branches run no hooks. To ship them, on that lane: merge `main`, run `npm ci` and
-`npm run check:push`, raise the version, push, and open the pull request to `main`. Security
-updates are the exception: GitHub opens them against `main`. Point them at the lane (**Edit** >
-base branch) before merging.
+Dependabot opens its pull requests straight against `main`, without a lane or a new version. Its
+branches run no hooks: check one out and run `npm ci` and `npm run check:push` before merging it.
+
+Merged updates wait for the next version and leave with it, so on their own they do not start a
+release. To publish one right away, such as a security fix, raise the version in a lane.
 
 ## Commits
 
@@ -166,7 +167,7 @@ files need no new version.
 
 ## Pull requests
 
-1. Open it against a lane, never straight to `main` (see [Lanes](#lanes)).
+1. Open it against a lane, never straight to `main` (see [Lanes](#lanes)). Only Dependabot does.
 2. Describe what the change does and why, and how you tested it.
 3. Link the related issue, if there is one.
 

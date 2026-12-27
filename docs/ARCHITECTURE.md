@@ -523,8 +523,7 @@ at any time: it replaces only the sample links.
   `CHANGELOG.md`; the workflow then repeats every check, adds the build, the secret scan of the
   whole history (gitleaks) and the audit of the workflow (actionlint, zizmor), and publishes. See
   [CONTRIBUTING.md](../CONTRIBUTING.md#release-train).
-- **Dependabot** keeps npm packages, actions, the Docker base image and CI tools up to date
-  through the `lane/dependencies` branch.
+- **Dependabot** keeps npm packages, actions, the Docker base image and CI tools up to date.
 - The repository uses SHA-256 object IDs, which `actions/checkout` does not support, so the
   workflow fetches the commit with plain `git`.
 - **Node.js** follows the current active LTS (26), pinned in `.node-version`, `mise.toml`, the

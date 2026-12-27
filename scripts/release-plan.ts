@@ -30,6 +30,13 @@ export type ReleasePlan =
 const VERSION_HEADING = /^## \[(\d+\.\d+\.\d+)\]/gm;
 
 /**
+ * Files that can change without a new version: documentation, and what Dependabot updates.
+ * Their changes wait for the next version.
+ */
+const NO_VERSION_NEEDED =
+  /\.md$|^package(-lock)?\.json$|^Dockerfile$|^\.github\//;
+
+/**
  * Orders two `major.minor.patch` versions.
  *
  * @returns A negative number, zero or a positive number, as `Array.prototype.sort` expects.
@@ -81,10 +88,13 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
       };
     }
     const order = compareVersions(version, lastVersion);
-    if (order === 0 && changedFiles.every(file => file.endsWith('.md'))) {
+    if (
+      order === 0 &&
+      changedFiles.every(file => NO_VERSION_NEEDED.test(file))
+    ) {
       return {
         release: false,
-        reason: `Only documentation changed since v${lastVersion}.`,
+        reason: `Only documentation or dependencies changed since v${lastVersion}.`,
       };
     }
     if (order <= 0) {

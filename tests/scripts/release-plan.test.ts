@@ -74,12 +74,23 @@ describe('planRelease', () => {
     ).toEqual({ release: false, reason: 'Nothing changed since v1.10.0.' });
   });
 
-  it('[SUCCESS] ends when only documentation changed', () => {
+  it.each([
+    ['documentation', ['README.md', 'docs/ROADMAP.md']],
+    [
+      'dependencies',
+      [
+        'package.json',
+        'package-lock.json',
+        'Dockerfile',
+        '.github/requirements-ci.txt',
+      ],
+    ],
+  ])('[SUCCESS] ends when only %s changed', (_, changedFiles) => {
     expect(
       planRelease({
         version: '1.10.0',
         lastVersion: '1.10.0',
-        changedFiles: ['README.md', 'docs/ROADMAP.md'],
+        changedFiles,
         changelog: CHANGELOG,
       }).release,
     ).toBe(false);
