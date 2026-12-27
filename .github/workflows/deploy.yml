@@ -1,13 +1,9 @@
 name: Deploy
 
-# The release train, and the only workflow of the repository: every Friday at noon in Chile, or
-# by hand from the Actions tab. Pull requests and merges run nothing here; the git hooks check
-# them before they are pushed. See CONTRIBUTING.md, "Release train", and docs/DEPLOYMENT.md.
+# The only workflow of the repository. It runs on demand, from the Actions tab. Pull requests
+# and merges run nothing here; the git hooks check them before they are pushed. See
+# CONTRIBUTING.md, "Releases", and docs/DEPLOYMENT.md.
 on:
-  schedule:
-    # A few minutes past noon: GitHub delays the runs scheduled at the start of the hour.
-    - cron: '7 12 * * 5'
-      timezone: America/Santiago
   workflow_dispatch:
     inputs:
       dry_run:

@@ -29,13 +29,13 @@ the conventions the code follows, and how to get a change merged.
 ## How a change reaches production
 
 ```
-your branch ──PR──> lane/<topic> ──PR──> main ──Friday 12:07, Chile──> hpaez.link
-  git hooks           version and          nothing        every check, deploy,
-                      changelog            runs           tag and release
+your branch ──PR──> lane/<topic> ──PR──> main ──Deploy, on demand──> hpaez.link
+  git hooks           version and          nothing     every check, deploy,
+                      changelog            runs        tag and release
 ```
 
 Pull requests and merges run no GitHub Actions. The git hooks check the code on your computer,
-and the release train checks everything again before it publishes.
+and the release checks everything again before it publishes.
 
 ### Git hooks
 
@@ -47,8 +47,8 @@ and the release train checks everything again before it publishes.
 | `pre-commit` | Prettier on the staged files (lint-staged), which formats them and adds the result      |
 | `pre-push`   | `npm run check:push`: types, ESLint, tests with coverage and the production `npm audit` |
 
-`--no-verify` skips them. Nothing else checks the code until Friday, so a push that skips them
-can stop the release of everyone's changes.
+`--no-verify` skips them. Nothing else checks the code until the next release, so a push that
+skips them can stop the release of everyone's changes.
 
 ### Lanes
 
@@ -58,13 +58,13 @@ can stop the release of everyone's changes.
 3. When the lane is ready to ship, raise the [version](#versions) in it and open a pull request
    from the lane to `main`. If `main` moved, merge it into the lane first.
 
-`main` must always be ready to publish: whatever is there leaves on the next train. Work that has
-to reach `main` unfinished goes behind a [feature flag](#feature-flags).
+`main` must always be ready to publish: whatever is there leaves with the next release. Work
+that has to reach `main` unfinished goes behind a [feature flag](#feature-flags).
 
-### Release train
+### Releases
 
-**Deploy** (`.github/workflows/deploy.yml`) is the only workflow. It runs every Friday at 12:07
-in Chile (`America/Santiago`, daylight saving included), and:
+**Deploy** (`.github/workflows/deploy.yml`) is the only workflow. It runs only on demand:
+**Actions** > **Deploy** > **Run workflow**, on `main`. Then it:
 
 1. Compares `main` with the last release tag. With no changes, or only documentation and dependency
    ones without a new version, it ends.
@@ -76,14 +76,10 @@ in Chile (`America/Santiago`, daylight saving included), and:
 
 It fails, without publishing, when the app changed and its version or changelog did not.
 
-To run it by hand, for example for an urgent fix, use **Actions** > **Deploy** > **Run
-workflow** on `main`. Check **dry_run** for a rehearsal: it does steps 1 and 2, shows the notes in
+Check **dry_run** when you start it for a rehearsal: it does steps 1 and 2, shows the notes in
 the run summary and publishes nothing. A rehearsal also works on a lane; publishing only works on
 `main`. `npm run release:plan` shows the same plan on your computer (run `git fetch --tags`
 first).
-
-GitHub turns scheduled workflows off in public repositories after 60 days without activity; turn
-it on again from the **Actions** tab.
 
 ### Feature flags
 
@@ -95,8 +91,7 @@ Unfinished work that must reach `main` stays off behind a flag:
    `container.features.has('qr-codes')`. A misspelled name fails the type check.
 3. Test the feature with the flag on, and that nothing shows with it off.
 4. Turn it on locally with `FEATURE_FLAGS=qr-codes` in `.dev.vars` (commas separate several).
-5. When it is ready, delete the flag and its checks in a lane, and the feature leaves on the next
-   train. To try it in production before that, set it with
+5. When it is ready, delete the flag and its checks in a lane, and the feature leaves with the next release. To try it in production before that, set it with
    `npx wrangler secret put FEATURE_FLAGS`.
 
 Migrations cannot be put behind a flag: they run on the next release, so they must work with the
