@@ -163,7 +163,7 @@ sequenceDiagram
 .
 ├── .github/
 │   ├── actions/                      # Shared CI steps (install dependencies)
-│   ├── workflows/                    # Deploy, the weekly release train
+│   ├── workflows/                    # Deploy, the on-demand release
 │   └── dependabot.yml                # Automated dependency updates
 ├── docs/
 │   ├── ARCHITECTURE.md               # This document
@@ -518,11 +518,11 @@ at any time: it replaces only the sample links.
 - **Git hooks** (husky, turned on by `npm ci`) format the staged files on commit, and run types,
   ESLint, tests with coverage and the production dependency audit on push. Pull requests and
   merges run nothing on GitHub.
-- **Deploy** (`.github/workflows/deploy.yml`), the only workflow, runs on Fridays or by hand.
+- **Deploy** (`.github/workflows/deploy.yml`), the only workflow, runs on demand.
   `scripts/release-plan.ts` compares `main` with the last release tag and takes the notes from
   `CHANGELOG.md`; the workflow then repeats every check, adds the build, the secret scan of the
   whole history (gitleaks) and the audit of the workflow (actionlint, zizmor), and publishes. See
-  [CONTRIBUTING.md](../CONTRIBUTING.md#release-train).
+  [CONTRIBUTING.md](../CONTRIBUTING.md#releases).
 - **Dependabot** keeps npm packages, actions, the Docker base image and CI tools up to date.
 - The repository uses SHA-256 object IDs, which `actions/checkout` does not support, so the
   workflow fetches the commit with plain `git`.
