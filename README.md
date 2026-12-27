@@ -130,7 +130,9 @@ workflow.
 
 Without both Access settings the panel answers `403`, except on `localhost` with
 `ADMIN_AUTH=disabled`. The D1 database ID and the custom domain are committed in
-`wrangler.jsonc`.
+`wrangler.jsonc`. Public redirects are limited to 60 requests per minute per client IP by a
+Worker rate-limit binding; redirects are not recorded if that binding is unavailable or the
+limit is exceeded.
 
 ## 🌍 Deployment
 

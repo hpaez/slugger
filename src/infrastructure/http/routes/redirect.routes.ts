@@ -8,6 +8,18 @@ import type { AppEnv } from '../types/http.types';
  * sent (waitUntil), so storage never slows the redirect down.
  */
 export const redirectRoutes = new Hono<AppEnv>().get('/:slug', async c => {
+  const rateLimiter = c.env.REDIRECT_RATE_LIMITER;
+  if (!rateLimiter) {
+    return c.text('Rate limiter unavailable', 503);
+  }
+  const { success } = await rateLimiter.limit({
+    key: c.req.header('cf-connecting-ip') ?? 'unknown',
+  });
+  if (!success) {
+    c.header('Retry-After', '60');
+    return c.text('Too many requests', 429);
+  }
+
   const { resolveRedirect, recordClick } = c.var.container;
   const resolution = await resolveRedirect.execute(c.req.param('slug'));
   if (!resolution.found) {

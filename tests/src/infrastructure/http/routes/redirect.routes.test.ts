@@ -13,7 +13,13 @@ describe('GET /:slug', () => {
 
   beforeEach(() => {
     sqlite = migratedDatabase();
-    env = { DB: createTestD1(sqlite), VISITOR_ID_SALT: 'test-salt' };
+    env = {
+      DB: createTestD1(sqlite),
+      VISITOR_ID_SALT: 'test-salt',
+      REDIRECT_RATE_LIMITER: {
+        limit: async () => ({ success: true }),
+      },
+    };
     const insert = sqlite.prepare(
       `INSERT INTO links (slug, destination_url, is_active, expires_at, created_at, updated_at)
        VALUES (?, ?, ?, ?, 0, 0)`,
@@ -76,6 +82,33 @@ describe('GET /:slug', () => {
       'private, no-store, max-age=0',
     );
     expect(res.headers.get('x-robots-tag')).toBe('noindex');
+  });
+
+  it('[ERROR] rejects throttled redirects without recording a click', async () => {
+    const limit = vi.fn().mockResolvedValue({ success: false });
+    env.REDIRECT_RATE_LIMITER = { limit };
+
+    const res = await get('/promo', {
+      'cf-connecting-ip': '203.0.113.8',
+    });
+
+    expect(res.status).toBe(429);
+    expect(res.headers.get('retry-after')).toBe('60');
+    expect(limit).toHaveBeenCalledWith({ key: '203.0.113.8' });
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM clicks').get()).toEqual({
+      n: 0,
+    });
+  });
+
+  it('[ERROR] does not record clicks when the rate limiter is unavailable', async () => {
+    env.REDIRECT_RATE_LIMITER = undefined;
+
+    const res = await get('/promo');
+
+    expect(res.status).toBe(503);
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM clicks').get()).toEqual({
+      n: 0,
+    });
   });
 
   it('[SUCCESS] matches slugs regardless of case', async () => {

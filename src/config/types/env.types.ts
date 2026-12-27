@@ -2,6 +2,8 @@
 export interface Env {
   /** D1 database holding links and clicks. */
   DB: D1Database;
+  /** Per-client throttle for public redirects. */
+  REDIRECT_RATE_LIMITER?: RateLimit;
   /** Secret mixed into visitor IDs; keep it stable once set. */
   VISITOR_ID_SALT?: string;
   /** Cloudflare Access team domain, e.g. `team.cloudflareaccess.com`. */
