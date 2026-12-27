@@ -5,6 +5,17 @@ admin panel shows the version in its footer, and each GitHub release copies its 
 file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-27
+
+### Security
+
+- The Docker development environment is reachable only from your own computer. Before, anyone on
+  the same network could open its admin panel without signing in. Production was not affected.
+- The CSV export also neutralizes formulas hidden behind line breaks, spaces or full-width
+  symbols.
+- Long UTM values, query strings and headers are shortened before they are stored, so a visitor
+  cannot fill the database with oversized clicks.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added

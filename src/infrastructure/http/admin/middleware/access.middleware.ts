@@ -6,7 +6,11 @@ import type { AdminEnv } from '../types/admin.types';
 /** Header in which Cloudflare Access passes the signed-in user's token to the origin. */
 export const ACCESS_TOKEN_HEADER = 'Cf-Access-Jwt-Assertion';
 
-/** Hosts that only the local machine can reach. */
+/**
+ * Hosts of the local machine. This checks the address requested, not who asks: `wrangler dev`
+ * reports `localhost` for every request, so the development server itself must listen only
+ * on this computer (`compose.yaml` publishes its port on 127.0.0.1).
+ */
 const LOCAL_HOSTS: ReadonlySet<string> = new Set([
   'localhost',
   '127.0.0.1',

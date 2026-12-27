@@ -279,6 +279,9 @@ Notes on the less obvious fields:
   since user agents rarely say "desktop".
 - **Location** data only exists on Cloudflare. In local development, `wrangler dev` fills
   `request.cf` with sample values.
+- **Text limits**: what the visitor writes is shortened before it is stored: UTM values and
+  `Accept-Language` to 256 characters, Client Hints to 128, the user agent to 1,024, and the
+  referrer and the query string to 2,048 (`click-text-limits.ts`).
 
 ## Analytics
 
@@ -348,8 +351,8 @@ flowchart LR
   included, oldest first. `ExportClicksUseCase` reads pages of 500 clicks by identifier
   (keyset pagination) and the response streams them, so memory stays flat however many
   clicks a link has. The file starts with a UTF-8 byte order mark so spreadsheets read
-  accents correctly. Text that a spreadsheet would run as a formula (starting with `=`, `+`,
-  `-`, `@`, tab or carriage return) gets a leading apostrophe, because visitors control
+  accents correctly. Text that a spreadsheet would run as a formula (starting with a tab, a
+  line break, or `=`, `+`, `-` or `@` after any blanks) gets a leading apostrophe, because visitors control
   values such as the referrer and the user agent.
 
 ## Admin panel
@@ -448,6 +451,8 @@ flowchart LR
   `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` every token is refused, so a missing setting locks
   the panel rather than opening it. `ADMIN_AUTH=disabled` skips sign-in for local
   development, and the middleware honors it only for `localhost`, `127.0.0.1` and `[::1]`.
+  That check trusts the requested host, which `wrangler dev` always reports as `localhost`, so
+  Docker publishes the development port on `127.0.0.1` only; do not open it to the network.
   The signed-in email and a sign-out link (`/cdn-cgi/access/logout`) are shown in the footer.
 
 ## Personal page

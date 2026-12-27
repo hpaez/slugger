@@ -4,7 +4,8 @@ services:
   app:
     build: .
     ports:
-      - '8787:8787'
+      # This computer only: the panel has no sign-in here, so the network must not reach it.
+      - '127.0.0.1:8787:8787'
     env_file:
       - path: .dev.vars
         required: false

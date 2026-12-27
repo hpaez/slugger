@@ -50,6 +50,40 @@ describe('RecordClickUseCase', () => {
     });
   });
 
+  it('[ERROR] bounds every text the visitor controls', async () => {
+    const { clicks, useCase } = setup();
+    const huge = 'x'.repeat(16_000);
+    const utm = ['source', 'medium', 'campaign', 'term', 'content']
+      .map(name => `utm_${name}=${huge}`)
+      .join('&');
+    await useCase.execute({
+      linkId: 1,
+      request: buildRequestContext({
+        url: `https://hpaez.link/promo?${utm}`,
+        userAgent: huge,
+        referrer: `https://${huge}`,
+        acceptLanguage: huge,
+        clientHints: { platform: huge, model: huge },
+      }),
+    });
+
+    const click = clicks.saved[0];
+    expect(click?.source).toMatchObject({
+      utmSource: 'x'.repeat(256),
+      utmMedium: 'x'.repeat(256),
+      utmCampaign: 'x'.repeat(256),
+      utmTerm: 'x'.repeat(256),
+      utmContent: 'x'.repeat(256),
+    });
+    expect(click?.source.queryString).toHaveLength(2048);
+    expect(click?.source.referrer).toHaveLength(2048);
+    expect(click?.client.userAgent).toHaveLength(1024);
+    expect(click?.client.acceptLanguage).toHaveLength(256);
+    expect(click?.client.osName).toHaveLength(128);
+    expect(click?.client.deviceModel).toHaveLength(128);
+    expect(JSON.stringify(click).length).toBeLessThan(12_000);
+  });
+
   it('[SUCCESS] combines user agent, referrer, UTM, language and privacy signals', async () => {
     const { clicks, useCase } = setup();
     await useCase.execute({

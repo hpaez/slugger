@@ -54,8 +54,11 @@ const COLUMNS: readonly (readonly [
   ['global_privacy_control', c => c.privacy.globalPrivacyControl],
 ];
 
-/** Characters that make a spreadsheet read a cell as a formula. */
-const FORMULA_START = /^[=+\-@\t\r]/;
+/**
+ * Text a spreadsheet may read as a formula: an operator, also in its full-width form, after any
+ * blanks, because some programs skip them; or a leading tab or line break.
+ */
+const FORMULA_START = /^(?:[\t\r\n]|\s*[=+\-@＝＋－＠])/;
 
 /**
  * Writes one CSV cell (RFC 4180). Text a spreadsheet would run as a formula, such as a
