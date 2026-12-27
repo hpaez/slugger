@@ -68,6 +68,19 @@ describe('GET /:slug', () => {
     );
   });
 
+  it('[ERROR] still redirects a visitor over the click limit, without recording', async () => {
+    const limit = vi.fn().mockResolvedValue({ success: false });
+    env.CLICK_RATE_LIMITER = { limit };
+
+    const res = await get('/promo', { 'cf-connecting-ip': '203.0.113.7' });
+
+    expect(res.status).toBe(302);
+    expect(limit).toHaveBeenCalledWith({ key: '203.0.113.7' });
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM clicks').get()).toEqual({
+      n: 0,
+    });
+  });
+
   it('[SUCCESS] redirects with a non-cacheable 302', async () => {
     const res = await get('/promo');
     expect(res.status).toBe(302);

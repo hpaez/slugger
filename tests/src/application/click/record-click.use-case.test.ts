@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { RecordClickUseCase } from '../../../../src/application/click/record-click.use-case';
+import type { ClickLimiter } from '../../../../src/application/ports/click-limiter';
 import type { VisitorIdGenerator } from '../../../../src/application/ports/visitor-id-generator';
 import { UaParserJsUserAgentParser } from '../../../../src/infrastructure/user-agent/ua-parser-js.user-agent-parser';
 import {
@@ -14,16 +15,18 @@ const visitorIds: VisitorIdGenerator = {
     Promise.resolve(`visitor:${ip ?? ''}:${ua?.length ?? 0}`),
 };
 
-/** Builds the use case with in-memory storage and a fixed clock. */
-function setup() {
+/** Builds the use case with in-memory storage, a fixed clock and an open or closed limiter. */
+function setup(allowed = true) {
   const clicks = new InMemoryClickRepository();
+  const allows = vi.fn<ClickLimiter['allows']>().mockResolvedValue(allowed);
   const useCase = new RecordClickUseCase(
     clicks,
     new UaParserJsUserAgentParser(),
     visitorIds,
     new FixedClock(5000),
+    { allows },
   );
-  return { clicks, useCase };
+  return { allows, clicks, useCase };
 }
 
 describe('RecordClickUseCase', () => {
@@ -48,6 +51,19 @@ describe('RecordClickUseCase', () => {
         language: undefined,
       },
     });
+  });
+
+  it('[ERROR] stores nothing for a visitor over the limit', async () => {
+    const { allows, clicks, useCase } = setup(false);
+
+    const click = await useCase.execute({
+      linkId: 1,
+      request: buildRequestContext({ ipAddress: '203.0.113.7' }),
+    });
+
+    expect(click).toBeUndefined();
+    expect(clicks.saved).toHaveLength(0);
+    expect(allows).toHaveBeenCalledWith('203.0.113.7');
   });
 
   it('[ERROR] bounds every text the visitor controls', async () => {

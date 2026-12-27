@@ -26,6 +26,8 @@ import { D1ClickCountQuery } from '../infrastructure/persistence/d1/d1-click-cou
 import { D1ClickRepository } from '../infrastructure/persistence/d1/d1-click.repository';
 import { D1LinkListQuery } from '../infrastructure/persistence/d1/d1-link-list.query';
 import { D1LinkRepository } from '../infrastructure/persistence/d1/d1-link.repository';
+import { CloudflareClickLimiter } from '../infrastructure/rate-limit/cloudflare-click.limiter';
+import { UnlimitedClickLimiter } from '../infrastructure/rate-limit/unlimited-click.limiter';
 import { UaParserJsUserAgentParser } from '../infrastructure/user-agent/ua-parser-js.user-agent-parser';
 import { enabledFeatures } from './feature-flags';
 import type { Container } from './types/container.types';
@@ -79,6 +81,9 @@ export function buildContainer(env: Env): Container {
         env.VISITOR_ID_SALT ?? DEVELOPMENT_VISITOR_ID_SALT,
       ),
       clock,
+      env.CLICK_RATE_LIMITER
+        ? new CloudflareClickLimiter(env.CLICK_RATE_LIMITER)
+        : new UnlimitedClickLimiter(),
     ),
     listLinks: new ListLinksUseCase(new D1LinkListQuery(env.DB), clock),
     getLink: new GetLinkUseCase(links),

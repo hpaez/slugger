@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RecordClickUseCase } from '../../../../../src/application/click/record-click.use-case';
 import { D1ClickRepository } from '../../../../../src/infrastructure/persistence/d1/d1-click.repository';
+import { UnlimitedClickLimiter } from '../../../../../src/infrastructure/rate-limit/unlimited-click.limiter';
 import { UaParserJsUserAgentParser } from '../../../../../src/infrastructure/user-agent/ua-parser-js.user-agent-parser';
 import { createTestD1, migratedDatabase } from '../../../../support/d1';
 import { buildRequestContext, FixedClock } from '../../../../support/fakes';
@@ -19,6 +20,7 @@ function setup() {
     new UaParserJsUserAgentParser(),
     { generate: () => Promise.resolve('abc') },
     new FixedClock(1234),
+    new UnlimitedClickLimiter(),
   );
   return { sqlite, useCase };
 }
