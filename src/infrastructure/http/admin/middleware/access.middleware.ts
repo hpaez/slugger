@@ -6,16 +6,8 @@ import type { AdminEnv } from '../types/admin.types';
 /** Header in which Cloudflare Access passes the signed-in user's token to the origin. */
 export const ACCESS_TOKEN_HEADER = 'Cf-Access-Jwt-Assertion';
 
-/**
- * Hosts of the local machine. This checks the address requested, not who asks: `wrangler dev`
- * reports `localhost` for every request, so the development server itself must listen only
- * on this computer (`compose.yaml` publishes its port on 127.0.0.1).
- */
-const LOCAL_HOSTS: ReadonlySet<string> = new Set([
-  'localhost',
-  '127.0.0.1',
-  '[::1]',
-]);
+/** Local request authorities, optionally followed by a port. */
+const LOCAL_HOST_PATTERN = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i;
 
 /** Shown only on the local machine, where a developer can act on it. */
 const LOCAL_HINT =
@@ -39,7 +31,7 @@ function forbidden(c: Context<AdminEnv>, isLocal: boolean): Response {
  * requests to the local machine, so the setting cannot open the panel in production.
  */
 export const accessMiddleware = createMiddleware<AdminEnv>(async (c, next) => {
-  const isLocal = LOCAL_HOSTS.has(new URL(c.req.url).hostname);
+  const isLocal = LOCAL_HOST_PATTERN.test(c.req.header('host') ?? '');
   if (c.env.ADMIN_AUTH === ADMIN_AUTH_DISABLED && !isLocal) {
     return forbidden(c, isLocal);
   }

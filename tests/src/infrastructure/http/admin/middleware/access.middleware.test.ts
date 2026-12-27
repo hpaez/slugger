@@ -53,7 +53,7 @@ describe('access middleware', () => {
     }));
     return app.request(
       url,
-      { headers },
+      { headers: { Host: new URL(url).host, ...headers } },
       { DB: db, ...env },
       executionContext().ctx,
     );
@@ -95,6 +95,17 @@ describe('access middleware', () => {
     const res = await request(
       `${PRODUCTION}/admin`,
       {},
+      { ADMIN_AUTH: 'disabled' },
+    );
+
+    expect(res.status).toBe(403);
+    expect(await res.text()).toBe('Forbidden');
+  });
+
+  it('[ERROR] rejects a non-local Host even when the request URL is localhost', async () => {
+    const res = await request(
+      `${LOCAL}/admin`,
+      { Host: 'rebinding.example' },
       { ADMIN_AUTH: 'disabled' },
     );
 
