@@ -1,5 +1,9 @@
 import type { ClickRepository } from '../../domain/click/click.repository';
 import {
+  CLICK_TEXT_LIMITS,
+  clipText,
+} from '../../domain/click/click-text-limits';
+import {
   detectInAppBrowser,
   isBotUserAgent,
   preferredLanguage,
@@ -18,7 +22,33 @@ import type {
 } from './types/record-click.types';
 
 /**
- * Reads the traffic source from the Referer header and the URL's UTM parameters.
+ * Shortens the headers the visitor controls. It runs before anything is derived from them, so
+ * the derived fields, such as the referrer host, are bounded too.
+ *
+ * @param request - Request details.
+ * @returns The same details with bounded headers.
+ */
+function boundHeaders(request: ClickRequestContext): ClickRequestContext {
+  const { clientHints } = request;
+  return {
+    ...request,
+    userAgent: clipText(request.userAgent, CLICK_TEXT_LIMITS.userAgent),
+    referrer: clipText(request.referrer, CLICK_TEXT_LIMITS.referrer),
+    acceptLanguage: clipText(
+      request.acceptLanguage,
+      CLICK_TEXT_LIMITS.acceptLanguage,
+    ),
+    clientHints: {
+      ...clientHints,
+      platform: clipText(clientHints.platform, CLICK_TEXT_LIMITS.clientHint),
+      model: clipText(clientHints.model, CLICK_TEXT_LIMITS.clientHint),
+    },
+  };
+}
+
+/**
+ * Reads the traffic source from the Referer header and the URL's UTM parameters, each
+ * shortened to its limit.
  *
  * @param request - Request details.
  * @returns The traffic source of the click.
@@ -26,7 +56,10 @@ import type {
 function readSource(request: ClickRequestContext): TrafficSource {
   const url = new URL(request.url);
   const utm = (name: string) =>
-    url.searchParams.get(`utm_${name}`) ?? undefined;
+    clipText(
+      url.searchParams.get(`utm_${name}`) ?? undefined,
+      CLICK_TEXT_LIMITS.utm,
+    );
   return {
     ...classifyReferrer(request.referrer),
     utmSource: utm('source'),
@@ -34,7 +67,10 @@ function readSource(request: ClickRequestContext): TrafficSource {
     utmCampaign: utm('campaign'),
     utmTerm: utm('term'),
     utmContent: utm('content'),
-    queryString: url.search ? url.search.slice(1) : undefined,
+    queryString: clipText(
+      url.search ? url.search.slice(1) : undefined,
+      CLICK_TEXT_LIMITS.queryString,
+    ),
   };
 }
 
@@ -51,8 +87,9 @@ export class RecordClickUseCase {
   async execute({
     linkId,
     clickedAt,
-    request,
+    request: rawRequest,
   }: RecordClickInput): Promise<Click> {
+    const request = boundHeaders(rawRequest);
     const parsed = this.userAgents.parse(request.userAgent);
     const hintedDevice = request.clientHints.mobile ? 'mobile' : undefined;
 

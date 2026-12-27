@@ -39,6 +39,12 @@ describe('csvCell', () => {
     ['-1', "'-1"],
     ['@SUM(A1)', "'@SUM(A1)"],
     ['\tx', "'\tx"],
+    ['\rx', `"'\rx"`],
+    ['\nx', `"'\nx"`],
+    ['\n=1+1', `"'\n=1+1"`],
+    ['  =1+1', "'  =1+1"],
+    ['\u00A0=1+1', "'\u00A0=1+1"],
+    ['＝1+1', "'＝1+1"],
   ])('[ERROR] defuses text a spreadsheet would run: %j', (value, cell) => {
     expect(csvCell(value)).toBe(cell);
   });
@@ -49,6 +55,7 @@ describe('csvCell', () => {
     [false, 'false'],
     [-33.45, '-33.45'],
     ['plain', 'plain'],
+    [' plain = text', ' plain = text'],
     ['a,b', '"a,b"'],
     ['say "hi"', '"say ""hi"""'],
     ['two\nlines', '"two\nlines"'],
