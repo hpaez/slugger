@@ -83,7 +83,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tests/**/*.{ts,mts}'],
+    files: ['{tests,scripts}/**/*.{ts,mts}'],
     languageOptions: { globals: globals.node },
   },
 );

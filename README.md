@@ -10,8 +10,6 @@ every link, all on Cloudflare's free tier.
 [Architecture](docs/ARCHITECTURE.md) · [Deployment guide](docs/DEPLOYMENT.md) ·
 [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-[![Quality Checks](https://github.com/hpaez/slugger/actions/workflows/quality-checks.yml/badge.svg)](https://github.com/hpaez/slugger/actions/workflows/quality-checks.yml)
-[![Security](https://github.com/hpaez/slugger/actions/workflows/security.yml/badge.svg)](https://github.com/hpaez/slugger/actions/workflows/security.yml)
 [![Deploy](https://github.com/hpaez/slugger/actions/workflows/deploy.yml/badge.svg)](https://github.com/hpaez/slugger/actions/workflows/deploy.yml)
 ![Node.js](https://img.shields.io/badge/node-26_LTS-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
@@ -69,7 +67,7 @@ every link, all on Cloudflare's free tier.
 | **Clients**  | [ua-parser-js](https://github.com/faisalman/ua-parser-js) for browser, OS and device  |
 | **Tests**    | [Vitest](https://vitest.dev) with 90% coverage minimums, D1 tested on `node:sqlite`   |
 | **Tooling**  | Wrangler, ESLint, Prettier, [mise](https://mise.jdx.dev), Docker, Dependabot          |
-| **Delivery** | GitHub Actions: checks and security scans on every pull request, deploy to Cloudflare |
+| **Delivery** | Git hooks on every push, and a weekly GitHub Actions release to Cloudflare            |
 
 ## 🚀 Getting started
 
@@ -140,12 +138,12 @@ The [deployment guide](docs/DEPLOYMENT.md) covers it step by step: create the D1
 point your domain at the Worker, put the panel behind Cloudflare Access and deploy, by hand
 or from GitHub Actions.
 
-| Workflow           | When                                                         | What it does                                                                                                                                           |
-| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Quality Checks** | Every pull request                                           | Type-check, lint, Prettier, tests with coverage, build and `npm audit`                                                                                 |
-| **Security**       | Every pull request                                           | [gitleaks](https://github.com/gitleaks/gitleaks), [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://github.com/zizmorcore/zizmor) |
-| **Provision**      | By hand, once                                                | Finds or creates the `slugger` D1 database and prints its ID                                                                                           |
-| **Deploy**         | By hand, or every merge to `main` with `DEPLOY_ON_PUSH=true` | Type-checks and tests, applies migrations, deploys and sets the Worker secrets                                                                         |
+**Deploy** is the only GitHub Actions workflow: it runs every Friday at noon in Chile, or by hand
+with an optional rehearsal. If `main` changed since the last release, it runs every check, applies
+the migrations, deploys, and publishes a GitHub release with the notes of
+[CHANGELOG.md](CHANGELOG.md). Pull requests and merges run nothing on GitHub: git hooks check the
+code before it is pushed. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-change-reaches-production)
+explains the whole flow.
 
 The Deploy workflow uses the `production` environment, with the `CLOUDFLARE_API_TOKEN` and
 `CLOUDFLARE_ACCOUNT_ID` secrets and the `ADMIN_TIME_ZONE`, `ACCESS_TEAM_DOMAIN` and
@@ -165,10 +163,11 @@ The Deploy workflow uses the `production` environment, with the `CLOUDFLARE_API_
 | `npm run typecheck`                         | Type-check the sources and the tests                       |
 | `npm run lint`                              | Lint with ESLint                                           |
 | `npm run prettify` · `npm run format:check` | Format with Prettier, or only check                        |
-| `npm run check`                             | Everything a pull request must pass                        |
+| `npm run check`                             | Types, ESLint, Prettier and tests with coverage            |
+| `npm run release:plan`                      | Show what the next release would publish                   |
 
 Every script also has a [mise](https://mise.jdx.dev) task: `mise tasks` lists them and
-`mise run check` runs everything a pull request must pass.
+`mise run check` runs every check and the build.
 
 To change the schema, create the next migration with
 `npx wrangler d1 migrations create DB <description>`; never edit one that has been merged.
@@ -177,7 +176,7 @@ To change the schema, create the next migration with
 
 ```
 slugger/
-├── .github/workflows/    # Quality checks, security scans, provision and deploy
+├── .github/workflows/    # Deploy, the weekly release train
 ├── docs/                 # Architecture, deployment guide and roadmap
 ├── migrations/           # D1 schema, one numbered SQL file per change
 ├── public/               # Static assets: admin CSS and JS, security headers
@@ -193,6 +192,7 @@ slugger/
 │   │   └── …             # Clock, hashing and user agent parsing
 │   ├── config/           # Composition root: wires adapters into use cases
 │   └── index.ts          # Worker entry point
+├── scripts/              # Release plan: what to publish and its notes
 ├── tests/                # Vitest tests, mirroring src/
 ├── compose.yaml          # Local environment in Docker
 └── wrangler.jsonc        # Worker, D1 binding, assets and custom domain
@@ -205,8 +205,8 @@ how clicks are captured and the design decisions.
 
 Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the
 setup, the checks and the project rules. In short: code and docs in English, every visible
-text in both languages, tests mirroring `src/` with error cases first, small pull requests and
-green CI.
+text in both languages, tests mirroring `src/` with error cases first, small pull requests to
+a lane.
 
 ## 🔒 Security
 

@@ -20,15 +20,97 @@ the conventions the code follows, and how to get a change merged.
 1. Fork the repository and clone your fork.
 2. Use the Node.js active LTS pinned in `.node-version` (26). With [mise](https://mise.jdx.dev/),
    `mise install` sets it up.
-3. Install dependencies: `npm ci`. npm blocks the install scripts of every dependency except
+3. Install dependencies: `npm ci`. This also turns on the [git hooks](#git-hooks). npm blocks the install scripts of every dependency except
    those listed under `allowScripts` in `package.json` (today `esbuild` and `workerd`). If a new
    dependency needs one, review the script and approve it with `npm install-scripts approve <pkg>`.
 4. Start the Worker locally: `npm run dev` (or `docker compose up --build`).
-5. Before pushing, run the same checks as CI: `npm run check` (or `mise run check`).
+5. Run every check at any time with `npm run check` (or `mise run check`).
 
-## Branches and commits
+## How a change reaches production
 
-- Branch from `main` with a descriptive name, for example `feat/link-list` or `fix/redirect-cache`.
+```
+your branch ──PR──> lane/<topic> ──PR──> main ──Friday 12:07, Chile──> hpaez.link
+  git hooks           version and          nothing        every check, deploy,
+                      changelog            runs           tag and release
+```
+
+Pull requests and merges run no GitHub Actions. The git hooks check the code on your computer,
+and the release train checks everything again before it publishes.
+
+### Git hooks
+
+`npm ci` and `npm install` turn them on by themselves, on Windows, macOS and Linux
+([husky](https://typicode.github.io/husky/)). If they are ever off, run `npm run prepare`.
+
+| Hook         | What it runs                                                                            |
+| ------------ | --------------------------------------------------------------------------------------- |
+| `pre-commit` | Prettier on the staged files (lint-staged), which formats them and adds the result      |
+| `pre-push`   | `npm run check:push`: types, ESLint, tests with coverage and the production `npm audit` |
+
+`--no-verify` skips them. Nothing else checks the code until Friday, so a push that skips them
+can stop the release of everyone's changes.
+
+### Lanes
+
+1. Create the lane from `main`, once per topic: `git push origin origin/main:refs/heads/lane/<topic>`.
+2. Branch from the lane with a descriptive name, for example `feat/link-list` or
+   `fix/redirect-cache`, and open the pull request against `lane/<topic>`.
+3. When the lane is ready to ship, raise the [version](#versions) in it and open a pull request
+   from the lane to `main`. If `main` moved, merge it into the lane first.
+
+`main` must always be ready to publish: whatever is there leaves on the next train. Work that has
+to reach `main` unfinished goes behind a [feature flag](#feature-flags).
+
+### Release train
+
+**Deploy** (`.github/workflows/deploy.yml`) is the only workflow. It runs every Friday at 12:07
+in Chile (`America/Santiago`, daylight saving included), and:
+
+1. Compares `main` with the last release tag. With no changes, or only Markdown ones, it ends.
+2. Runs every check: types, ESLint, Prettier, tests with coverage, `npm audit`, build, gitleaks,
+   actionlint and zizmor.
+3. Applies the D1 migrations and deploys the Worker.
+4. Creates the tag and the GitHub release, whose notes are the entries of `CHANGELOG.md` since
+   the last release, word for word.
+
+It fails, without publishing, when the app changed and its version or changelog did not.
+
+To run it by hand, for example for an urgent fix, use **Actions** > **Deploy** > **Run
+workflow** on `main`. Check **dry_run** for a rehearsal: it does steps 1 and 2, shows the notes in
+the run summary and publishes nothing. A rehearsal also works on a lane; publishing only works on
+`main`. `npm run release:plan` shows the same plan on your computer (run `git fetch --tags`
+first).
+
+GitHub turns scheduled workflows off in public repositories after 60 days without activity; turn
+it on again from the **Actions** tab.
+
+### Feature flags
+
+Unfinished work that must reach `main` stays off behind a flag:
+
+1. Add its name to `FEATURE_FLAGS` in `src/config/feature-flags.ts`, in kebab-case. Every flag is
+   off by default.
+2. Check it where the feature starts, such as its route or its button:
+   `container.features.has('qr-codes')`. A misspelled name fails the type check.
+3. Test the feature with the flag on, and that nothing shows with it off.
+4. Turn it on locally with `FEATURE_FLAGS=qr-codes` in `.dev.vars` (commas separate several).
+5. When it is ready, delete the flag and its checks in a lane, and the feature leaves on the next
+   train. To try it in production before that, set it with
+   `npx wrangler secret put FEATURE_FLAGS`.
+
+Migrations cannot be put behind a flag: they run on the next release, so they must work with the
+code that is already live.
+
+### Dependency updates
+
+Dependabot opens its pull requests against `lane/dependencies`, a permanent lane, because its
+branches run no hooks. To ship them, on that lane: merge `main`, run `npm ci` and
+`npm run check:push`, raise the version, push, and open the pull request to `main`. Security
+updates are the exception: GitHub opens them against `main`. Point them at the lane (**Edit** >
+base branch) before merging.
+
+## Commits
+
 - Write commit messages in the imperative mood, with a short subject line (about 72 characters at
   most), for example `Add click capture to the redirect handler`.
 - Prefixes such as `feat:`, `fix:`, `docs:`, `test:` and `chore:` are encouraged but not required.
@@ -68,25 +150,25 @@ the conventions the code follows, and how to get a change merged.
 
 ## Versions
 
-Every pull request that changes the app ships a new version, which the admin panel shows in
-its footer. `package.json` is the only place it is written:
+Every lane that changes the app ships a new version, which the admin panel shows in its footer.
+`package.json` is the only place it is written. Do it once, in the lane, right before its pull
+request to `main`:
 
 1. Raise it with `npm version patch|minor|major --no-git-tag-version`, which also updates
    `package-lock.json`: **patch** for fixes and small changes, **minor** for new features,
    **major** for changes that break existing links, data or configuration.
-2. Add a line for it at the top of [CHANGELOG.md](CHANGELOG.md).
+2. Add its entry at the top of [CHANGELOG.md](CHANGELOG.md). This text becomes the notes of the
+   GitHub release, so write it for the people who use the app.
 
-The **Quality Checks** workflow fails when a pull request leaves the version as it is on
-`main`. Pull requests that only change Markdown files need no new version, and those of
-Dependabot get theirs from the **Dependabot version** workflow.
+If another lane reached `main` first with the same version, merge `main` and raise it again. A
+release can carry several versions; its notes include them all. Lanes that only change Markdown
+files need no new version.
 
 ## Pull requests
 
-1. Make sure `npm run check` passes locally.
-2. Raise the version and update the changelog (see [Versions](#versions)).
-3. Describe what the change does and why, and how you tested it.
-4. Link the related issue, if there is one.
-5. Keep the pull request up to date with `main`; a maintainer will review and merge it.
+1. Open it against a lane, never straight to `main` (see [Lanes](#lanes)).
+2. Describe what the change does and why, and how you tested it.
+3. Link the related issue, if there is one.
 
 ## Reporting bugs and requesting features
 

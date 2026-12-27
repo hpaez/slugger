@@ -1,11 +1,19 @@
 name: Deploy
 
-# Deploys the Worker to Cloudflare: by hand from the Actions tab, and on every push to main
-# once the repository variable DEPLOY_ON_PUSH is set to "true". See docs/DEPLOYMENT.md.
+# The release train, and the only workflow of the repository: every Friday at noon in Chile, or
+# by hand from the Actions tab. Pull requests and merges run nothing here; the git hooks check
+# them before they are pushed. See CONTRIBUTING.md, "Release train", and docs/DEPLOYMENT.md.
 on:
+  schedule:
+    # A few minutes past noon: GitHub delays the runs scheduled at the start of the hour.
+    - cron: '7 12 * * 5'
+      timezone: America/Santiago
   workflow_dispatch:
-  push:
-    branches: [main]
+    inputs:
+      dry_run:
+        description: Rehearsal, runs every check and shows the notes without publishing
+        type: boolean
+        default: false
 
 # One deploy at a time, and a running deploy is never cancelled halfway.
 concurrency:
@@ -15,17 +23,28 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # The git hooks are for people; the workflow pushes only a tag.
+  HUSKY: '0'
+
 jobs:
-  deploy:
-    name: Deploy to Cloudflare
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.DEPLOY_ON_PUSH == 'true' }}
+  check:
+    name: Plan and check the release
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: production
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      version: ${{ steps.plan.outputs.version }}
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
     steps:
       # This repository uses SHA-256 object IDs, which actions/checkout does not
       # support, so the commit is fetched with plain git. The token is passed as a
-      # one-off header and never stored in the git config.
+      # one-off header and never stored in the git config. The whole history and the tags
+      # come along: the plan compares with the last release, and gitleaks reads every commit.
       - name: Checkout Repository
         env:
           TOKEN: ${{ github.token }}
@@ -34,10 +53,21 @@ jobs:
         run: |
           git init --quiet --object-format=sha256 .
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          git -c http.extraheader="$auth" fetch --quiet --depth 1 "https://github.com/${REPOSITORY}.git" "$SHA"
-          git checkout --quiet --detach FETCH_HEAD
+          git -c http.extraheader="$auth" fetch --quiet "https://github.com/${REPOSITORY}.git" "$SHA" 'refs/tags/*:refs/tags/*'
+          git checkout --quiet --detach "$SHA"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26.15.0
+
+      # Everything below is skipped when there is nothing to release.
+      - name: Look for changes since the last release
+        id: plan
+        run: node scripts/release-plan.ts "$RUNNER_TEMP/release-notes.md"
 
       - name: Refuse the placeholder database
+        if: ${{ steps.plan.outputs.release == 'true' }}
         run: |
           if grep -q '"database_id": "00000000-0000-0000-0000-000000000000"' wrangler.jsonc; then
             echo "::error file=wrangler.jsonc::Set the real D1 database_id before deploying (docs/DEPLOYMENT.md, step 2)."
@@ -45,12 +75,79 @@ jobs:
           fi
 
       - name: Install dependencies
+        if: ${{ steps.plan.outputs.release == 'true' }}
         uses: ./.github/actions/install-dependencies
 
-      - name: Typecheck and test
+      - name: Typecheck, lint, formatting and tests with coverage
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        run: npm run check
+
+      - name: Audit production dependencies
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        run: npm run audit:prod
+
+      - name: Build the Worker bundle (dry run)
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        run: npm run build
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+
+      - name: Scan the whole history for secrets (gitleaks)
+        if: ${{ steps.plan.outputs.release == 'true' }}
         run: |
-          npm run typecheck
-          npm test
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl --fail --silent --show-error --location --proto '=https' \
+            --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .
+
+      - name: Lint the workflow (actionlint)
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        run: |
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location --proto '=https' \
+            --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+
+      - name: Audit the workflow (zizmor)
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zizmor"
+          "$RUNNER_TEMP/zizmor/bin/pip" install --quiet --require-hashes --no-deps --only-binary=:all: \
+            --requirement .github/requirements-ci.txt
+          "$RUNNER_TEMP/zizmor/bin/zizmor" --offline --config .github/zizmor.yml .github/workflows/ .github/actions/
+
+  publish:
+    name: Publish to Cloudflare and GitHub
+    needs: check
+    if: ${{ needs.check.outputs.release == 'true' && !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: write # Create the tag and the GitHub release.
+    steps:
+      - name: Checkout Repository
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init --quiet --object-format=sha256 .
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch --quiet "https://github.com/${REPOSITORY}.git" "$SHA" 'refs/tags/*:refs/tags/*'
+          git checkout --quiet --detach "$SHA"
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - name: Take the notes from the changelog
+        run: node scripts/release-plan.ts "$RUNNER_TEMP/release-notes.md"
 
       - name: Apply database migrations
         run: npm run db:migrate:remote
@@ -96,4 +193,21 @@ jobs:
           else
             echo "Setting: $(jq -r 'keys | join(", ")' <<<"$secrets")"
             npx wrangler secret bulk <<<"$secrets"
+          fi
+
+      # Last, so that a deploy that fails leaves no release behind and the next run tries again.
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          TAG: v${{ needs.check.outputs.version }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          remote="https://github.com/${REPOSITORY}.git"
+          git -c http.extraheader="$auth" push --quiet "$remote" "${SHA}:refs/tags/${TAG}"
+          if ! gh release create "$TAG" --repo "$REPOSITORY" --verify-tag --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"; then
+            git -c http.extraheader="$auth" push --quiet "$remote" ":refs/tags/${TAG}"
+            exit 1
           fi

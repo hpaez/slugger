@@ -12,4 +12,6 @@ export interface Env {
   ADMIN_TIME_ZONE?: string;
   /** `disabled` turns sign-in off; honored only for requests to the local machine. */
   ADMIN_AUTH?: string;
+  /** Unfinished features to turn on, separated by commas; all off by default. */
+  FEATURE_FLAGS?: string;
 }

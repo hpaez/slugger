@@ -1,9 +1,24 @@
 # Changelog
 
-Every pull request that changes the app raises the version in `package.json` and adds a line
-here. The admin panel shows the version in its footer. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
-[Semantic Versioning](https://semver.org/).
+Every lane that changes the app raises the version in `package.json` and adds its entry here. The
+admin panel shows the version in its footer, and each GitHub release copies its notes from this
+file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions
+follow [Semantic Versioning](https://semver.org/).
+
+## [1.4.0] - 2026-12-27
+
+### Added
+
+- Feature flags: unfinished features can reach production turned off (`FEATURE_FLAGS`).
+- Git hooks, turned on by `npm ci`: formatting on commit; types, lint, tests and dependency audit
+  on push.
+- A GitHub release for every published version, with the notes of this file.
+
+### Changed
+
+- Slugger is published every Friday at noon in Chile, or by hand, instead of on every merge.
+- Changes reach `main` through lanes, and pull requests no longer run GitHub Actions.
+- Dependabot updates go to the `lane/dependencies` branch.
 
 ## [1.3.5] - 2026-12-22
 

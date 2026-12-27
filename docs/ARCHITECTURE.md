@@ -163,14 +163,14 @@ sequenceDiagram
 .
 ├── .github/
 │   ├── actions/                      # Shared CI steps (install dependencies)
-│   ├── scripts/                      # Scripts the workflows run
-│   ├── workflows/                    # Quality checks and security scans
+│   ├── workflows/                    # Deploy, the weekly release train
 │   └── dependabot.yml                # Automated dependency updates
 ├── docs/
 │   ├── ARCHITECTURE.md               # This document
 │   └── ROADMAP.md                    # Delivery plan and status
 ├── migrations/                       # D1 schema, applied in order
 ├── public/                           # Static assets served by Cloudflare (admin CSS and JS)
+├── scripts/                          # Release plan, run by the Deploy workflow
 ├── src/
 │   ├── domain/                       # Business rules; no framework or runtime imports
 │   │   ├── analytics/                # Time windows, periods and ranges
@@ -191,7 +191,7 @@ sequenceDiagram
 │   │   ├── user-agent/               # ua-parser-js adapter
 │   │   ├── crypto/                   # Visitor ID hashing, random slugs
 │   │   └── clock/                    # System clock
-│   ├── config/                       # Composition root, Env type and the owner's profile
+│   ├── config/                       # Composition root, Env type, feature flags and the owner's profile
 │   └── index.ts                      # Worker entry point
 ├── tests/
 │   ├── src/                          # Mirrors src/, one test file per source file
@@ -475,6 +475,7 @@ cannot.
 | `ACCESS_AUD`         | Secret                        | AUD tag of the Access application that protects `/admin`           |
 | `ADMIN_AUTH`         | `.dev.vars` only              | `disabled` skips sign-in on the local machine                      |
 | `ADMIN_TIME_ZONE`    | Secret (`.dev.vars` locally)  | Time zone for panel dates, e.g. `America/Santiago`; UTC by default |
+| `FEATURE_FLAGS`      | Secret (`.dev.vars` locally)  | Unfinished features to turn on; all off by default                 |
 | Custom domain        | `wrangler.jsonc` (at deploy)  | Serves the Worker on `hpaez.link`                                  |
 
 Secrets never go in the repository. Locally they live in `.dev.vars` (git-ignored; copy
@@ -514,14 +515,18 @@ at any time: it replaces only the sample links.
 - **Architecture**: `tests/architecture.test.ts` fails if an inner layer imports an outer one
   or a framework.
 - **Coverage** must stay at or above 90% (statements, branches, functions, lines).
-- **CI** (`.github/workflows/quality-checks.yml`) runs lint, format check and type-check; the
-  tests with coverage; and a dry-run build plus a production dependency audit, on every pull
-  request. `security.yml` scans the whole history for secrets (gitleaks) and lints and audits
-  the workflows (actionlint, zizmor). Dependabot keeps npm packages, actions, the Docker base
-  image and CI tools up to date, and `dependabot-version.yml` adds the version and the
-  changelog entry to its pull requests.
+- **Git hooks** (husky, turned on by `npm ci`) format the staged files on commit, and run types,
+  ESLint, tests with coverage and the production dependency audit on push. Pull requests and
+  merges run nothing on GitHub.
+- **Deploy** (`.github/workflows/deploy.yml`), the only workflow, runs on Fridays or by hand.
+  `scripts/release-plan.ts` compares `main` with the last release tag and takes the notes from
+  `CHANGELOG.md`; the workflow then repeats every check, adds the build, the secret scan of the
+  whole history (gitleaks) and the audit of the workflow (actionlint, zizmor), and publishes. See
+  [CONTRIBUTING.md](../CONTRIBUTING.md#release-train).
+- **Dependabot** keeps npm packages, actions, the Docker base image and CI tools up to date
+  through the `lane/dependencies` branch.
 - The repository uses SHA-256 object IDs, which `actions/checkout` does not support, so the
-  workflows fetch the commit with plain `git`.
+  workflow fetches the commit with plain `git`.
 - **Node.js** follows the current active LTS (26), pinned in `.node-version`, `mise.toml`, the
   Dockerfile and CI.
 
