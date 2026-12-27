@@ -13,6 +13,7 @@ import type {
   Click,
   TrafficSource,
 } from '../../domain/click/types/click.types';
+import type { ClickLimiter } from '../ports/click-limiter';
 import type { Clock } from '../ports/clock';
 import type { UserAgentParser } from '../ports/user-agent-parser';
 import type { VisitorIdGenerator } from '../ports/visitor-id-generator';
@@ -81,14 +82,22 @@ export class RecordClickUseCase {
     private readonly userAgents: UserAgentParser,
     private readonly visitorIds: VisitorIdGenerator,
     private readonly clock: Clock,
+    private readonly limiter: ClickLimiter,
   ) {}
 
-  /** Builds the click with every piece of metadata the request carries, then saves it. */
+  /**
+   * Builds the click with every piece of metadata the request carries, then saves it. A
+   * visitor over the limit still gets the redirect, but the click is dropped and nothing is
+   * returned, so that repeated requests cannot fill the database.
+   */
   async execute({
     linkId,
     clickedAt,
     request: rawRequest,
-  }: RecordClickInput): Promise<Click> {
+  }: RecordClickInput): Promise<Click | undefined> {
+    if (!(await this.limiter.allows(rawRequest.ipAddress))) {
+      return undefined;
+    }
     const request = boundHeaders(rawRequest);
     const parsed = this.userAgents.parse(request.userAgent);
     const hintedDevice = request.clientHints.mobile ? 'mobile' : undefined;

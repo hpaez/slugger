@@ -1,10 +1,10 @@
 {
   "name": "slugger",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Self-hosted URL shortener with an admin panel and per-link click analytics, built on Cloudflare Workers and D1.",
   "scripts": {
     "prepare": "husky",
-    "dev": "npm run db:migrate:local && wrangler dev",
+    "dev": "npm run db:migrate:local && wrangler dev --infer-origin-from-routes=false",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:seed:local": "wrangler d1 execute DB --local --file seeds/development.sql",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",

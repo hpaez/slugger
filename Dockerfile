@@ -17,5 +17,6 @@ ENV WRANGLER_SEND_METRICS=false
 EXPOSE 8787
 
 # Apply pending D1 migrations to the local database, then serve on all
-# interfaces so the Worker is reachable from the host.
-CMD ["sh", "-c", "npm run db:migrate:local && npx wrangler dev --ip 0.0.0.0 --port 8787"]
+# interfaces so the Worker is reachable from the host. `--infer-origin-from-routes=false` keeps
+# the host each request was sent to, which the admin panel checks (access.middleware.ts).
+CMD ["sh", "-c", "npm run db:migrate:local && npx wrangler dev --infer-origin-from-routes=false --ip 0.0.0.0 --port 8787"]

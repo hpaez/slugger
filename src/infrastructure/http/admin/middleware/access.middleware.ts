@@ -7,9 +7,11 @@ import type { AdminEnv } from '../types/admin.types';
 export const ACCESS_TOKEN_HEADER = 'Cf-Access-Jwt-Assertion';
 
 /**
- * Hosts of the local machine. This checks the address requested, not who asks: `wrangler dev`
- * reports `localhost` for every request, so the development server itself must listen only
- * on this computer (`compose.yaml` publishes its port on 127.0.0.1).
+ * Hosts of the local machine. This checks the host requested, which stops a website that points
+ * its own domain at this computer (DNS rebinding), but a client on the network can forge it, so
+ * the development port must also stay on 127.0.0.1 (`compose.yaml`). `wrangler dev` must run with
+ * `--infer-origin-from-routes=false`: otherwise it replaces the host with the one in
+ * `wrangler.jsonc` and the panel refuses every request.
  */
 const LOCAL_HOSTS: ReadonlySet<string> = new Set([
   'localhost',

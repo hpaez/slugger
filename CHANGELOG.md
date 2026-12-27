@@ -5,6 +5,16 @@ admin panel shows the version in its footer, and each GitHub release copies its 
 file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [1.4.2] - 2026-12-27
+
+### Security
+
+- At most 30 clicks a minute are stored per visitor network, so repeated requests cannot quickly
+  fill the database. Links always redirect; the clicks over the limit do not appear in the
+  statistics.
+- The local development server refuses requests that a website sends to it through its own domain
+  (DNS rebinding), which could read the local admin panel. Production was not affected.
+
 ## [1.4.1] - 2026-12-27
 
 ### Security

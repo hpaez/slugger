@@ -108,7 +108,7 @@ sequenceDiagram
         R-->>V: 302 Location: destination (no-store)
         Note over R,U2: after the response, via waitUntil
         R->>U2: execute(linkId, request context)
-        U2->>D: save(Click)
+        U2->>D: save(Click), unless over the click limit
     else invalid, unknown, paused or expired
         U1-->>R: not found
         R-->>V: 404 Not found
@@ -129,33 +129,34 @@ sequenceDiagram
 
 ## Components
 
-| Component                                        | Location                                         | Role                                                                  |
-| ------------------------------------------------ | ------------------------------------------------ | --------------------------------------------------------------------- |
-| `Slug`                                           | `domain/link/slug.ts`                            | Value object: format rules, reserved words, case-insensitive equality |
-| `DestinationUrl`                                 | `domain/link/destination-url.ts`                 | Value object: absolute http(s) URLs only                              |
-| `Link`                                           | `domain/link/link.ts`                            | Entity: redirect rules (`canRedirectAt`, `isExpiredAt`, `statusAt`)   |
-| `Click`                                          | `domain/click/types/click.types.ts`              | A visit with geo, network, source, client and privacy groups          |
-| Referrer classifier                              | `domain/click/referrer-classifier.ts`            | Referrer host and traffic type (direct, social, search, email, other) |
-| Client detection                                 | `domain/click/client-detection.ts`               | Bot detection, in-app browsers, preferred language                    |
-| `LinkRepository`, `ClickRepository`              | `domain/*/*.repository.ts`                       | Ports: storage                                                        |
-| `Clock`, `UserAgentParser`, `VisitorIdGenerator` | `application/ports/`                             | Ports: technical services                                             |
-| `ResolveRedirectUseCase`                         | `application/link/resolve-redirect.use-case.ts`  | Finds where a slug redirects right now                                |
-| `RecordClickUseCase`                             | `application/click/record-click.use-case.ts`     | Builds a click from request data and stores it                        |
-| `ListLinksUseCase`, `LinkListQuery`              | `application/link/`, `application/ports/`        | Admin list: defaults, status, and the read-model port it queries      |
-| Link management use cases                        | `application/link/`                              | Get, create, update, pause or resume, and delete a link               |
-| Time windows and periods                         | `domain/analytics/`                              | The ten windows, the period picked on the link page and its range     |
-| `GetLinkAnalyticsUseCase`, `ClickCountQuery`     | `application/analytics/`, `application/ports/`   | A link's clicks in a period, through the count read-model port        |
-| `SlugGenerator`, `RandomSlugGenerator`           | `application/ports/`, `infrastructure/crypto/`   | Port and adapter: random 7-character slugs without look-alikes        |
-| `AuthenticateAdminUseCase`                       | `application/admin/`                             | Who is signed in, through the `AccessTokenVerifier` port              |
-| D1 repositories and queries                      | `infrastructure/persistence/d1/`                 | Adapters: SQL and row mapping                                         |
-| Access token verifiers                           | `infrastructure/auth/`                           | Adapters: jose JWT checks, plus fail-closed and local-only variants   |
-| `UaParserJsUserAgentParser`                      | `infrastructure/user-agent/`                     | Adapter: ua-parser-js 1.x                                             |
-| `Sha256VisitorIdGenerator`                       | `infrastructure/crypto/`                         | Adapter: salted SHA-256 with Web Crypto                               |
-| `SystemClock`                                    | `infrastructure/clock/`                          | Adapter: wall clock                                                   |
-| HTTP adapter                                     | `infrastructure/http/`                           | Hono app, routes, `Request` to `ClickRequestContext` translation      |
-| Composition root                                 | `config/container.ts`                            | Chooses the adapter for each port                                     |
-| Admin panel                                      | `infrastructure/http/admin/`, `i18n/`            | Panel routes, middleware, JSX pages and translations                  |
-| Personal page                                    | `infrastructure/http/home/`, `config/profile.ts` | The owner's links page at `/`, from the profile in the config         |
+| Component                                        | Location                                           | Role                                                                  |
+| ------------------------------------------------ | -------------------------------------------------- | --------------------------------------------------------------------- |
+| `Slug`                                           | `domain/link/slug.ts`                              | Value object: format rules, reserved words, case-insensitive equality |
+| `DestinationUrl`                                 | `domain/link/destination-url.ts`                   | Value object: absolute http(s) URLs only                              |
+| `Link`                                           | `domain/link/link.ts`                              | Entity: redirect rules (`canRedirectAt`, `isExpiredAt`, `statusAt`)   |
+| `Click`                                          | `domain/click/types/click.types.ts`                | A visit with geo, network, source, client and privacy groups          |
+| Referrer classifier                              | `domain/click/referrer-classifier.ts`              | Referrer host and traffic type (direct, social, search, email, other) |
+| Client detection                                 | `domain/click/client-detection.ts`                 | Bot detection, in-app browsers, preferred language                    |
+| `LinkRepository`, `ClickRepository`              | `domain/*/*.repository.ts`                         | Ports: storage                                                        |
+| `Clock`, `UserAgentParser`, `VisitorIdGenerator` | `application/ports/`                               | Ports: technical services                                             |
+| `ResolveRedirectUseCase`                         | `application/link/resolve-redirect.use-case.ts`    | Finds where a slug redirects right now                                |
+| `RecordClickUseCase`                             | `application/click/record-click.use-case.ts`       | Builds a click from request data and stores it                        |
+| `ListLinksUseCase`, `LinkListQuery`              | `application/link/`, `application/ports/`          | Admin list: defaults, status, and the read-model port it queries      |
+| Link management use cases                        | `application/link/`                                | Get, create, update, pause or resume, and delete a link               |
+| Time windows and periods                         | `domain/analytics/`                                | The ten windows, the period picked on the link page and its range     |
+| `GetLinkAnalyticsUseCase`, `ClickCountQuery`     | `application/analytics/`, `application/ports/`     | A link's clicks in a period, through the count read-model port        |
+| `SlugGenerator`, `RandomSlugGenerator`           | `application/ports/`, `infrastructure/crypto/`     | Port and adapter: random 7-character slugs without look-alikes        |
+| `AuthenticateAdminUseCase`                       | `application/admin/`                               | Who is signed in, through the `AccessTokenVerifier` port              |
+| D1 repositories and queries                      | `infrastructure/persistence/d1/`                   | Adapters: SQL and row mapping                                         |
+| Access token verifiers                           | `infrastructure/auth/`                             | Adapters: jose JWT checks, plus fail-closed and local-only variants   |
+| `UaParserJsUserAgentParser`                      | `infrastructure/user-agent/`                       | Adapter: ua-parser-js 1.x                                             |
+| `Sha256VisitorIdGenerator`                       | `infrastructure/crypto/`                           | Adapter: salted SHA-256 with Web Crypto                               |
+| `ClickLimiter`, `CloudflareClickLimiter`         | `application/ports/`, `infrastructure/rate-limit/` | Port and adapter: clicks stored per visitor network and minute        |
+| `SystemClock`                                    | `infrastructure/clock/`                            | Adapter: wall clock                                                   |
+| HTTP adapter                                     | `infrastructure/http/`                             | Hono app, routes, `Request` to `ClickRequestContext` translation      |
+| Composition root                                 | `config/container.ts`                              | Chooses the adapter for each port                                     |
+| Admin panel                                      | `infrastructure/http/admin/`, `i18n/`              | Panel routes, middleware, JSX pages and translations                  |
+| Personal page                                    | `infrastructure/http/home/`, `config/profile.ts`   | The owner's links page at `/`, from the profile in the config         |
 
 ## Project structure
 
@@ -282,6 +283,12 @@ Notes on the less obvious fields:
 - **Text limits**: what the visitor writes is shortened before it is stored: UTM values and
   `Accept-Language` to 256 characters, Client Hints to 128, the user agent to 1,024, and the
   referrer and the query string to 2,048 (`click-text-limits.ts`).
+
+- **Click limit**: `RecordClickUseCase` asks the `ClickLimiter` port before storing. On Cloudflare
+  it is a rate limiting binding (`CLICK_RATE_LIMITER` in `wrangler.jsonc`): 30 clicks a minute per
+  IPv4 address or IPv6 /64 network, counted approximately in each Cloudflare location. Clicks over
+  it are not stored, but the visitor is always redirected. It slows down a flood from one network;
+  one from many networks needs Cloudflare's own rules.
 
 ## Analytics
 
@@ -451,8 +458,10 @@ flowchart LR
   `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` every token is refused, so a missing setting locks
   the panel rather than opening it. `ADMIN_AUTH=disabled` skips sign-in for local
   development, and the middleware honors it only for `localhost`, `127.0.0.1` and `[::1]`.
-  That check trusts the requested host, which `wrangler dev` always reports as `localhost`, so
-  Docker publishes the development port on `127.0.0.1` only; do not open it to the network.
+  `wrangler dev` runs with `--infer-origin-from-routes=false` so the Worker sees the host each
+  request was really sent to; a website that points its own domain at the developer's computer
+  (DNS rebinding) is refused. A client on the network could still forge that host, so Docker
+  publishes the development port on `127.0.0.1` only; do not open it to the network.
   The signed-in email and a sign-out link (`/cdn-cgi/access/logout`) are shown in the footer.
 
 ## Personal page
@@ -475,6 +484,7 @@ cannot.
 | Setting              | Where                         | Purpose                                                            |
 | -------------------- | ----------------------------- | ------------------------------------------------------------------ |
 | `DB`                 | `wrangler.jsonc` (D1 binding) | Links and clicks database                                          |
+| `CLICK_RATE_LIMITER` | `wrangler.jsonc` (rate limit) | Clicks stored per visitor network and minute                       |
 | `VISITOR_ID_SALT`    | Secret (`.dev.vars` locally)  | Salt for visitor IDs; keep it stable once set                      |
 | `ACCESS_TEAM_DOMAIN` | Secret                        | Access team domain, e.g. `team.cloudflareaccess.com`               |
 | `ACCESS_AUD`         | Secret                        | AUD tag of the Access application that protects `/admin`           |
@@ -550,23 +560,23 @@ at any time: it replaces only the sample links.
 
 ## Design patterns
 
-| Pattern                                | Where                                                                      | Why                                                     |
-| -------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Ports and adapters                     | Ports in `domain/` and `application/ports/`, adapters in `infrastructure/` | Swap D1, the parser or the clock without touching rules |
-| Use case (application service)         | `*.use-case.ts`                                                            | One class per user intention, with an `execute` method  |
-| Value object                           | `Slug`, `DestinationUrl`                                                   | Invalid values cannot exist once created                |
-| Entity                                 | `Link`                                                                     | Keeps its own rules (`canRedirectAt`)                   |
-| Repository                             | `LinkRepository`, `ClickRepository`                                        | Storage behind a collection-like interface              |
-| Data mapper                            | `toLink`, `toColumns` in the D1 adapters                                   | Rows and domain objects evolve independently            |
-| Composition root, dependency injection | `config/container.ts`, `createApp(containerFactory)`                       | One place decides the wiring; tests inject their own    |
-| Strategy                               | Ordered rules in `referrer-classifier.ts`                                  | Add a traffic type by adding a rule                     |
-| Factory method                         | `Slug.create`, `Link.draft`, `Link.fromProps`                              | Validated construction with intention-revealing names   |
-| Null object                            | `RejectingAccessTokenVerifier`, `DevelopmentAccessTokenVerifier`           | Fail closed, or skip sign-in locally, without `if`s     |
-| Read model (query port)                | `LinkListQuery`, `ClickCountQuery` and their D1 adapters                   | Lists join and count in SQL instead of loading entities |
-| Post/Redirect/Get                      | `link-management.routes.tsx`                                               | A reload or back button never repeats a change          |
-| Notification (error collection)        | `link-fields.ts`, `LinkValidationError`                                    | Show every invalid field at once, not one per submit    |
-| Iterator (async generator)             | `ExportClicksUseCase`, `clicksCsv`                                         | Stream any number of clicks with flat memory            |
-| Tagged result                          | `RedirectResolution` (`found: true` or `false`)                            | Expected outcomes are values, not exceptions            |
+| Pattern                                | Where                                                                                     | Why                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Ports and adapters                     | Ports in `domain/` and `application/ports/`, adapters in `infrastructure/`                | Swap D1, the parser or the clock without touching rules               |
+| Use case (application service)         | `*.use-case.ts`                                                                           | One class per user intention, with an `execute` method                |
+| Value object                           | `Slug`, `DestinationUrl`                                                                  | Invalid values cannot exist once created                              |
+| Entity                                 | `Link`                                                                                    | Keeps its own rules (`canRedirectAt`)                                 |
+| Repository                             | `LinkRepository`, `ClickRepository`                                                       | Storage behind a collection-like interface                            |
+| Data mapper                            | `toLink`, `toColumns` in the D1 adapters                                                  | Rows and domain objects evolve independently                          |
+| Composition root, dependency injection | `config/container.ts`, `createApp(containerFactory)`                                      | One place decides the wiring; tests inject their own                  |
+| Strategy                               | Ordered rules in `referrer-classifier.ts`                                                 | Add a traffic type by adding a rule                                   |
+| Factory method                         | `Slug.create`, `Link.draft`, `Link.fromProps`                                             | Validated construction with intention-revealing names                 |
+| Null object                            | `RejectingAccessTokenVerifier`, `DevelopmentAccessTokenVerifier`, `UnlimitedClickLimiter` | Fail closed, skip sign-in locally or store every click, without `if`s |
+| Read model (query port)                | `LinkListQuery`, `ClickCountQuery` and their D1 adapters                                  | Lists join and count in SQL instead of loading entities               |
+| Post/Redirect/Get                      | `link-management.routes.tsx`                                                              | A reload or back button never repeats a change                        |
+| Notification (error collection)        | `link-fields.ts`, `LinkValidationError`                                                   | Show every invalid field at once, not one per submit                  |
+| Iterator (async generator)             | `ExportClicksUseCase`, `clicksCsv`                                                        | Stream any number of clicks with flat memory                          |
+| Tagged result                          | `RedirectResolution` (`found: true` or `false`)                                           | Expected outcomes are values, not exceptions                          |
 
 ## Design decisions
 
