@@ -29,9 +29,10 @@ the conventions the code follows, and how to get a change merged.
 ## How a change reaches production
 
 ```
-your branch ──PR──> lane/<topic> ──PR──> main ──Deploy, on demand──> hpaez.link
-  git hooks           version and          nothing     every check, deploy,
-                      changelog            runs        tag and release
+your branch ──PR──> main ──Deploy, on demand──> hpaez.link
+  git hooks,        nothing      every check, deploy,
+  version and       runs         tag and release
+  changelog
 ```
 
 Pull requests and merges run no GitHub Actions. The git hooks check the code on your computer,
@@ -50,13 +51,10 @@ and the release checks everything again before it publishes.
 `--no-verify` skips them. Nothing else checks the code until the next release, so a push that
 skips them can stop the release of everyone's changes.
 
-### Lanes
+### Branches
 
-1. Create the lane from `main`, once per topic: `git push origin origin/main:refs/heads/lane/<topic>`.
-2. Branch from the lane with a descriptive name, for example `feat/link-list` or
-   `fix/redirect-cache`, and open the pull request against `lane/<topic>`.
-3. When the lane is ready to ship, raise the [version](#versions) in it and open a pull request
-   from the lane to `main`. If `main` moved, merge it into the lane first.
+Branch from `main` with a descriptive name, for example `feat/link-list` or
+`fix/redirect-cache`, and open the pull request against `main`. There are no branches in between.
 
 `main` must always be ready to publish: whatever is there leaves with the next release. Work
 that has to reach `main` unfinished goes behind a [feature flag](#feature-flags).
@@ -77,7 +75,7 @@ that has to reach `main` unfinished goes behind a [feature flag](#feature-flags)
 It fails, without publishing, when the app changed and its version or changelog did not.
 
 Check **dry_run** when you start it for a rehearsal: it does steps 1 and 2, shows the notes in
-the run summary and publishes nothing. A rehearsal also works on a lane; publishing only works on
+the run summary and publishes nothing. A rehearsal also works on any branch; publishing only works on
 `main`. `npm run release:plan` shows the same plan on your computer (run `git fetch --tags`
 first).
 
@@ -91,7 +89,7 @@ Unfinished work that must reach `main` stays off behind a flag:
    `container.features.has('qr-codes')`. A misspelled name fails the type check.
 3. Test the feature with the flag on, and that nothing shows with it off.
 4. Turn it on locally with `FEATURE_FLAGS=qr-codes` in `.dev.vars` (commas separate several).
-5. When it is ready, delete the flag and its checks in a lane, and the feature leaves with the next release. To try it in production before that, set it with
+5. When it is ready, delete the flag and its checks in a pull request, and the feature leaves with the next release. To try it in production before that, set it with
    `npx wrangler secret put FEATURE_FLAGS`.
 
 Migrations cannot be put behind a flag: they run on the next release, so they must work with the
@@ -99,11 +97,11 @@ code that is already live.
 
 ### Dependency updates
 
-Dependabot opens its pull requests straight against `main`, without a lane or a new version. Its
+Dependabot opens its pull requests straight against `main`, without a new version. Its
 branches run no hooks: check one out and run `npm ci` and `npm run check:push` before merging it.
 
 Merged updates wait for the next version and leave with it, so on their own they do not start a
-release. To publish one right away, such as a security fix, raise the version in a lane.
+release. To publish one right away, such as a security fix, raise the version in a pull request.
 
 ## Commits
 
@@ -153,9 +151,8 @@ type checker. Tests run on Vitest, because Bun does not measure branch coverage 
 
 ## Versions
 
-Every lane that changes the app ships a new version, which the admin panel shows in its footer.
-`package.json` is the only place it is written. Do it once, in the lane, right before its pull
-request to `main`:
+Every pull request that changes the app ships a new version, which the admin panel shows in its
+footer. `package.json` is the only place it is written. Do it in the same pull request:
 
 1. Raise it with `npm version patch|minor|major --no-git-tag-version`, which also updates
    `package-lock.json`: **patch** for fixes and small changes, **minor** for new features,
@@ -163,13 +160,13 @@ request to `main`:
 2. Add its entry at the top of [CHANGELOG.md](CHANGELOG.md). This text becomes the notes of the
    GitHub release, so write it for the people who use the app.
 
-If another lane reached `main` first with the same version, merge `main` and raise it again. A
-release can carry several versions; its notes include them all. Lanes that only change Markdown
-files need no new version.
+If another pull request reached `main` first with the same version, merge `main` and raise it
+again. A release can carry several versions; its notes include them all. Pull requests that only
+change Markdown files need no new version.
 
 ## Pull requests
 
-1. Open it against a lane, never straight to `main` (see [Lanes](#lanes)). Only Dependabot does.
+1. Open it against `main` (see [Branches](#branches)).
 2. Describe what the change does and why, and how you tested it.
 3. Link the related issue, if there is one.
 

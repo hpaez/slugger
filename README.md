@@ -205,7 +205,7 @@ how clicks are captured and the design decisions.
 Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the
 setup, the checks and the project rules. In short: code and docs in English, every visible
 text in both languages, tests mirroring `src/` with error cases first, small pull requests to
-a lane.
+`main`.
 
 ## 🔒 Security
 

@@ -168,7 +168,7 @@ Follows an approved interactive prototype, in three pull requests:
 ### 17. Releases on demand
 
 - Git hooks check the code before it is pushed; pull requests and merges run no GitHub Actions.
-- Changes reach `main` through `lane/<topic>` branches, with unfinished work behind feature flags.
+- Pull requests go straight to `main`, with unfinished work behind feature flags.
 - One workflow publishes on demand, with a rehearsal mode and a GitHub release.
 
 **Done when** the first run publishes a release whose notes match the changelog.
