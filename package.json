@@ -10,10 +10,10 @@
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "deploy": "npm run db:migrate:remote && wrangler deploy",
     "build": "wrangler deploy --dry-run --outdir dist",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p scripts",
-    "lint": "eslint src tests scripts",
-    "prettify": "prettier --write .",
-    "format:check": "prettier --check .",
+    "typecheck": "bun check --no-script -p . && bun check --no-script -p tests && bun check --no-script -p scripts",
+    "lint": "bun lint --no-script src tests scripts",
+    "prettify": "bun fmt --no-script",
+    "format:check": "bun fmt --no-script --check",
     "test": "vitest run --config tests/vitest.config.mts",
     "test:watch": "vitest --config tests/vitest.config.mts",
     "test:coverage": "vitest run --coverage --config tests/vitest.config.mts",
@@ -21,9 +21,6 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:coverage",
     "check:push": "npm run typecheck && npm run lint && npm run test:coverage && npm run audit:prod",
     "release:plan": "node scripts/release-plan.ts"
-  },
-  "lint-staged": {
-    "*": "prettier --write --ignore-unknown"
   },
   "repository": {
     "type": "git",
@@ -42,19 +39,12 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261223.1",
-    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "@types/ua-parser-js": "^0.7.39",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
+    "bun": "1.5.0",
     "eslint-plugin-jsdoc": "^65.10.0",
-    "globals": "^17.15.1",
     "husky": "^9.1.7",
-    "lint-staged": "^17.7.1",
-    "prettier": "^3.10.3",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
   },
@@ -64,6 +54,7 @@
     "node": ">=26"
   },
   "allowScripts": {
+    "bun": true,
     "esbuild": true,
     "workerd": true
   }

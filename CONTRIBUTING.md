@@ -21,7 +21,7 @@ the conventions the code follows, and how to get a change merged.
 2. Use the Node.js active LTS pinned in `.node-version` (26). With [mise](https://mise.jdx.dev/),
    `mise install` sets it up.
 3. Install dependencies: `npm ci`. This also turns on the [git hooks](#git-hooks). npm blocks the install scripts of every dependency except
-   those listed under `allowScripts` in `package.json` (today `esbuild` and `workerd`). If a new
+   those listed under `allowScripts` in `package.json` (today `bun`, `esbuild` and `workerd`). If a new
    dependency needs one, review the script and approve it with `npm install-scripts approve <pkg>`.
 4. Start the Worker locally: `npm run dev` (or `docker compose up --build`).
 5. Run every check at any time with `npm run check` (or `mise run check`).
@@ -42,10 +42,10 @@ and the release checks everything again before it publishes.
 `npm ci` and `npm install` turn them on by themselves, on Windows, macOS and Linux
 ([husky](https://typicode.github.io/husky/)). If they are ever off, run `npm run prepare`.
 
-| Hook         | What it runs                                                                            |
-| ------------ | --------------------------------------------------------------------------------------- |
-| `pre-commit` | Prettier on the staged files (lint-staged), which formats them and adds the result      |
-| `pre-push`   | `npm run check:push`: types, ESLint, tests with coverage and the production `npm audit` |
+| Hook         | What it runs                                                                          |
+| ------------ | ------------------------------------------------------------------------------------- |
+| `pre-commit` | `bun fmt` on the staged files, which formats them and adds the result                 |
+| `pre-push`   | `npm run check:push`: types, lint, tests with coverage and the production `npm audit` |
 
 `--no-verify` skips them. Nothing else checks the code until the next release, so a push that
 skips them can stop the release of everyone's changes.
@@ -68,7 +68,7 @@ that has to reach `main` unfinished goes behind a [feature flag](#feature-flags)
 
 1. Compares `main` with the last release tag. With no changes, or only documentation and dependency
    ones without a new version, it ends.
-2. Runs every check: types, ESLint, Prettier, tests with coverage, `npm audit`, build, gitleaks,
+2. Runs every check: types, lint, format, tests with coverage, `npm audit`, build, gitleaks,
    actionlint and zizmor.
 3. Applies the D1 migrations and deploys the Worker.
 4. Creates the tag and the GitHub release, whose notes are the entries of `CHANGELOG.md` since
@@ -124,15 +124,22 @@ release. To publish one right away, such as a security fix, raise the version in
 - TypeScript in strict mode; avoid `any`. Type-only imports use `import type`.
 - A value that may be missing is an optional property (`city?: string`) or parameter, and
   absent means `undefined`. `null` is not used, except in the D1 adapter, where SQL `NULL`
-  is converted to and from `undefined`. ESLint enforces this.
-- Formatting is handled by Prettier (`npm run prettify`): single quotes, semicolons, two-space
+  is converted to and from `undefined`. The linter enforces this.
+- Formatting is handled by `bun fmt` (`npm run prettify`, options in `.prettierrc`): single quotes, semicolons, two-space
   indentation. Do not hand-format.
-- ESLint (`npm run lint`) runs the type-aware `typescript-eslint` rules and requires braces on
+- `bun lint` (`npm run lint`, rules in `bunfig.toml`) runs the type-aware `typescript-eslint` rules and requires braces on
   every `if`, strict equality and JSDoc on exported functions, interfaces, type aliases and
   their properties.
 - Prefer small, pure functions for logic (parsing, analytics windows) so they are easy to test,
   and keep Worker handlers thin.
 - Document exported functions and types with short JSDoc comments that explain _why_, not _what_.
+
+### Tooling
+
+Type checking, linting and formatting are [Bun](https://bun.com)'s built-in tools. Bun is a dev
+dependency, so `npm ci` installs the right version and npm stays the package manager. Run the
+tools through the npm scripts: a bare `bun check` would run the `check` script instead of the
+type checker. Tests run on Vitest, because Bun does not measure branch coverage yet.
 
 ## Tests
 
