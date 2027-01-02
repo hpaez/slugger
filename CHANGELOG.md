@@ -1,9 +1,16 @@
 # Changelog
 
-Every lane that changes the app raises the version in `package.json` and adds its entry here. The
+Every pull request that changes the app raises the version in `package.json` and adds its entry here. The
 admin panel shows the version in its footer, and each GitHub release copies its notes from this
 file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions
 follow [Semantic Versioning](https://semver.org/).
+
+## [1.4.3] - 2027-01-02
+
+### Changed
+
+- Development tooling only: type checks, linting and formatting now run on Bun, and pull requests
+  go straight to `main`. The app itself works the same.
 
 ## [1.4.2] - 2026-12-27
 

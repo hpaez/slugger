@@ -202,7 +202,7 @@ sequenceDiagram
 │   ├── conventions.test.ts           # Enforces the test title conventions
 │   └── vitest.config.mts             # Test and coverage configuration
 ├── compose.yaml, Dockerfile          # Local development environment
-├── eslint.config.mjs, .prettierrc    # Code style
+├── bunfig.toml, .prettierrc          # Lint rules and format options
 ├── mise.toml, .node-version          # Tool versions and tasks
 └── wrangler.jsonc                    # Worker and D1 configuration
 ```
@@ -531,7 +531,7 @@ at any time: it replaces only the sample links.
   or a framework.
 - **Coverage** must stay at or above 90% (statements, branches, functions, lines).
 - **Git hooks** (husky, turned on by `npm ci`) format the staged files on commit, and run types,
-  ESLint, tests with coverage and the production dependency audit on push. Pull requests and
+  lint, tests with coverage and the production dependency audit on push. Pull requests and
   merges run nothing on GitHub.
 - **Deploy** (`.github/workflows/deploy.yml`), the only workflow, runs on demand.
   `scripts/release-plan.ts` compares `main` with the last release tag and takes the notes from

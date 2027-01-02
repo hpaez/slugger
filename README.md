@@ -57,17 +57,17 @@ every link, all on Cloudflare's free tier.
 
 ## 🧱 Tech stack
 
-|              |                                                                                       |
-| ------------ | ------------------------------------------------------------------------------------- |
-| **Runtime**  | [Cloudflare Workers](https://developers.cloudflare.com/workers/) with static assets   |
-| **Language** | TypeScript, clean (hexagonal) architecture                                            |
-| **Web**      | [Hono](https://hono.dev) with server-rendered JSX, no client framework                |
-| **Database** | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), versioned migrations |
-| **Auth**     | Cloudflare Access, tokens verified with [jose](https://github.com/panva/jose)         |
-| **Clients**  | [ua-parser-js](https://github.com/faisalman/ua-parser-js) for browser, OS and device  |
-| **Tests**    | [Vitest](https://vitest.dev) with 90% coverage minimums, D1 tested on `node:sqlite`   |
-| **Tooling**  | Wrangler, ESLint, Prettier, [mise](https://mise.jdx.dev), Docker, Dependabot          |
-| **Delivery** | Git hooks on every push, and an on-demand GitHub Actions release to Cloudflare        |
+|              |                                                                                                          |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| **Runtime**  | [Cloudflare Workers](https://developers.cloudflare.com/workers/) with static assets                      |
+| **Language** | TypeScript, clean (hexagonal) architecture                                                               |
+| **Web**      | [Hono](https://hono.dev) with server-rendered JSX, no client framework                                   |
+| **Database** | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), versioned migrations                    |
+| **Auth**     | Cloudflare Access, tokens verified with [jose](https://github.com/panva/jose)                            |
+| **Clients**  | [ua-parser-js](https://github.com/faisalman/ua-parser-js) for browser, OS and device                     |
+| **Tests**    | [Vitest](https://vitest.dev) with 90% coverage minimums, D1 tested on `node:sqlite`                      |
+| **Tooling**  | Wrangler, [Bun](https://bun.com) (types, lint, format), [mise](https://mise.jdx.dev), Docker, Dependabot |
+| **Delivery** | Git hooks on every push, and an on-demand GitHub Actions release to Cloudflare                           |
 
 ## 🚀 Getting started
 
@@ -160,9 +160,9 @@ The Deploy workflow uses the `production` environment, with the `CLOUDFLARE_API_
 | `npm test` · `npm run test:watch`           | Run the tests once or in watch mode                        |
 | `npm run test:coverage`                     | Run the tests and check the 90% coverage minimums          |
 | `npm run typecheck`                         | Type-check the sources and the tests                       |
-| `npm run lint`                              | Lint with ESLint                                           |
-| `npm run prettify` · `npm run format:check` | Format with Prettier, or only check                        |
-| `npm run check`                             | Types, ESLint, Prettier and tests with coverage            |
+| `npm run lint`                              | Lint with Bun                                              |
+| `npm run prettify` · `npm run format:check` | Format with Bun, or only check                             |
+| `npm run check`                             | Types, lint, format and tests with coverage                |
 | `npm run release:plan`                      | Show what the next release would publish                   |
 
 Every script also has a [mise](https://mise.jdx.dev) task: `mise tasks` lists them and
@@ -205,7 +205,7 @@ how clicks are captured and the design decisions.
 Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the
 setup, the checks and the project rules. In short: code and docs in English, every visible
 text in both languages, tests mirroring `src/` with error cases first, small pull requests to
-a lane.
+`main`.
 
 ## 🔒 Security
 

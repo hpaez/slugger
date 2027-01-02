@@ -99,7 +99,7 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
     }
     if (order <= 0) {
       throw new Error(
-        `The app changed since v${lastVersion}, but package.json says ${version}: raise the version in a lane.`,
+        `The app changed since v${lastVersion}, but package.json says ${version}: raise the version in a pull request.`,
       );
     }
   }
